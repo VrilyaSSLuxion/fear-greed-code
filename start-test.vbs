@@ -1,4 +1,4 @@
-' Startet das Fear & Greed V22 Programm als TESTVERSION (Port 8798) unsichtbar im Hintergrund – kein Autostart.
+' Startet das Fear & Greed V23 Programm als TESTVERSION (Port 8798) unsichtbar im Hintergrund – kein Autostart.
 Set fso = CreateObject("Scripting.FileSystemObject")
 dir = fso.GetParentFolderName(WScript.ScriptFullName)
 If Not fso.FolderExists(dir & "\data") Then fso.CreateFolder(dir & "\data")

@@ -1,4 +1,4 @@
-// Fear & Greed V22 – Hintergrund-Programm
+// Fear & Greed V23 – Hintergrund-Programm
 // V21: eine zentrale Website – www/ = Startseite, www/fear-greed/ = Fear & Greed (mit data/), www/heatmap/, www/tools/ … (Quelle: site/ und site/www/)
 // Läuft unsichtbar, sammelt jede Minute (einstellbar) alle Daten (inkl. dauerhaftem Liquidations-Mitschnitt),
 // speichert den Verlauf, liefert die Seite unter http://localhost:8797 aus und verschickt Telegram-Alarme.
@@ -9,6 +9,7 @@ import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { collect, vkey, BASE_VARIANTS, SRCS, WINS, longHistData, longHistLoad } from './collector/engine.mjs';
 import { heatBacktest } from './collector/heatbt.mjs';
+import { domRecord, domBacktest, domTrack } from './collector/btcdom.mjs';
 import { tradePlan, tradePlanText, TPLAN_DEF, liqUsd, methodSignals, phaseSignals, trig, trendInfo, applyTrend, mean7, divergences, divRows, clusterSet, heatEvents, alarmText, touchTrack, nextCluster, pivotEvents, pivotPayload, fiftySignals, F50_TYPES, candleSignals, CDL_TYPES, smaSignals, SMA_DEF, vwapSignals, liqCombine, hmParts,
   avgMap, OFF_COL, fractals, fracBreaks, fracIdxFilter, fracNear, FRAC_DEF, maCrossEvents, maLine, lineName, offExitSignals, offFracSignals, seriesCross, HM_PER, vwapCalc } from './collector/shared.mjs';
 
@@ -258,6 +259,21 @@ function heatBt() {
   try { HB = heatBacktest(L); fs.writeFileSync(HB_PATH, JSON.stringify(HB)); log(`Heatmap-Backtest neu (${HB.kinds.top?.n || 0} Zeitpunkte, ${HB.ms} ms)`); } catch (e) { log('Heatmap-Backtest:', e.message); }
   return HB;
 }
+// V23: Bitcoin-Dominanz – stündlich mitschreiben (data/btcdom.json), Backtest Altcoin-Korb alle 12 Std. (data/btcdom-bt.json), Mitlauf in state.domTrack
+const DOM_PATH = path.join(DATA, 'btcdom.json'), DBT_PATH = path.join(DATA, 'btcdom-bt.json'); let DOM = { rec: [] }, DBT = null, domBusy = false;
+try { DOM = JSON.parse(fs.readFileSync(DOM_PATH, 'utf8')); } catch { } try { DBT = JSON.parse(fs.readFileSync(DBT_PATH, 'utf8')); } catch { }
+function domStep() {
+  const now = Date.now(), recDue = now - (DOM.lastT || 0) >= 3540e3, btDue = !DBT || now - DBT.updated >= 12 * 3600e3;
+  if (!domBusy && (recDue || btDue)) { domBusy = true; (async () => {
+    try { if (recDue) { const r = await domRecord(); if (r?.btc > 0) { DOM.rec.push([r.t, +r.btc.toFixed(3), +r.eth.toFixed(3), +(r.usdt + r.usdc).toFixed(3), r.tot ? Math.round(r.tot / 1e9) : null]); DOM.lastT = r.t; DOM.src = r.src; if (DOM.rec.length > 26280) DOM.rec.splice(0, DOM.rec.length - 26280); fs.writeFileSync(DOM_PATH, JSON.stringify(DOM)); } } } catch (e) { log('Dominanz:', e.message); }
+    try { if (btDue) { DBT = await domBacktest(DBT || {}); fs.writeFileSync(DBT_PATH, JSON.stringify(DBT)); log(`Dominanz-Backtest neu (${DBT.basket.length} Altcoins, ${DBT.ms} ms)`); } } catch (e) { log('Dominanz-Backtest:', e.message); }
+    domBusy = false; })(); }
+  if (!DOM.rec.length && !DBT) return null;
+  const R = DOM.rec, last = R.at(-1), chg = h => { if (!last) return null; const tt = last[0] - h * 3600e3; let b = null; for (const r of R) { if (r[0] <= tt + 1800e3) b = r; else break; } return b && last[0] - b[0] >= h * 3600e3 * 0.8 ? +(last[1] - b[1]).toFixed(2) : null; };
+  const daily = []; let dk = -1; for (const r of R) { const d = Math.floor(r[0] / 864e5); if (d !== dk) { daily.push([r[0], r[1]]); dk = d; } else daily[daily.length - 1] = [r[0], r[1]]; }
+  const { kl, ...bt } = DBT || {};
+  return { now: last ? { t: last[0], btc: last[1], eth: last[2], stab: last[3], tot: last[4], src: DOM.src } : null, ch: { h24: chg(24), d7: chg(168), d30: chg(720) }, since: R[0]?.[0] || null, daily: daily.slice(-400), bt: DBT ? bt : null, track: DBT ? domTrack(state.domTrack ||= [], DBT) : null };
+}
 const qIdx = q => q < 1.5 ? 0 : q < 2.5 ? 1 : 2;
 function heatTrack(latest) {
   const hm = latest.heatmap, price = latest.btc?.price; if (!hm || !(price > 0)) return null;
@@ -355,6 +371,7 @@ async function run() {
     // V19: Live-Index stündlich (alle Varianten) – für die 4-Stunden-Mittelung im Kreis
     recIdx(latest); latest.idxHourly = recOut();
     try { latest.heatBt = heatBt(); latest.heatPred = heatTrack(latest); } catch (e) { log('Heatmap-Einschätzung:', e.message); }
+    try { latest.dom = domStep(); } catch (e) { log('Dominanz:', e.message); }
     fs.writeFileSync(path.join(FGW, 'data', 'latest.json'), JSON.stringify(latest));
     fs.writeFileSync(path.join(FGW, 'data', 'history.json'), JSON.stringify(history));
     // Tagebuch: aktueller Stand je Lauf (für spätere Auswertung, ab wann ein Punkt verlässlich war) – V19: nur die vier bisherigen Varianten (die übrigen stehen stündlich in idxrec.json)
@@ -459,7 +476,7 @@ async function publish() {
 }
 
 /* ---------- Windows-Autostart ---------- */
-const LNK = path.join(process.env.APPDATA || '', 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup', 'Fear-Greed-V22.lnk');
+const LNK = path.join(process.env.APPDATA || '', 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup', 'Fear-Greed-V23.lnk');
 const autostartOn = () => fs.existsSync(LNK);
 function setAutostart(on) {
   return new Promise((res, rej) => {
@@ -538,7 +555,7 @@ const server = http.createServer(async (req, res) => {
     if (b.rep && typeof b.rep === 'object') { c.rep = {}; for (const [k, v] of Object.entries(b.rep)) c.rep[k] = { iv: Math.min(1440, Math.max(0, +v.iv || 0)), max: Math.min(20, Math.max(1, +v.max || 1)) }; }
     saveCfg(c); send(res, 200, { ok: true }); if (b.recollect) run(); return;
   }
-  if (p === '/api/telegram/test' && req.method === 'POST') { try { await telegram('✅ Testnachricht vom Fear & Greed V22 – Alarme kommen hier an.'); return send(res, 200, { ok: true }); } catch (e) { return send(res, 400, { error: e.message }); } }
+  if (p === '/api/telegram/test' && req.method === 'POST') { try { await telegram('✅ Testnachricht vom Fear & Greed V23 – Alarme kommen hier an.'); return send(res, 200, { ok: true }); } catch (e) { return send(res, 400, { error: e.message }); } }
   if (p === '/api/telegram/chatid' && req.method === 'POST') {
     // Chat-ID automatisch finden: Nutzer schreibt dem Bot vorher eine Nachricht
     try {
@@ -560,7 +577,7 @@ const server = http.createServer(async (req, res) => {
 });
 server.on('error', e => { if (e.code === 'EADDRINUSE') { log(`Port ${PORT} belegt – das Programm läuft schon (http://localhost:${PORT}).`); process.exit(0); } throw e; });
 server.listen(PORT, '127.0.0.1', () => {
-  log(`Fear & Greed V22 läuft: http://localhost:${PORT}/fear-greed/`);
+  log(`Fear & Greed V23 läuft: http://localhost:${PORT}/fear-greed/`);
   buildSite();
   const loop = async () => { await run(); setTimeout(loop, iv().data * 60e3); };
   loop();
