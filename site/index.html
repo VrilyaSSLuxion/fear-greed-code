@@ -1142,6 +1142,9 @@ try { if (localStorage.getItem('fg6_mobile') !== 'mobile' && Math.min(screen.wid
   .ctools .hcgrp .fixw{line-height:calc(var(--cth) - 14px)!important}
   #heatDd.fixw{width:9.4em}
   @media (max-width:600px){.ctools .hcgrp .fixw{line-height:1.2!important;padding-top:4px!important;padding-bottom:4px!important}}
+  /* V23: Hinweis bei veralteten Daten */
+  .stalebar{background:#3a1020;border:1.5px solid #ff7a90;color:#ffd0d8;border-radius:10px;padding:9px 14px;margin:8px 0;font-weight:700;font-size:13.5px;line-height:1.45}
+  .stalebar[hidden]{display:none}
 </style>
 <link rel="stylesheet" href="../nav.css">
 </head>
@@ -1154,6 +1157,7 @@ try { if (localStorage.getItem('fg6_mobile') !== 'mobile' && Math.min(screen.wid
   <!-- V21: gemeinsame Reiter-Leiste der Website (nav.js); ohne nav.js (Einzeldatei) bleiben die Links zur Website -->
   <nav class="apptabs xh" id="siteNav" data-page="fear-greed" data-nolang data-noman><a href="https://vrilyassluxion.github.io/">Start</a><a href="https://github.com/VrilyaSSLuxion" target="_blank" rel="noopener">GitHub ↗</a><span class="on">Fear &amp; Greed</span><a href="https://vrilyassluxion.github.io/heatmap/">Liquidation Heatmap</a></nav>
   <script src="../nav.js"></script>
+  <div class="stalebar" id="staleBar" hidden></div>
   <!-- ======= Bedienleiste (beide Ansichten) ======= -->
   <div class="toolbar">
     <div class="seg" id="viewSeg" title="Ansicht"><button data-v="smc">SMC</button><button data-v="smc2">SMC 2</button><button data-v="vss">VrilyaSS</button></div>
@@ -1855,6 +1859,10 @@ Object.assign(T.ar, {"man23":"<div class=\"ibox\"><h3>الجديد في V22 و V
 Object.assign(T.de, {"hsN":"{n} Börsen"});
 Object.assign(T.en, {"hsN":"{n} exchanges"});
 Object.assign(T.ar, {"hsN":"{n} بورصة"});
+// V23: Hinweis veraltete Daten
+Object.assign(T.de, {"staleTxt":"Die Daten vom PC-Programm sind seit {a} nicht mehr aktualisiert (letzter Stand {t}). Kurs und Ticker laufen live weiter, aber Index, Heatmap und Cluster stehen still, und Kerzen nach dem {d} fehlen im Chart, bis das Programm wieder läuft.","staleD":"{n} Tagen","staleH":"{n} Std.","staleM":"{n} Min."});
+Object.assign(T.en, {"staleTxt":"The data from the PC program has not been updated for {a} (last update {t}). Price and ticker stay live, but index, heatmap and clusters are frozen and candles after {d} are missing in the chart until the program runs again.","staleD":"{n} days","staleH":"{n} h","staleM":"{n} min"});
+Object.assign(T.ar, {"staleTxt":"لم تُحدَّث بيانات برنامج الحاسوب منذ {a} (آخر تحديث {t}). السعر والشريط مباشران، لكن المؤشر والخريطة الحرارية والتجمعات متوقفة والشموع بعد {d} مفقودة حتى يعمل البرنامج مجدداً.","staleD":"{n} أيام","staleH":"{n} ساعة","staleM":"{n} دقيقة"});
 
 /* ================= Zustand ================= */
 const $ = id => document.getElementById(id);
@@ -3702,6 +3710,9 @@ function renderFooter() {
   const IV = D.intervals || { data: 10, publish: 10 };
   $('stand').textContent = STANDALONE ? t('standLocal', { t: hm }) : t('stand', { t: hm, d: dmy(D.dailyUntil), iv: SRV ? t('ivLocal', { m: IV.data }) : t('ivOnline', { m: IV.publish }) });
   $('stand').title = t('ivTip', { a: IV.data, b: IV.publish });
+  // V23: deutlicher Hinweis, wenn die Daten vom PC-Programm veraltet sind (Programm abgestürzt oder PC aus) – Kurs und Ticker laufen live von Binance weiter
+  { const el = $('staleBar'), age = Date.now() - D.updated, old = !STANDALONE && age > 30 * 60e3; if (el) { el.hidden = !old;
+    if (old) el.innerHTML = '⚠ ' + t('staleTxt', { a: age >= 864e5 ? t('staleD', { n: fmt(age / 864e5, 1) }) : age >= 36e5 ? t('staleH', { n: fmt(age / 36e5, 0) }) : t('staleM', { n: fmt(age / 6e4, 0) }), t: up.toLocaleString(loc(), { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }), d: dmy(D.dailyUntil) }); } }
   $('dlRow').classList.toggle('hidden', STANDALONE);
 }
 function ARROW(up) { return `<svg viewBox="0 0 20 26" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"><path d="${up ? 'M10 24V3M2.5 10.5 10 3l7.5 7.5' : 'M10 2v21M2.5 15.5 10 23l7.5-7.5'}"/></svg>`; }
