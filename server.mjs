@@ -349,6 +349,9 @@ async function run() {
     const { result, state: next } = await collect({ env: 'node', keys, state, wsSampleMs: 0, cache: HCACHE, histTtlMs: I.hist * 60e3, cr: { key: c.cryptorankApiKey, every: Math.max(30, +c.crEvery || 60) }, oiRecMin: Math.min(168, Math.max(24, +c.oiRecMin || 168)) });
     state = next; saveState();
     const { history, ...latest } = result;
+    // V22 (08.11.2026): Fällt beim Holen der Verläufe das Netz aus (z. B. direkt nach dem Aufwachen des PCs), nichts Leeres veröffentlichen –
+    // der letzte gute Stand bleibt online, neuer Versuch nach 2 Minuten (sonst erst nach der Verlaufs-Pause)
+    if (!Array.isArray(history) || history.length < 300) { HCACHE.t = Date.now() - iv().hist * 60e3 + 120e3; lastError = 'Verläufe unvollständig'; log(`Verläufe unvollständig (${history?.length || 0} Tage, Netz?) – nichts veröffentlicht, neuer Versuch in 2 Min.`); saveState(); running = false; return; }
     latest.server = true; latest.appVersion = 21;
     latest.intervals = { data: I.data, publish: I.publish, hist: I.hist, cr: Math.max(30, +c.crEvery || 60) };
     latest.rateLimited = latest.status.filter(x => x.ok === false && /429|rate|too many/i.test(x.msg || '')).map(x => x.name);
