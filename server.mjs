@@ -356,7 +356,7 @@ async function checkLineAlerts(latest) {
 /* ---------- Sammeln (Intervall einstellbar) ---------- */
 let running = false, lastRun = null, lastError = null;
 async function run() {
-  if (running) return; running = true;
+  if (running) return; running = true; runStart = Date.now();
   const t0 = Date.now();
   try {
     const c = cfg();
@@ -367,7 +367,7 @@ async function run() {
     const { history, ...latest } = result;
     // V22 (08.11.2026): Fällt beim Holen der Verläufe das Netz aus (z. B. direkt nach dem Aufwachen des PCs), nichts Leeres veröffentlichen –
     // der letzte gute Stand bleibt online, neuer Versuch nach 2 Minuten (sonst erst nach der Verlaufs-Pause)
-    if (!Array.isArray(history) || history.length < 300) { HCACHE.t = Date.now() - iv().hist * 60e3 + 120e3; lastError = 'Verläufe unvollständig'; log(`Verläufe unvollständig (${history?.length || 0} Tage, Netz?) – nichts veröffentlicht, neuer Versuch in 2 Min.`); saveState(); running = false; return; }
+    if (!Array.isArray(history) || history.length < 300) { if (!HCACHE.retryAt) HCACHE.retryAt = Date.now() + 120e3; if (Date.now() >= HCACHE.retryAt) { HCACHE.H = null; HCACHE.retryAt = Date.now() + 120e3; } lastError = 'Verläufe unvollständig'; log(`Verläufe unvollständig (${history?.length || 0} Tage, Netz?) – nichts veröffentlicht, neuer Versuch in 2 Min.`); saveState(); running = false; return; } else delete HCACHE.retryAt;
     latest.server = true; latest.appVersion = 21;
     latest.intervals = { data: I.data, publish: I.publish, hist: I.hist, cr: Math.max(30, +c.crEvery || 60) };
     latest.rateLimited = latest.status.filter(x => x.ok === false && /429|rate|too many/i.test(x.msg || '')).map(x => x.name);
@@ -375,6 +375,7 @@ async function run() {
     recIdx(latest); latest.idxHourly = recOut();
     try { latest.heatBt = heatBt(); latest.heatPred = heatTrack(latest); } catch (e) { log('Heatmap-Einschätzung:', e.message); }
     try { latest.dom = domStep(); } catch (e) { log('Dominanz:', e.message); }
+    latest.health = { ok: HEALTH.ok, t: HEALTH.t, bad: HEALTH.checks.filter(x => !x.ok).map(x => x.k) };
     fs.writeFileSync(path.join(FGW, 'data', 'latest.json'), JSON.stringify(latest));
     fs.writeFileSync(path.join(FGW, 'data', 'history.json'), JSON.stringify(history));
     // Tagebuch: aktueller Stand je Lauf (für spätere Auswertung, ab wann ein Punkt verlässlich war) – V19: nur die vier bisherigen Varianten (die übrigen stehen stündlich in idxrec.json)
@@ -478,6 +479,53 @@ async function publish() {
   } catch (e) { publishError = e.message; log('Veröffentlichen fehlgeschlagen:', e.message); }
 }
 
+/* ---------- Selbstprüfung (05.12.2026): vergleicht jede Minute die Daten mit der Uhrzeit, repariert sich selbst
+   und beendet sich notfalls für einen sauberen Neustart durch den Wächter (start-hidden.vbs bzw. die Windows-Aufgabe) ---------- */
+const HEALTH_PATH = path.join(DATA, 'health.json'), BOOT = Date.now(), HT = process.env.FG_HEALTHTEST || '', HS = HT ? 0.1 : 1;   // FG_HEALTHTEST: nur zum Testen (Zeiten × 0,1)
+let HEALTH = { ok: true, t: 0, checks: [], actions: [] }, runStart = 0, lastLoopEnd = 0, badSince = 0, wasBad = false, onlineChk = { t: 0, updated: null, err: null }, tgHealth = 0;
+function healthCheck() {
+  const now = Date.now(), c = cfg(), I = iv(), today = new Date(now).toISOString().slice(0, 10), yday = new Date(now - 864e5).toISOString().slice(0, 10);
+  const checks = [], actions = [], add = (k, ok, info) => checks.push({ k, ok: !!ok, info }), min = m => { const v = typeof m === 'string' ? Date.parse(m) : m; return v > 0 ? Math.round((now - v) / 6e4) : null; };
+  let L = null, Hn = 0, Hlast = null;
+  try { L = JSON.parse(fs.readFileSync(path.join(FGW, 'data', 'latest.json'), 'utf8')); } catch { }
+  try { const h = JSON.parse(fs.readFileSync(path.join(FGW, 'data', 'history.json'), 'utf8')); Hn = h.length; Hlast = h.at(-1)?.[0] || null; } catch { }
+  const up = (now - BOOT) / 6e4, pubOn = c.publish !== false && !process.env.FG_NOPUBLISH;
+  // 1) die Sammel-Schleife dreht sich (auch ein Durchlauf ohne Netz zählt) und kein Durchlauf hängt
+  const loopAge = min(lastLoopEnd || BOOT), hang = running && runStart && now - runStart > 10 * 60e3 * HS;
+  add('schleife', !hang && loopAge <= Math.max(6, I.data * 5) * HS, hang ? `Durchlauf hängt seit ${min(runStart)} Min.` : `letzter Durchlauf vor ${loopAge} Min.`);
+  // 2) lokale Daten frisch (latest.json)
+  const la = min(L?.updated); add('daten', la != null && la <= Math.max(8, I.data * 6), la == null ? 'latest.json fehlt' : `latest.json vor ${la} Min.`);
+  // 3) Verlauf vollständig und bis heute (Kerzen im Chart enden am letzten Tag des Verlaufs)
+  add('verlauf', Hn >= 300 && (Hlast === today || Hlast === yday), `${Hn} Tage, letzter Tag ${Hlast || '–'} (heute ${today})`);
+  // 4) Index und Kurs vorhanden
+  const idx = L ? curIdx(L) : null; add('index', Number.isFinite(idx) && L?.btc?.price > 0, `Index ${idx ?? '–'}, BTC ${L?.btc?.price ?? '–'}`);
+  // 5) Veröffentlichen klappt und 6) kommt online an (GitHub Pages, alle 10 Min. geprüft)
+  if (pubOn) { const pa = min(lastPublish), oa = min(onlineChk.updated);
+    add('veroeffentlichen', up < 15 || (pa != null && pa <= I.publish * 3 + 5), publishError ? `Fehler: ${String(publishError).slice(0, 90)}` : `vor ${pa ?? '–'} Min.`);
+    add('online', !onlineChk.t || (oa != null && oa <= I.publish * 3 + 20), onlineChk.err ? `Website nicht erreichbar: ${onlineChk.err}` : `Website-Stand vor ${oa ?? '–'} Min.`); }
+  const bad = checks.filter(x => !x.ok).map(x => x.k);
+  // Selbstheilung (erst nach 3 Min. Laufzeit, damit der Start in Ruhe fertig wird)
+  if (up >= 3 * HS) {
+    if (bad.includes('verlauf') || bad.includes('index')) { HCACHE.H = null; actions.push('Verläufe neu holen'); }
+    if (pubOn && (bad.includes('veroeffentlichen') || bad.includes('online')) && !bad.includes('daten')) { lastPublish = null; actions.push('neu veröffentlichen'); }
+  }
+  badSince = bad.length ? (badSince || now) : 0;
+  // Notbremse: Durchlauf hängt, Schleife steht, oder Daten/Verlauf seit 30 Min. kaputt trotz Selbstheilung → beenden, der Wächter startet neu
+  const restart = up >= 5 * HS && (bad.includes('schleife') || (badSince && now - badSince > 30 * 60e3 * HS && (bad.includes('daten') || bad.includes('verlauf'))));
+  HEALTH = { ok: !bad.length, t: now, today, up: Math.round(up), since: badSince || null, checks, actions, restart, online: onlineChk };
+  try { fs.writeFileSync(HEALTH_PATH, JSON.stringify(HEALTH, null, 1)); } catch { }
+  if (bad.length) log('Selbstprüfung: Problem –', checks.filter(x => !x.ok).map(x => `${x.k} (${x.info})`).join(' · '), actions.length ? '→ ' + actions.join(', ') : '');
+  else if (wasBad) log('Selbstprüfung: wieder alles in Ordnung');
+  wasBad = !!bad.length;
+  // Telegram (nur wenn eingerichtet): Problem länger als 15 Min. – höchstens einmal je Stunde
+  if (bad.length && badSince && now - badSince > 15 * 60e3 && now - tgHealth > 3600e3 && c.telegram?.enabled && c.telegram.token && c.telegram.chatId) { tgHealth = now; telegram(`⚠️ Fear &amp; Greed: Selbstprüfung meldet ein Problem seit ${min(badSince)} Min.\n${checks.filter(x => !x.ok).map(x => '• ' + x.k + ': ' + x.info).join('\n')}`).catch(() => { }); }
+  if (restart) { log('Selbstprüfung: Programm wird für einen sauberen Neustart beendet (der Wächter startet es neu)'); try { saveState(); } catch { } setTimeout(() => process.exit(3), 500); }
+}
+async function onlineCheck() { const c = cfg(); if (c.publish === false || process.env.FG_NOPUBLISH) return;
+  const url = (c.publishUrl || 'https://vrilyassluxion.github.io/fear-greed/').replace(/\/?$/, '/') + 'data/latest.json?h=' + Date.now();
+  try { const j = await (await fetch(url, { signal: AbortSignal.timeout(20000), headers: { 'cache-control': 'no-cache' } })).json(); onlineChk = { t: Date.now(), updated: j.updated || null, err: null }; }
+  catch (e) { onlineChk = { t: Date.now(), updated: onlineChk.updated, err: String(e?.message || e).slice(0, 80) }; } }
+
 /* ---------- Windows-Autostart ---------- */
 const LNK = path.join(process.env.APPDATA || '', 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup', 'Fear-Greed-V23.lnk');
 const autostartOn = () => fs.existsSync(LNK);
@@ -502,6 +550,7 @@ const server = http.createServer(async (req, res) => {
     const origin = req.headers.origin;
     if (req.headers['x-fg'] !== '1' || (origin && !new RegExp(`^http://(localhost|127\\.0\\.0\\.1):${PORT}$`).test(origin))) return send(res, 403, { error: 'nicht erlaubt' });
   }
+  if (p === '/api/health') return send(res, 200, HEALTH);
   if (p === '/api/status') {
     const c = cfg();
     const I = iv();
@@ -582,7 +631,8 @@ server.on('error', e => { if (e.code === 'EADDRINUSE') { log(`Port ${PORT} beleg
 server.listen(PORT, '127.0.0.1', () => {
   log(`Fear & Greed V23 läuft: http://localhost:${PORT}/fear-greed/`);
   buildSite();
-  const loop = async () => { await run(); setTimeout(loop, iv().data * 60e3); };
+  const loop = async () => { if (HT === 'hang' && !globalThis.__hung) { globalThis.__hung = 1; running = true; runStart = Date.now(); return; } await run(); lastLoopEnd = Date.now(); setTimeout(loop, iv().data * 60e3); };
   loop();
   setInterval(saveState, 60e3);
+  setInterval(() => { try { healthCheck(); } catch (e) { log('Selbstprüfung:', e.message); } }, 60e3 * HS); setTimeout(onlineCheck, 4 * 60e3 * HS); setInterval(onlineCheck, 10 * 60e3);
 });

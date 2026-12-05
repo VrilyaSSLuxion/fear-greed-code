@@ -1145,6 +1145,7 @@ try { if (localStorage.getItem('fg6_mobile') !== 'mobile' && Math.min(screen.wid
   /* V23: Hinweis bei veralteten Daten */
   .stalebar{background:#3a1020;border:1.5px solid #ff7a90;color:#ffd0d8;border-radius:10px;padding:9px 14px;margin:8px 0;font-weight:700;font-size:13.5px;line-height:1.45}
   .stalebar[hidden]{display:none}
+  .hchk.ok{color:#33d39a}.hchk.bad{color:#ff7a90;font-weight:800}
 </style>
 <link rel="stylesheet" href="../nav.css">
 </head>
@@ -1863,6 +1864,10 @@ Object.assign(T.ar, {"hsN":"{n} بورصة"});
 Object.assign(T.de, {"staleTxt":"Die Daten vom PC-Programm sind seit {a} nicht mehr aktualisiert (letzter Stand {t}). Kurs und Ticker laufen live weiter, aber Index, Heatmap und Cluster stehen still, und Kerzen nach dem {d} fehlen im Chart, bis das Programm wieder läuft.","staleD":"{n} Tagen","staleH":"{n} Std.","staleM":"{n} Min."});
 Object.assign(T.en, {"staleTxt":"The data from the PC program has not been updated for {a} (last update {t}). Price and ticker stay live, but index, heatmap and clusters are frozen and candles after {d} are missing in the chart until the program runs again.","staleD":"{n} days","staleH":"{n} h","staleM":"{n} min"});
 Object.assign(T.ar, {"staleTxt":"لم تُحدَّث بيانات برنامج الحاسوب منذ {a} (آخر تحديث {t}). السعر والشريط مباشران، لكن المؤشر والخريطة الحرارية والتجمعات متوقفة والشموع بعد {d} مفقودة حتى يعمل البرنامج مجدداً.","staleD":"{n} أيام","staleH":"{n} ساعة","staleM":"{n} دقيقة"});
+// Selbstprüfung: Texte
+Object.assign(T.de, {"hchkOk":"✓ Selbstprüfung {t}: Daten aktuell","hchkBad":"⚠ Selbstprüfung: {k} – wird automatisch repariert","hchkTip":"Das PC-Programm vergleicht jede Minute seine Daten mit der Uhrzeit (Schleife, Daten, Verlauf bis heute, Index, Veröffentlichen, Website) und repariert sich selbst. Ein Wächter startet es bei Bedarf neu."});
+Object.assign(T.en, {"hchkOk":"✓ Self-check {t}: data up to date","hchkBad":"⚠ Self-check: {k} – repairing automatically","hchkTip":"The PC program compares its data with the clock every minute (loop, data, history up to today, index, publishing, website) and repairs itself. A watchdog restarts it if needed."});
+Object.assign(T.ar, {"hchkOk":"✓ الفحص الذاتي {t}: البيانات حديثة","hchkBad":"⚠ الفحص الذاتي: {k} – يُصلَح تلقائياً","hchkTip":"يقارن برنامج الحاسوب بياناته بالوقت كل دقيقة ويصلح نفسه تلقائياً."});
 
 /* ================= Zustand ================= */
 const $ = id => document.getElementById(id);
@@ -3710,6 +3715,8 @@ function renderFooter() {
   const IV = D.intervals || { data: 10, publish: 10 };
   $('stand').textContent = STANDALONE ? t('standLocal', { t: hm }) : t('stand', { t: hm, d: dmy(D.dailyUntil), iv: SRV ? t('ivLocal', { m: IV.data }) : t('ivOnline', { m: IV.publish }) });
   $('stand').title = t('ivTip', { a: IV.data, b: IV.publish });
+  // Selbstprüfung des PC-Programms (05.12.2026): Ergebnis hinter dem Stand
+  if (D.health?.t && !STANDALONE) { const ok = D.health.ok, s = document.createElement('span'); s.className = 'hchk ' + (ok ? 'ok' : 'bad'); s.textContent = ' · ' + (ok ? t('hchkOk', { t: new Date(D.health.t).toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' }) }) : t('hchkBad', { k: (D.health.bad || []).join(', ') })); s.title = t('hchkTip'); $('stand').appendChild(s); }
   // V23: deutlicher Hinweis, wenn die Daten vom PC-Programm veraltet sind (Programm abgestürzt oder PC aus) – Kurs und Ticker laufen live von Binance weiter
   { const el = $('staleBar'), age = Date.now() - D.updated, old = !STANDALONE && age > 30 * 60e3; if (el) { el.hidden = !old;
     if (old) el.innerHTML = '⚠ ' + t('staleTxt', { a: age >= 864e5 ? t('staleD', { n: fmt(age / 864e5, 1) }) : age >= 36e5 ? t('staleH', { n: fmt(age / 36e5, 0) }) : t('staleM', { n: fmt(age / 6e4, 0) }), t: up.toLocaleString(loc(), { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }), d: dmy(D.dailyUntil) }); } }
