@@ -430,6 +430,7 @@ function buildSite() {
   const redir = to => `<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${to}"><a href="${to}">${to}</a>`;
   fs.mkdirSync(path.join(FGW, 'heatmap'), { recursive: true }); fs.writeFileSync(path.join(FGW, 'heatmap', 'index.html'), redir('../../heatmap/'));
   const engine = fs.readFileSync(path.join(ROOT, 'collector', 'engine.mjs'), 'utf8').replace(/^export /gm, '');
+  fs.writeFileSync(path.join(FGW, 'engine.js'), fs.readFileSync(path.join(ROOT, 'collector', 'engine.mjs'), 'utf8'));   // Notbetrieb: die Online-Seite rechnet damit selbst, wenn der PC aus ist
   // alte Einzeldatei-Links (V6–V20) leiten auf die neue Einzeldatei weiter
   for (let v = 6; v <= 20; v++) fs.writeFileSync(path.join(FGW, `fear-greed-v${v}.html`), redir('fear-greed-v21.html'));
   fs.writeFileSync(path.join(FGW, 'fear-greed-v21.html'), html.replace('<!--ENGINE-->', `<script>window.FG_STANDALONE = true;</script>\n<script type="module">\n${engine}\nwindow.FG_ENGINE = { collect };\nwindow.dispatchEvent(new Event('fg-engine'));\n</script>`));
