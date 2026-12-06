@@ -1,0 +1,40 @@
+{
+ "keys": [
+  "oi90",
+  "rng365",
+  "k20",
+  "kombi",
+  "stoch",
+  "alt",
+  "k50",
+  "bb",
+  "k100",
+  "oi30"
+ ],
+ "w": [
+  0.2583,
+  0.1917,
+  0.1,
+  0.1,
+  0.0917,
+  0.0917,
+  0.0667,
+  0.05,
+  0.025,
+  0.025
+ ],
+ "k": 3,
+ "g": 1.52,
+ "top": [
+  "stoch+oi90+alt k3 g1.25",
+  "k50+rng365+oi90 k5 g1.75",
+  "k20+k100+rng365+oi90 k5 g1.75",
+  "stoch+oi90+alt k5 g1.5",
+  "k50+rng365+oi90 k3 g1.75",
+  "k20+rng365+oi30+kombi k3 g1.5",
+  "k20+rng365+oi90+kombi k5 g1.5",
+  "stoch+bb+oi90+alt k5 g1.25",
+  "k20+rng365+oi90+kombi k3 g1.5",
+  "rng365+bb+oi90+kombi k3 g1.5"
+ ]
+}
