@@ -1,4 +1,4 @@
-' Startet das Fear & Greed V23 Programm als TESTVERSION (Port 8798) unsichtbar im Hintergrund - kein Autostart.
+' Startet das Fear & Greed V24 Programm als TESTVERSION (Port 8798) unsichtbar im Hintergrund - kein Autostart.
 ' Waechter (08.11.2026): Stuerzt das Programm ab (wie am 06.11. durch einen Fehler in Node beim Speicheraufraeumen),
 ' startet es nach 15 Sekunden von selbst neu. Beenden mit stop.bat - das legt data\stop.flag an, dann startet nichts neu.
 Set fso = CreateObject("Scripting.FileSystemObject")

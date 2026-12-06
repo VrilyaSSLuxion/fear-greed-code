@@ -1,4 +1,4 @@
-// Fear & Greed V23 – Hintergrund-Programm
+// Fear & Greed V24 – Hintergrund-Programm
 // V21: eine zentrale Website – www/ = Startseite, www/fear-greed/ = Fear & Greed (mit data/), www/heatmap/, www/tools/ … (Quelle: site/ und site/www/)
 // Läuft unsichtbar, sammelt jede Minute (einstellbar) alle Daten (inkl. dauerhaftem Liquidations-Mitschnitt),
 // speichert den Verlauf, liefert die Seite unter http://localhost:8797 aus und verschickt Telegram-Alarme.
@@ -527,8 +527,25 @@ async function onlineCheck() { const c = cfg(); if (c.publish === false || proce
   try { const j = await (await fetch(url, { signal: AbortSignal.timeout(20000), headers: { 'cache-control': 'no-cache' } })).json(); onlineChk = { t: Date.now(), updated: j.updated || null, err: null }; }
   catch (e) { onlineChk = { t: Date.now(), updated: onlineChk.updated, err: String(e?.message || e).slice(0, 80) }; } }
 
+/* ---------- V24: Original-Index von futuresfeargreed.com (öffentliche Schnittstelle ohne Schlüssel, Quellenangabe auf der Seite) ----------
+   Index alle 10 Min., Tagesverlauf stündlich → www/fear-greed/data/orig.json (die Seite nimmt das zuerst, sonst fragt sie selbst) */
+const ORIG_API = 'https://futuresfeargreed.com/api/v1/'; let ORIGS = { hist: null, ht: 0, err: null };
+async function origFetch() {
+  const get = async u => { const r = await fetch(ORIG_API + u, { signal: AbortSignal.timeout(20000), headers: { 'user-agent': 'fear-greed-dashboard' } }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); };
+  try {
+    const ix = await get('index?lang=en'); if (ix?.value == null) throw new Error('kein Wert');
+    if (!ORIGS.hist || Date.now() - ORIGS.ht > 3600e3 || ORIGS.hist.at(-1)?.[0] < ix.date) { const rows = []; let off = 0;
+      for (let k = 0; k < 10; k++) { const h = await get('history?limit=366&offset=' + off + '&lang=en'); for (const r of h.rows || []) if (r.value != null) rows.push([r.date, r.value]); if (h.next_offset == null) break; off = h.next_offset; }
+      if (rows.length > 300) { ORIGS.hist = rows.sort((a, b) => a[0] < b[0] ? -1 : 1); ORIGS.ht = Date.now(); } }
+    fs.mkdirSync(path.join(FGW, 'data'), { recursive: true });
+    fs.writeFileSync(path.join(FGW, 'data', 'orig.json'), JSON.stringify({ t: Date.now(), source: 'https://futuresfeargreed.com/', index: ix, hist: ORIGS.hist }));
+    if (ORIGS.err) log('Original-Index wieder da'); ORIGS.err = null;
+  } catch (e) { const m = String(e?.message || e).slice(0, 100); if (m !== ORIGS.err) log('Original-Index (futuresfeargreed.com) nicht geholt:', m); ORIGS.err = m; }
+}
+setTimeout(origFetch, 15e3); setInterval(origFetch, 10 * 60e3);
+
 /* ---------- Windows-Autostart ---------- */
-const LNK = path.join(process.env.APPDATA || '', 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup', 'Fear-Greed-V23.lnk');
+const LNK = path.join(process.env.APPDATA || '', 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup', 'Fear-Greed-V24.lnk');
 const autostartOn = () => fs.existsSync(LNK);
 function setAutostart(on) {
   return new Promise((res, rej) => {
@@ -608,7 +625,7 @@ const server = http.createServer(async (req, res) => {
     if (b.rep && typeof b.rep === 'object') { c.rep = {}; for (const [k, v] of Object.entries(b.rep)) c.rep[k] = { iv: Math.min(1440, Math.max(0, +v.iv || 0)), max: Math.min(20, Math.max(1, +v.max || 1)) }; }
     saveCfg(c); send(res, 200, { ok: true }); if (b.recollect) run(); return;
   }
-  if (p === '/api/telegram/test' && req.method === 'POST') { try { await telegram('✅ Testnachricht vom Fear & Greed V23 – Alarme kommen hier an.'); return send(res, 200, { ok: true }); } catch (e) { return send(res, 400, { error: e.message }); } }
+  if (p === '/api/telegram/test' && req.method === 'POST') { try { await telegram('✅ Testnachricht vom Fear & Greed V24 – Alarme kommen hier an.'); return send(res, 200, { ok: true }); } catch (e) { return send(res, 400, { error: e.message }); } }
   if (p === '/api/telegram/chatid' && req.method === 'POST') {
     // Chat-ID automatisch finden: Nutzer schreibt dem Bot vorher eine Nachricht
     try {
@@ -630,7 +647,7 @@ const server = http.createServer(async (req, res) => {
 });
 server.on('error', e => { if (e.code === 'EADDRINUSE') { log(`Port ${PORT} belegt – das Programm läuft schon (http://localhost:${PORT}).`); process.exit(0); } throw e; });
 server.listen(PORT, '127.0.0.1', () => {
-  log(`Fear & Greed V23 läuft: http://localhost:${PORT}/fear-greed/`);
+  log(`Fear & Greed V24 läuft: http://localhost:${PORT}/fear-greed/`);
   buildSite();
   const loop = async () => { if (HT === 'hang' && !globalThis.__hung) { globalThis.__hung = 1; running = true; runStart = Date.now(); return; } await run(); lastLoopEnd = Date.now(); setTimeout(loop, iv().data * 60e3); };
   loop();
