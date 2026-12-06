@@ -3,7 +3,7 @@ config.json
 vorschau/
 fear-greed-v18.html
 node_modules/
-www/
+/www/
 data/
 _v12-arbeit/
 fear-greed-v19.html
