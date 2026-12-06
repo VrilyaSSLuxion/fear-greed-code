@@ -29,11 +29,41 @@ export const COMPONENTS = [
 export const ZONES = [[75, 'xgreed'], [55, 'greed'], [45, 'neutral'], [25, 'fear'], [0, 'xfear']];
 // V19: Datenquellen × Vergleichszeiträume (Perzentil-Fenster). Schlüssel wie bisher: binance/multi = 365 Tage, sonst Quelle + Tage (z. B. binance90, bybit30)
 export const SRCS = ['multi', 'binance', 'bybit', 'okx'], WINS = [7, 14, 30, 90, 100, 180, 365, 1000];
-export const vkey = (src, W) => (src === 'binance' || src === 'multi') && +W === 365 ? src : src + W;
+export const vkey = (src, W) => src === 'kombi' ? 'kombi' : (src === 'binance' || src === 'multi') && +W === 365 ? src : src + W;   // V25: „kombi“ hat kein Fenster
 export const BASE_VARIANTS = [{ key: 'binance', src: 'binance', W: 365 }, { key: 'multi', src: 'multi', W: 365 }, { key: 'binance90', src: 'binance', W: 90 }, { key: 'multi90', src: 'multi', W: 90 }];
 export const ALL_VARIANTS = [...BASE_VARIANTS, ...SRCS.flatMap(src => WINS.map(W => ({ key: vkey(src, W), src, W }))).filter(v => !BASE_VARIANTS.some(b => b.key === v.key))];
 // V19: feste Wechselkurse (an den US-Dollar gekoppelt): VAE-Dirham, Saudi-Riyal
 export const FX_PEG = { AED: 3.6725, SAR: 3.75 };
+// V25: Kombi-Index (Test). Gefunden am 06.12.2026: ~85.000 Mischungen aus 17 Bausteinen nur mit Daten 10.2020–12.2023 bewertet
+// (Ziel: Extrem-Zonen an echten Hochs/Tiefs ab 20 % Bewegung, über Zufall + Extrem-Phasen an echten Wenden), die 10 besten zu einer Formel gemittelt,
+// dann ab 01.2024 geprüft (Zeitraum, der bei der Auswahl nicht benutzt wurde). Gewichte = Anteil in den 10 besten Mischungen.
+export const KOMBI = { w: { oi90: 0.205, alt: 0.16, st: 0.12, roc30: 0.12, own: 0.12, k50: 0.065, k20: 0.045, ma200: 0.045, fund90: 0.04, bb: 0.04, stoch: 0.02, k100: 0.02 }, k: 5, g: 1.35, minW: 0.75 };
+function kombiCalc(kl, fundM, oiM, altM, ownM) {
+  // kl: [{d,o,h,l,c}] aufsteigend (Binance Tageskerzen ab 2019, heute live); alle Bausteine nur mit Daten bis zum jeweiligen Tag
+  const n = kl.length; if (n < 400) return null;
+  const d = kl.map(r => r.d), c = kl.map(r => r.c), h = kl.map(r => r.h), l = kl.map(r => r.l), nul = () => new Array(n).fill(null), clampK = x => Math.max(0, Math.min(100, x));
+  const pctRank = (arr, W, minN) => { const out = nul(); for (let i = 0; i < n; i++) { if (arr[i] == null) continue; let k = 0, m = 0; for (let j = Math.max(0, i - W + 1); j <= i; j++) { const x = arr[j]; if (x == null) continue; m++; if (x < arr[i]) k++; else if (x === arr[i]) k += .5; } if (m >= minN) out[i] = k / m * 100; } return out; };
+  const smaA = (arr, N) => { const out = nul(); for (let i = N - 1; i < n; i++) { let s = 0, ok1 = true; for (let j = i - N + 1; j <= i; j++) { if (arr[j] == null) { ok1 = false; break; } s += arr[j]; } if (ok1) out[i] = s / N; } return out; };
+  const P = {};
+  { const s = nul(); let atr = null, up = null, dn = null, dir = 1, trs = 0; for (let i = 1; i < n; i++) { const tr = Math.max(h[i] - l[i], Math.abs(h[i] - c[i - 1]), Math.abs(l[i] - c[i - 1])); if (i <= 10) { trs += tr; if (i < 10) continue; atr = trs / 10; } else atr = (atr * 9 + tr) / 10; const m = (h[i] + l[i]) / 2, bu = m + 3 * atr, bd = m - 3 * atr, nu = (up == null || bu < up || c[i - 1] > up) ? bu : up, nd = (dn == null || bd > dn || c[i - 1] < dn) ? bd : dn; if (dir === 1 && c[i] < nd) dir = -1; else if (dir === -1 && c[i] > nu) dir = 1; up = nu; dn = nd; s[i] = clampK(50 + (c[i] - (dir === 1 ? dn : up)) / atr * 12.8); } P.st = s; }
+  for (const N of [20, 50, 100]) { const a = nul(); for (let i = N; i < n; i++) { let k = 0; for (let j = i - N; j < i; j++) if (c[j] < c[i]) k++; a[i] = k / N * 100; } P['k' + N] = a; }
+  { const a = nul(); for (let i = 13; i < n; i++) { let lo = Infinity, hi = -Infinity; for (let j = i - 13; j <= i; j++) { lo = Math.min(lo, l[j]); hi = Math.max(hi, h[j]); } a[i] = hi > lo ? (c[i] - lo) / (hi - lo) * 100 : 50; } P.stoch = smaA(a, 3); }
+  { const m = smaA(c, 200); P.ma200 = pctRank(c.map((x, i) => m[i] ? x / m[i] : null), 365, 100); }
+  P.roc30 = pctRank(c.map((x, i) => i >= 30 ? x / c[i - 30] - 1 : null), 365, 100);
+  { const m = smaA(c, 20), a = nul(); for (let i = 19; i < n; i++) { let s = 0; for (let j = i - 19; j <= i; j++) s += (c[j] - m[i]) ** 2; const sd = Math.sqrt(s / 20); a[i] = sd ? clampK((c[i] - (m[i] - 2 * sd)) / (4 * sd) * 100) : 50; } P.bb = a; }
+  P.fund90 = pctRank(d.map(x => fundM?.get(x) ?? null), 90, 30);
+  P.oi90 = pctRank(d.map(x => oiM?.get(x) ?? null), 90, 30);
+  P.alt = d.map(x => altM?.get(x) ?? null); P.own = d.map(x => ownM?.get(x) ?? null);
+  const W = KOMBI.w, raw = nul();
+  for (let i = 0; i < n; i++) { let t = 0, ws = 0; for (const k in W) { const x = P[k][i]; if (x == null) continue; t += x * W[k]; ws += W[k]; } if (ws >= KOMBI.minW) raw[i] = t / ws; }
+  const sm = smaA(raw, KOMBI.k), st = x => x == null ? null : clampK(50 + (x - 50) * KOMBI.g);
+  const out = { d7: new Map(), daily: new Map(), parts: {} };
+  for (let i = 0; i < n; i++) { if (sm[i] != null) out.d7.set(d[i], Math.round(st(sm[i]))); if (raw[i] != null) out.daily.set(d[i], st(raw[i])); }
+  const li = n - 1, l7 = n - 8;
+  out.parts = Object.keys(W).map(k => ({ id: k, w: W[k], score: P[k][li] == null ? null : Math.round(P[k][li]), d7: P[k][li] != null && P[k][l7] != null ? Math.round(P[k][li] - P[k][l7]) : null }));
+  out.missing = out.parts.filter(p => p.score == null).map(p => p.id);
+  return out;
+}
 export const zoneOf = v => ZONES.find(([t]) => v >= t)[1];
 
 /* ================= HTTP mit Warteschlange, Wiederholung und Status ================= */
@@ -142,6 +172,15 @@ async function fetchHistory(c, opt) {
       for (let i = 0; i < 4; i++) {
         const d = await get(`https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=1d&startTime=${start}&limit=1000`);
         out.push(...d.map(x => ({ d: dkey(x[0]), o: +x[1], h: +x[2], l: +x[3], c: +x[4], v: +x[5] })));
+        if (d.length < 1000) break; start = d.at(-1)[0] + DAY;
+      }
+      return out;
+    }),
+    binKL: () => src('Binance Kerzen ab 2019 (Kombi)', async () => {
+      const out = []; let start = Date.UTC(2019, 0, 1);
+      for (let i = 0; i < 4; i++) {
+        const d = await get(`https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=1d&startTime=${start}&limit=1000`);
+        out.push(...d.map(x => ({ d: dkey(x[0]), o: +x[1], h: +x[2], l: +x[3], c: +x[4] })));
         if (d.length < 1000) break; start = d.at(-1)[0] + DAY;
       }
       return out;
@@ -828,6 +867,24 @@ export async function collect(opt = {}) {
       extremes: extremes(m.d7)
     };
   }
+  // V25: Kombi-Index (Test)
+  let KB = null;
+  try {
+    const kl = (H.binKL || []).map(r => ({ ...r })); if (binK?.length) { const m = new Map(kl.map((r, i) => [r.d, i])); for (const r of binK) { const i = m.get(r.d); if (i != null) kl[i] = { ...kl[i], ...r }; else kl.push({ ...r }); } }
+    if (L.kToday) for (const k of L.kToday) { const i = kl.findIndex(r => r.d === k.d); if (i >= 0) kl[i] = { ...kl[i], ...k }; }
+    kl.sort((a, b) => a.d < b.d ? -1 : 1);
+    const oiD = new Map(); for (const [t, v] of (LH.oi || [])) if (ok(v)) oiD.set(dkey(t), v);
+    const ownM = new Map(out.modes.binance?.d7 || []);
+    KB = kombiCalc(kl.filter(r => ok(r.c) && ok(r.h) && ok(r.l)), H.binFunding, oiD, alt, ownM);
+  } catch (err) { KB = null; c.status['Kombi-Index (V25)'] = { ok: false, msg: String(err?.message || err).slice(0, 120) }; }
+  if (KB && ok(KB.d7.get(today) ?? KB.d7.get(addDays(today, -1)))) {
+    const ix = KB.d7.get(today) ?? KB.d7.get(addDays(today, -1)), z = zoneOf(ix), bt30 = backtest(KB.d7, z, 30), bt1 = backtest(KB.d7, z, 1), prob = mean([polyPct, bt1?.up]);
+    result.modes.kombi = { index: ix, live: ok(KB.daily.get(today)) ? Math.round(KB.daily.get(today)) : ix, zone: z, window: 'kombi',
+      past: { d1: KB.d7.get(addDays(today, -1)) ?? null, d7: KB.d7.get(addDays(today, -7)) ?? null, d30: KB.d7.get(addDays(today, -30)) ?? null },
+      components: result.modes.binance?.components || [], backtest30: bt30, backtest1: bt1, outlook: ok(prob) ? Math.round(prob) : null, extremes: extremes(KB.d7),
+      kombi: { parts: KB.parts, missing: KB.missing, k: KOMBI.k, g: KOMBI.g } };
+    result.variants.push({ key: 'kombi', src: 'kombi', W: 'kombi' });
+  }
   // Verlauf (kompakt): [0 Datum, 1 Index7 Binance, 2 Index7 Multi, 3 BTC, 4 alternative.me, 5 CMC, 6 CFGI, 7 CoinGlass, 8 EURUSD,
   //   9 BTC Eröffnung, 10 Hoch, 11 Tief, 12 Tageswert Binance, 13 Tageswert Multi, 14 Index7 Binance 90T, 15 Index7 Multi 90T, 16 Tageswert Binance 90T, 17 Tageswert Multi 90T,
   //   18 Volumen BTC (Binance, V18 – für VWAP)]
@@ -840,13 +897,14 @@ export async function collect(opt = {}) {
   const NEWV = VARIANTS.filter(v => !BASE_VARIANTS.some(b => b.key === v.key));
   result.vcols = { binance: { d7: 1, raw: 12 }, multi: { d7: 2, raw: 13 }, binance90: { d7: 14, raw: 16 }, multi90: { d7: 15, raw: 17 } };
   NEWV.forEach((v, i) => result.vcols[v.key] = { d7: 24 + i * 2, raw: 25 + i * 2 });
+  if (result.modes.kombi) result.vcols.kombi = { d7: 24 + NEWV.length * 2, raw: 25 + NEWV.length * 2 };   // V25: Kombi ganz hinten
   const fxLast = {}, fxAt = (k, d) => { const v = fxM[k].get(d); if (ok(v)) fxLast[k] = v; return ok(fxLast[k]) ? Math.round(fxLast[k] * 1e4) / 1e4 : null; };
   result.history = allDays.map(d => { const k = ohlc.get(d); return [d, M.binance.d7.get(d) ?? null, M.multi.d7.get(d) ?? null, ok(btc.get(d)) ? Math.round(btc.get(d)) : null,
     alt.get(d) ?? null, H.cmc?.get(d) ?? null, cfgiHist.get(d) ?? null, H.cgFng?.get(d) ?? null, r4(eurM.get(d)),
     R(k?.o), R(k?.h), R(k?.l), R(M.binance.daily.get(d)), R(M.multi.daily.get(d)),
     M.binance90.d7.get(d) ?? null, M.multi90.d7.get(d) ?? null, R(M.binance90.daily.get(d)), R(M.multi90.daily.get(d)), ok(k?.v) ? Math.round(k.v) : null,
     crHist.get(d) ?? null, fxAt('GBP', d), fxAt('CHF', d), fxAt('JPY', d), fxAt('TRY', d),
-    ...NEWV.flatMap(v => [M[v.key].d7.get(d) ?? null, R(M[v.key].daily.get(d))])]; });
+    ...NEWV.flatMap(v => [M[v.key].d7.get(d) ?? null, R(M[v.key].daily.get(d))]), ...(result.modes.kombi ? [KB.d7.get(d) ?? null, R(KB.daily.get(d))] : [])]; });
   result.hourly = (L.hourly || []).map(x => [x[0], Math.round(x[1]), Math.round(x[2]), Math.round(x[3]), Math.round(x[4]), Math.round(x[5] || 0)]);
   state.lastRun = now;
   if (opt.debug) result.debug = out.debug;

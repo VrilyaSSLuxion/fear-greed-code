@@ -1,4 +1,4 @@
-' Startet das Fear & Greed V24 Programm unsichtbar im Hintergrund (auch vom Windows-Autostart benutzt).
+' Startet das Fear & Greed V25 Programm unsichtbar im Hintergrund (auch vom Windows-Autostart benutzt).
 ' Waechter (08.11.2026): Stuerzt das Programm ab (wie am 06.11. durch einen Fehler in Node beim Speicheraufraeumen),
 ' startet es nach 15 Sekunden von selbst neu. Beenden mit stop.bat - das legt data\stop.flag an, dann startet nichts neu.
 Set fso = CreateObject("Scripting.FileSystemObject")
