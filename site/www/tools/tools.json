@@ -2,6 +2,82 @@
  "info": "Einträge der Seite Trading Tools. category: metatrader | tradingview | desktop. status: download | invite | market | free | soon | private. Neueste Version zuerst.",
  "items": [
   {
+   "id": "wlan-passwoerter",
+   "category": "desktop",
+   "name": "WLAN-Passwörter",
+   "platform": "Windows",
+   "requires": "Windows 10 / 11",
+   "status": "free",
+   "short": "Zeigt alle auf dem PC gespeicherten WLANs mit Passwort an – ein Doppelklick, auf Wunsch als Textdatei auf dem Desktop.",
+   "created": "2026-12-07",
+   "updated": "2026-12-07",
+   "tags": [
+    "wlan",
+    "wifi",
+    "passwort",
+    "windows",
+    "bat",
+    "powershell"
+   ],
+   "description": [
+    "Eine kleine Bat-Datei: doppelklicken, Admin-Abfrage bestätigen, fertig – kein Befehl muss eingetippt werden.",
+    "Alle WLANs, mit denen der PC schon einmal verbunden war, erscheinen in einer Tabelle mit ihrem Passwort.",
+    "Auf Wunsch wird die Liste als Textdatei mit Datum und Uhrzeit auf dem Desktop gespeichert und gleich in Notepad geöffnet."
+   ],
+   "features": [
+    "Ein Doppelklick, kein Code eintippen",
+    "Fragt selbst nach Admin-Rechten",
+    "Speichern als TXT mit Zeitstempel – überschreibt nie eine alte Liste",
+    "Funktioniert mit deutschem und englischem Windows"
+   ],
+   "images": [],
+   "downloads": [
+    {
+     "label": "WLAN-Passwörter V1 (Windows, BAT)",
+     "url": "https://github.com/VrilyaSSLuxion/windows-tools/raw/main/wlan-passwoerter/WLAN-Passwoerter_v1.bat",
+     "size": "4 KB"
+    }
+   ],
+   "links": [
+    {
+     "label": "Quellcode ansehen",
+     "url": "https://github.com/VrilyaSSLuxion/windows-tools/blob/main/wlan-passwoerter/WLAN-Passwoerter_v1.bat",
+     "note": "GitHub"
+    },
+    {
+     "label": "Eigenes GitHub-Projekt",
+     "url": "https://github.com/VrilyaSSLuxion/windows-tools",
+     "note": "Alle Windows-Tools"
+    },
+    {
+     "label": "Alle Versionen auf GitHub",
+     "url": "https://github.com/VrilyaSSLuxion/windows-tools/tree/main/wlan-passwoerter",
+     "note": "Versionsverlauf"
+    }
+   ],
+   "hints": [
+    "Die Bat-Datei enthält keine Passwörter – sie liest sie nur auf deinem PC aus.",
+    "Die gespeicherte Textdatei enthält die Passwörter im Klartext: nicht hochladen oder weitergeben.",
+    "Zeigt Windows „Der Computer wurde durch Windows geschützt“, auf „Weitere Informationen“ und dann „Trotzdem ausführen“ klicken."
+   ],
+   "versions": [
+    {
+     "v": "1",
+     "date": "2026-12-07",
+     "notes": [
+      "Erste Version: alle WLAN-Passwörter anzeigen, als TXT auf dem Desktop speichern, automatische Admin-Abfrage"
+     ],
+     "downloads": [
+      {
+       "label": "Programm",
+       "url": "https://github.com/VrilyaSSLuxion/windows-tools/raw/main/wlan-passwoerter/WLAN-Passwoerter_v1.bat",
+       "size": "4 KB"
+      }
+     ]
+    }
+   ]
+  },
+  {
    "id": "ticker",
    "category": "desktop",
    "name": "VrilyaSS Ticker",
