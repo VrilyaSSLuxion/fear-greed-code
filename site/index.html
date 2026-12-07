@@ -3137,7 +3137,8 @@ async function renderServerSet() {
   $('tgTest').onclick = async () => { try { await api('/api/config', tgBody()); await api('/api/telegram/test', {}); msg(t('tgSent')); } catch (x) { msg('⚠ ' + x.message); } };
 }
 async function loadServer() {
-  try { SRV = await api('/api/status'); } catch { SRV = null; }
+  // 07.12.2026: auf der öffentlichen Seite (github.io) gibt es kein Programm – keine Abfrage, sonst Fehler 404 in der Konsole
+  try { SRV = /\.github\.io$/i.test(location.hostname) ? null : await api('/api/status'); } catch { SRV = null; }
   // V16: Einstellungen der Seite einmal ans Programm geben (Pivot-Alarme, Erinnerungen, 50er-Signale)
   if (SRV && !loadServer.synced) { loadServer.synced = true; api('/api/config', { pivot: { ...PVA, low: X12.pvMode }, rep: { pivot: AL.rep?.pivot }, f50: F50, cdl: CDL, avg: { sig: SIGAVG, n: AVGI }, sma: smaPayload(), vwap: { ...VW.sig, src: VW.src, touch: VW.touch || [] }, tplan: TPLAN, idx: { src: MODE, win: WIN }, off: { src: OFFSRC, avg: OFFAVG }, frac: fracPayload(), maAl: maAlPayload(), offSig: OFFSIG }).catch(() => { }); }
   // V18: nach dem Laden eines Sets alle Alarm-Einstellungen ans Programm geben (Telegram)

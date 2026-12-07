@@ -74,7 +74,7 @@
     groups.forEach(function (x) { h += '<section class="lp-grp">' + (x.g.name ? '<h2>' + esc(tx(x.g.name)) + '</h2>' : '') + (x.g.note ? '<p class="lp-gnote">' + tx(x.g.note) + '</p>' : '') + '<div class="lp-' + view + '">' + (x.items.length ? x.items.map(item).join('') : '<p class="lp-gnote">' + tx(x.g.empty) + '</p>') + '</div></section>'; });
     var had = document.activeElement && document.activeElement.id === 'lpQ', pos = had ? document.activeElement.selectionStart : 0;
     root.innerHTML = h;
-    var foot = document.getElementById('lpFoot'); if (foot) foot.textContent = ui('foot');
+    var foot = document.getElementById('lpFoot'); if (foot) foot.textContent = P.foot ? tx(P.foot) : ui('foot');
     if (had) { var e = document.getElementById('lpQ'); e.focus(); try { e.setSelectionRange(pos, pos); } catch (er) { } }
   }
   document.addEventListener('input', function (e) { if (e.target && e.target.id === 'lpQ') { q = e.target.value; render(); } });
