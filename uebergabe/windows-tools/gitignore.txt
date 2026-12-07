@@ -1,0 +1,4 @@
+# Gespeicherte WLAN-Listen enthalten Passwörter im Klartext – niemals hochladen
+WLAN-Passwoerter_*.txt
+*.txt
+!**/README*.txt
