@@ -94,6 +94,10 @@
   [dir=rtl] .ver{padding-left:0;padding-right:18px;border-left:0;border-right:2px solid var(--line2)}
   @media (max-width:860px){ .detail{grid-template-columns:1fr} }
   @media (max-width:520px){ .apptabs{flex-wrap:wrap;width:auto} .hero h1{font-size:24px} .detail h1{font-size:22px} .grid{grid-template-columns:1fr} }
+  /* 08.12.2026 Vorschau: Bild nur im weißen Kasten, rundherum dunkler Rand (wie vom Nutzer markiert) */
+  .thumb{margin:10px;border:2px solid #fff;border-radius:8px;background-color:#0a050d}
+  .thumb{border-bottom:2px solid #fff}
+  .card-body{border-top:2px solid #fff}
 </style>
 <link rel="stylesheet" href="../nav.css">
 </head>
@@ -108,6 +112,45 @@
 <script>
 /* Einträge der Seite Windows Tools. Texte je Sprache: [Deutsch, Englisch, Arabisch]. Neueste Programme zuerst. */
 var TOOLS = [
+  {
+    id: 'argos-abo-waechter',
+    name: 'Argos Abo-Wächter',
+    title: ['Argos Abo-Wächter – Abos, Kosten und Fristen im Blick', 'Argos Subscription Guard – subscriptions, costs and deadlines at a glance', 'Argos – مراقب الاشتراكات'],
+    icon: 'img/argos-abo-waechter/logo.svg',
+    full: 'Abos · Rechnungen · Geräte · Ordnung · Schutz',
+    short: ['Alle Abos mit Preis, Verlängerung und Kündigungsfrist, dazu Geräte und To-dos – verschlüsselt auf dem eigenen PC, damit keine Frist verpasst wird.',
+            'All subscriptions with price, renewal and cancellation deadline, plus devices and to-dos – encrypted on your own PC, so no deadline is missed.',
+            'كل الاشتراكات مع السعر والتجديد وموعد الإلغاء – مشفرة على جهازك.'],
+    platform: ['Windows 10 / 11 · Web-App', 'Windows 10 / 11 · Web app', 'ويندوز · تطبيق ويب'],
+    badges: [['Kostenlos', 'Free', 'مجاني', 'ok'], ['Verschlüsselt', 'Encrypted', 'مشفر', ''], ['Open Source', 'Open source', 'مفتوح المصدر', ''], ['DE / EN', 'DE / EN', 'DE / EN', '']],
+    description: [
+      ['Mit der Zeit kommen viele Abos zusammen – Trading-Werkzeuge, Cloud-Speicher, Spiele, Software. Jedes verlängert sich an einem anderen Tag und wird über ein anderes Konto bezahlt. Der Argos Abo-Wächter sammelt alles an einem Ort.',
+       'Der Name: Argos ist der hundertäugige Wächter der griechischen Sage – und A·R·G·O·S steht für Abos · Rechnungen · Geräte · Ordnung · Schutz. Gleiches Symbol wie ABEM Vault und ARGOS-Tracker.',
+       'Alle Daten liegen verschlüsselt (AES-GCM) nur auf dem eigenen PC – es gibt keinen Server.'],
+      ['Over time many subscriptions pile up – trading tools, cloud storage, games, software. Each renews on a different day and is paid from a different account. Argos Subscription Guard keeps everything in one place.',
+       'The name: Argos is the hundred-eyed guardian of Greek myth – and A·R·G·O·S stands for Abos (subscriptions) · Rechnungen (bills) · Geräte (devices) · Ordnung (order) · Schutz (protection). Same symbol as ABEM Vault and ARGOS-Tracker.',
+       'All data is stored encrypted (AES-GCM) on your own PC only – there is no server.'],
+      ['تتراكم الاشتراكات مع الوقت. يجمع Argos كل شيء في مكان واحد.', 'Argos هو الحارس ذو المئة عين في الأساطير الإغريقية.', 'كل البيانات مشفرة على جهازك فقط.']
+    ],
+    features: [
+      ['Abos mit Preis, Zahlart, Laufzeit, nächster Verlängerung und Kündigungsfrist · Summen pro Monat und Jahr', 'Erinnerung vor jeder Frist, Geräte-Liste und To-dos', 'Mehrere Profile, Set-Files (lokal, GitHub, Gmail), Import/Export', 'Windows-Programm mit Setup und Web-App fürs Handy', 'Deutsch/Englisch, Schwarz · Gold · Violett, jede neue Funktion abschaltbar'],
+      ['Subscriptions with price, payment method, term, next renewal and cancellation deadline · totals per month and year', 'Reminder before every deadline, device list and to-dos', 'Multiple profiles, set files (local, GitHub, Gmail), import/export', 'Windows program with setup and web app for the phone', 'German/English, black · gold · violet, every new feature can be switched off'],
+      ['الاشتراكات مع السعر والمواعيد', 'تذكير قبل كل موعد', 'ملفات تعريف متعددة', 'برنامج ويندوز وتطبيق ويب', 'الألمانية/الإنجليزية']
+    ],
+    images: [['img/argos-abo-waechter/uebersicht.png', 'Übersicht: monatliche Kosten, Ersparnis durch Kündigungen, Erinnerungen und nächste Zahlungen', 'Overview: monthly cost, savings from cancellations, reminders and upcoming payments', 'نظرة عامة'], ['img/argos-abo-waechter/logo.svg', 'Das Logo', 'The logo', 'الشعار']],
+    facts: [['Version', 'v3'], ['Datum|Date|التاريخ', '07.12.2026'], ['Größe|Size|الحجم', '111 MB'], ['Lizenz|License|الترخيص', 'Open Source (GitHub)']],
+    links: [
+      ['https://github.com/VrilyaSSLuxion/Argos-Abo-Waechter/releases/latest', 'Setup herunterladen (EXE)', 'Download setup (EXE)', 'تنزيل', 'v3 · Windows · 111 MB', 'v3 · Windows · 111 MB', 'v3', 'primary'],
+      ['https://vrilyassluxion.github.io/Argos-Abo-Waechter/', 'Web-App online öffnen', 'Open the web app online', 'افتح التطبيق', 'Browser · Handy', 'Browser · phone', 'المتصفح', ''],
+      ['https://github.com/VrilyaSSLuxion/Argos-Abo-Waechter', 'Quellcode & alle Versionen', 'Source code & all versions', 'الكود وكل الإصدارات', 'GitHub', 'GitHub', 'GitHub', '']
+    ],
+    hint: ['Setup herunterladen und doppelklicken. Zeigt Windows „Der Computer wurde durch Windows geschützt“: „Weitere Informationen“ → „Trotzdem ausführen“. Deine Abos bleiben nur auf deinem PC.', 'Download the setup and double-click. If Windows shows “Windows protected your PC”: “More info” → “Run anyway”. Your subscriptions stay on your PC only.', 'نزّل الملف وانقر عليه مرتين.'],
+    versions: [
+      ['v3', '07.12.2026', ['Neues Logo wie ABEM Vault / ARGOS-Tracker, Seite „Über Argos Abo-Wächter“, Logos ▾, Reiter „Änderungen“', 'New logo like ABEM Vault / ARGOS-Tracker, “About” page, Logos ▾, “Changes” tab', 'الإصدار 3']],
+      ['v2', '02.12.2026', ['Windows-Programm mit Setup, mehrere Profile, Set-Files, Standardeinstellungen zurücksetzen', 'Windows program with setup, multiple profiles, set files, reset to defaults', 'الإصدار 2']],
+      ['v1', '02.12.2026', ['Erste Version: Web-App mit Abos, Geräten, To-dos, verschlüsselt, DE/EN', 'First version: web app with subscriptions, devices, to-dos, encrypted, DE/EN', 'الإصدار 1']]
+    ]
+  },
   {
     id: 'aaachilm',
     name: 'AAACHILM',
@@ -186,6 +229,36 @@ var TOOLS = [
     ],
     hint: ['EXE herunterladen und doppelklicken – keine Installation. Zeigt Windows „Der Computer wurde durch Windows geschützt“: „Weitere Informationen“ → „Trotzdem ausführen“. Keine Anlageberatung.', 'Download the EXE and double-click – no installation. If Windows shows “Windows protected your PC”: “More info” → “Run anyway”. Not financial advice.', 'نزّل الملف وانقر عليه مرتين – بدون تثبيت. ليست نصيحة استثمارية.'],
     versions: [['v1', '30.10.2026', ['Erste Version: Ticker als eigenes Windows-Programm, Spalten einstellbar, Set-Dateien, immer im Vordergrund', 'First version: ticker as its own Windows program, adjustable columns, set files, always on top', 'الإصدار الأول']]]
+  },
+  {
+    id: 'wlan-passwoerter',
+    name: 'WLAN-Passwörter',
+    title: ['WLAN-Passwörter – gespeicherte WLANs anzeigen', 'WLAN passwords – show saved Wi-Fi networks', 'كلمات مرور الواي فاي'],
+    icon: 'img/wlan/vorschau.svg',
+    full: 'Windows-Skript (BAT) · V1',
+    short: ['Zeigt alle auf dem eigenen PC gespeicherten WLANs mit Passwort an – per Doppelklick, auf Wunsch als Textdatei auf dem Desktop.', 'Shows all Wi-Fi networks saved on your own PC with their password – one double-click, optionally as a text file on the desktop.', 'يعرض شبكات الواي فاي المحفوظة مع كلمات المرور.'],
+    platform: ['Windows 10 / 11', 'Windows 10 / 11', 'ويندوز 10 / 11'],
+    badges: [['Kostenlos', 'Free', 'مجاني', 'ok'], ['BAT', 'BAT', 'BAT', ''], ['Admin-Abfrage', 'Admin prompt', 'صلاحيات المسؤول', '']],
+    description: [
+      ['Ein kleines Windows-Skript: doppelklicken, Admin-Abfrage mit „Ja“ bestätigen – und es zeigt eine Tabelle aller WLANs, mit denen dieser PC schon verbunden war, samt gespeichertem Passwort.', 'Danach fragt es, ob die Liste als Textdatei auf dem Desktop gespeichert werden soll. Der Dateiname enthält Datum und Uhrzeit, alte Listen werden nie überschrieben.', 'Das Skript selbst enthält keine Passwörter und schickt nichts ins Internet – es liest nur lokal aus. Die gespeicherte Textdatei enthält die Passwörter im Klartext: nicht hochladen oder weitergeben.'],
+      ['A small Windows script: double-click, confirm the admin prompt with “Yes” – and it shows a table of all Wi-Fi networks this PC has connected to, with the saved password.', 'Then it asks whether to save the list as a text file on the desktop. The file name contains date and time; old lists are never overwritten.', 'The script itself contains no passwords and sends nothing to the internet – it only reads locally. The saved text file contains the passwords in plain text: do not upload or share it.'],
+      ['سكربت ويندوز صغير يعرض شبكات الواي فاي المحفوظة على هذا الجهاز مع كلمات المرور.', 'يمكن حفظ القائمة كملف نصي على سطح المكتب.', 'لا يرسل شيئًا إلى الإنترنت.']
+    ],
+    features: [
+      ['Alle gespeicherten WLANs mit Passwort in einer Tabelle', '„-“ = kein Passwort gespeichert (offenes Netz oder Firmen-Anmeldung)', 'Speichern als TXT auf dem Desktop mit Datum und Uhrzeit', 'Automatische Admin-Abfrage, keine Installation'],
+      ['All saved Wi-Fi networks with password in one table', '“-” = no password saved (open network or company login)', 'Save as TXT on the desktop with date and time', 'Automatic admin prompt, no installation'],
+      ['كل الشبكات المحفوظة في جدول', 'الحفظ كملف نصي', 'بدون تثبيت', 'طلب صلاحيات تلقائي']
+    ],
+    images: [
+      ['img/wlan/vorschau.svg', 'Beispielansicht (Beispieldaten, Passwörter verdeckt)', 'Example view (example data, passwords hidden)', 'عرض مثال']
+    ],
+    facts: [['Version', 'V1'], ['Datum|Date|التاريخ', '07.12.2026'], ['Größe|Size|الحجم', '< 10 KB'], ['Lizenz|License|الترخيص', 'GitHub']],
+    links: [
+      ['https://github.com/VrilyaSSLuxion/windows-tools/raw/main/wlan-passwoerter/WLAN-Passwoerter_v1.bat', 'Skript herunterladen (BAT)', 'Download script (BAT)', 'تنزيل السكربت', 'V1 · Windows', 'V1 · Windows', 'V1', 'primary'],
+      ['https://github.com/VrilyaSSLuxion/windows-tools/tree/main/wlan-passwoerter', 'Anleitung & Quellcode', 'Instructions & source code', 'التعليمات والكود', 'GitHub', 'GitHub', 'GitHub', '']
+    ],
+    hint: ['Nur für den eigenen PC. Windows-Warnung „Der Computer wurde durch Windows geschützt“: „Weitere Informationen“ → „Trotzdem ausführen“. Die gespeicherte Textdatei enthält Passwörter im Klartext – nicht weitergeben.', 'Only for your own PC. Windows warning “Windows protected your PC”: “More info” → “Run anyway”. The saved text file contains passwords in plain text – do not share it.', 'لجهازك فقط.'],
+    versions: [['V1', '07.12.2026', ['Erste Version: Anzeige aller WLAN-Passwörter, Speichern als TXT auf dem Desktop, automatische Admin-Abfrage', 'First version: show all Wi-Fi passwords, save as TXT on the desktop, automatic admin prompt', 'الإصدار الأول']]]
   }
 ];
 
