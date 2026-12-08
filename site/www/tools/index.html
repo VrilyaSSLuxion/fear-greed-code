@@ -260,6 +260,9 @@
   .box{border:2px solid rgba(255,255,255,.8)}
   .back{border:2px solid var(--gold2);border-radius:10px;padding:6px 14px;color:var(--gold2);background:rgba(246,196,83,.08);margin-bottom:6px}
   .back:hover{background:var(--gold2);color:#160b1b}
+  /* 08.12.2026 Vorschau: Bild nur im weißen Kasten, rundherum dunkler Rand (wie vom Nutzer markiert) */
+  .card .thumb{margin:10px;border:2px solid #fff;border-radius:8px;background-color:#0a050d}
+  .card .thumb + .card-body{border-top:2px solid var(--frame,#fff)}
 </style>
 <link rel="stylesheet" href="../nav.css">
 </head>
