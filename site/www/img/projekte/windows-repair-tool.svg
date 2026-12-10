@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" font-family="Consolas, 'Cascadia Mono', monospace">
+  <!-- Vorschaubild Windows Repair Tool: das Startmenü der BAT-Datei (gekürzt) -->
+  <rect width="640" height="360" fill="#0c0c0c"/>
+  <rect x="0" y="0" width="640" height="30" fill="#1f1f1f"/>
+  <text x="14" y="20" fill="#cccccc" font-size="13">Administrator: Windows Repair Tool</text>
+  <text x="600" y="20" fill="#9aa0a6" font-size="13">✕</text>
+  <!-- Schild mit Haken als Symbol rechts -->
+  <g transform="translate(540,150)">
+    <path d="M0 -62 L52 -42 V2 C52 38 28 58 0 70 C-28 58 -52 38 -52 2 V-42 Z" fill="none" stroke="#f6c453" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M-24 2 L-6 20 L26 -16" fill="none" stroke="#3fd6a3" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="20" y="56" fill="#9aa0a6" font-size="14">============================================</text>
+  <text x="20" y="76" fill="#f6c453" font-size="16" font-weight="700"> Windows Repair Tool</text>
+  <text x="20" y="96" fill="#9aa0a6" font-size="14">============================================</text>
+  <text x="20" y="120" fill="#e8e8e8" font-size="14">Bitte wählen Sie einen Modus:</text>
+  <text x="20" y="150" fill="#3fd6a3" font-size="14" font-weight="700">[1] DISM + SFC  (EMPFOHLEN)</text>
+  <text x="20" y="168" fill="#9aa0a6" font-size="12.5">    Erst DISM, dann sfc /scannow – gründlichster Weg</text>
+  <text x="20" y="196" fill="#e8e8e8" font-size="14" font-weight="700">[2] Nur SFC</text>
+  <text x="20" y="214" fill="#9aa0a6" font-size="12.5">    Schnelle Prüfung der Systemdateien</text>
+  <text x="20" y="242" fill="#e8e8e8" font-size="14" font-weight="700">[3] Nur DISM</text>
+  <text x="20" y="260" fill="#9aa0a6" font-size="12.5">    Repariert den Komponentenspeicher</text>
+  <text x="20" y="288" fill="#e8e8e8" font-size="14" font-weight="700">[4] Beenden</text>
+  <text x="20" y="312" fill="#9aa0a6" font-size="14">============================================</text>
+  <text x="20" y="338" fill="#e8e8e8" font-size="14">Ihre Auswahl [1-4]: <tspan fill="#f6c453">▌</tspan></text>
+</svg>

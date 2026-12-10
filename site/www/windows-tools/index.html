@@ -259,6 +259,36 @@ var TOOLS = [
     ],
     hint: ['Nur für den eigenen PC. Windows-Warnung „Der Computer wurde durch Windows geschützt“: „Weitere Informationen“ → „Trotzdem ausführen“. Die gespeicherte Textdatei enthält Passwörter im Klartext – nicht weitergeben.', 'Only for your own PC. Windows warning “Windows protected your PC”: “More info” → “Run anyway”. The saved text file contains passwords in plain text – do not share it.', 'لجهازك فقط.'],
     versions: [['V1', '07.12.2026', ['Erste Version: Anzeige aller WLAN-Passwörter, Speichern als TXT auf dem Desktop, automatische Admin-Abfrage', 'First version: show all Wi-Fi passwords, save as TXT on the desktop, automatic admin prompt', 'الإصدار الأول']]]
+  },
+  {
+    id: 'windows-repair-tool',
+    name: 'Windows Repair Tool',
+    title: ['Windows Repair Tool – Systemdateien reparieren', 'Windows Repair Tool – repair system files', 'أداة إصلاح ويندوز – إصلاح ملفات النظام'],
+    icon: 'img/windows-repair-tool/logo.svg',
+    full: 'Windows-Skript (BAT) · V1',
+    short: ['Repariert beschädigte Windows-Systemdateien per Menü – mit DISM und SFC in der richtigen Reihenfolge, z. B. nach Stromausfall oder Bluescreens.', 'Repairs damaged Windows system files from a menu – DISM and SFC in the right order, e.g. after a power cut or blue screens. German interface.', 'يصلح ملفات نظام ويندوز التالفة عبر قائمة باستخدام DISM و SFC.'],
+    platform: ['Windows 10 / 11', 'Windows 10 / 11', 'ويندوز 10 / 11'],
+    badges: [['Kostenlos', 'Free', 'مجاني', 'ok'], ['BAT', 'BAT', 'BAT', ''], ['DISM + SFC', 'DISM + SFC', 'DISM + SFC', '']],
+    description: [
+      ['Windows bringt zwei Reparaturwerkzeuge mit: DISM repariert den Komponentenspeicher – das Ersatzteillager von Windows –, SFC ersetzt mit diesen Ersatzteilen beschädigte Systemdateien. Das Tool startet beide per Menü, ohne Befehle abzutippen.', 'Modus 1 (empfohlen) führt erst DISM, dann SFC aus – genau in dieser Reihenfolge, weil SFC den Komponentenspeicher als Reparaturquelle braucht. Modus 2 und 3 starten nur SFC oder nur DISM.', 'Vor jedem Scan erklärt das Tool, was passiert und wie lange es dauert, und fragt nach. Am Ende übersetzt es Fehlercodes in verständliche Sätze, zeigt die Logdateien und sagt, ob ein Neustart nötig ist. Es löscht nichts und ändert keine Registry.'],
+      ['Windows has two built-in repair tools: DISM repairs the component store – Windows\' spare-parts store –, SFC uses those parts to replace damaged system files. The tool runs both from a menu, no commands to type.', 'Mode 1 (recommended) runs DISM first, then SFC – in exactly this order, because SFC needs the component store as its repair source. Modes 2 and 3 run only SFC or only DISM.', 'Before each scan it explains what happens and how long it takes, and asks first. At the end it turns error codes into plain sentences, shows the log files and says whether a restart is needed. It deletes nothing and does not touch the registry. The interface is German.'],
+      ['يشغّل DISM ثم SFC لإصلاح ملفات النظام.', 'الوضع 1 الموصى به: DISM أولاً ثم SFC.', 'لا يحذف شيئًا ولا يغيّر السجل.']
+    ],
+    features: [
+      ['Menü mit 3 Modi: DISM + SFC, nur SFC, nur DISM', 'Richtige Reihenfolge: erst DISM, dann SFC', 'Prüft Adminrechte und Windows-Version', 'Verständliche Zusammenfassung mit Fehlercodes und Logs'],
+      ['Menu with 3 modes: DISM + SFC, SFC only, DISM only', 'Right order: DISM first, then SFC', 'Checks admin rights and Windows version', 'Plain summary with error codes and logs'],
+      ['قائمة بثلاثة أوضاع', 'DISM أولاً ثم SFC', 'يتحقق من صلاحيات المسؤول', 'ملخص واضح']
+    ],
+    images: [
+      ['img/windows-repair-tool/vorschau.svg', 'Das Startmenü mit den drei Reparaturmodi', 'The start menu with the three repair modes', 'القائمة الرئيسية']
+    ],
+    facts: [['Version', 'V1'], ['Datum|Date|التاريخ', '11.12.2026'], ['Größe|Size|الحجم', '< 20 KB'], ['Lizenz|License|الترخيص', 'MIT']],
+    links: [
+      ['https://github.com/VrilyaSSLuxion/Windows-Repair-Tool/raw/main/RepairTool.bat', 'Skript herunterladen (BAT)', 'Download script (BAT)', 'تنزيل السكربت', 'V1 · Windows', 'V1 · Windows', 'V1', 'primary'],
+      ['https://github.com/VrilyaSSLuxion/Windows-Repair-Tool', 'Anleitung & Quellcode', 'Instructions & source code', 'التعليمات والكود', 'GitHub', 'GitHub', 'GitHub', '']
+    ],
+    hint: ['Per Rechtsklick „Als Administrator ausführen“ starten. Ein Scan dauert 10–30 Minuten – PC nicht ausschalten. Bei Virenverdacht zuerst einen Malware-Scan machen. Windows-Warnung „Der Computer wurde durch Windows geschützt“: „Weitere Informationen“ → „Trotzdem ausführen“.', 'Start with right-click “Run as administrator”. A scan takes 10–30 minutes – do not switch off the PC. If you suspect malware, run a malware scan first. Windows warning “Windows protected your PC”: “More info” → “Run anyway”.', 'شغّله كمسؤول.'],
+    versions: [['V1', '11.12.2026', ['Erste Version: Menü mit DISM + SFC, nur SFC, nur DISM; Admin- und Versionsprüfung; Auswertung der Fehlercodes', 'First version: menu with DISM + SFC, SFC only, DISM only; admin and version check; error code evaluation', 'الإصدار الأول']]]
   }
 ];
 
