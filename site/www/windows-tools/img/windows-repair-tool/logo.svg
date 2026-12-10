@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Logo Windows Repair Tool: Schild (Schutz) mit Haken (repariert), Farben wie die übrigen VrilyaSS-Tools -->
+  <rect x="4" y="4" width="120" height="120" rx="22" fill="#241433" stroke="#f6c453" stroke-width="6"/>
+  <path d="M64 22 L98 35 V62 C98 86 82 100 64 108 C46 100 30 86 30 62 V35 Z" fill="#2f1a42" stroke="#f6c453" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M47 64 L59 76 L82 51" fill="none" stroke="#3fd6a3" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="98" cy="98" r="15" fill="#d65ac9"/>
+  <path d="M92 98 h12 M98 92 v12" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+</svg>
