@@ -440,7 +440,7 @@ try { if (localStorage.getItem('fg6_mobile') !== 'mobile' && Math.min(screen.wid
   .okmark{color:var(--green);font-weight:700;font-size:12px}
   /* Ansichten: SMC = Original, VrilyaSS = eigener Stil */
   body.v-smc .vss{display:none!important}
-  body.v-smc:not(.v-smc2) .xh{display:none!important}
+  body.v-smc:not(.v-smc2) .xh:not(#siteNav){display:none!important}
   body.v-vss .smc{display:none!important}
   .toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
   .toolbar .tbr{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -1244,7 +1244,7 @@ try { if (localStorage.getItem('fg6_mobile') !== 'mobile' && Math.min(screen.wid
   <div class="rothint hidden" id="rotHint"><span>📱↻ <span data-t="rotTxt"></span></span><button id="rotClose" aria-label="Schliessen">✕</button></div>
   <div class="newver hidden" id="newVer"></div>
   <!-- V21: gemeinsame Reiter-Leiste der Website (nav.js); ohne nav.js (Einzeldatei) bleiben die Links zur Website -->
-  <nav class="apptabs xh" id="siteNav" data-page="fear-greed" data-nolang data-noman><a href="https://vrilyassluxion.github.io/">Start</a><a href="https://github.com/VrilyaSSLuxion" target="_blank" rel="noopener">GitHub ↗</a><span class="on">Fear &amp; Greed</span><a href="https://vrilyassluxion.github.io/heatmap/">Liquidation Heatmap</a></nav>
+  <nav class="apptabs xh" id="siteNav" data-page="fear-greed" data-noman><a href="https://vrilyassluxion.github.io/">Start</a><a href="https://github.com/VrilyaSSLuxion" target="_blank" rel="noopener">GitHub ↗</a><span class="on">Fear &amp; Greed</span><a href="https://vrilyassluxion.github.io/heatmap/">Liquidation Heatmap</a></nav>
   <script src="../nav.js"></script>
   <div class="stalebar" id="staleBar" hidden></div>
   <!-- ======= Bedienleiste (beide Ansichten) ======= -->
@@ -2433,6 +2433,7 @@ const curOpts = () => Object.entries(CURS).map(([k, c]) => [k, k === 'usd' ? '$ 
 const syncIdx = () => { if (SRV) api('/api/config', { idx: { src: MODE, win: WIN }, off: { src: OFFSRC, avg: OFFAVG } }).catch(() => { }); };
 const updMode = selCtl('modeSeg', srcOpts, () => MODE, v => { MODE = v; VIEW = null; RUNCACHE = {}; SCACHE = {}; syncIdx(); render(); });
 const updLang = selCtl('langSel', () => [['de', 'DE'], ['en', 'EN'], ['ar', 'AR']], () => LANG, v => { LANG = v; window.siteSetLang?.(v, true); render(); });
+window.addEventListener('sitelang', e => { if (e.detail && e.detail !== LANG) { LANG = e.detail; render(); updLang(); } });  // 13.12.2026: Sprachwahl in der Leiste
 function updRange() { [...$('rangeSeg').querySelectorAll('button[data-v]')].forEach(b => b.classList.toggle('on', b.dataset.v === RKEY)); $('rangeLbl').title = t('rangeTip'); }
 function setRange(k) { RKEY = k; store.set('fg20_rkey', k); if (k !== 'custom') { RANGE = rkeyDays(k); store.set('fg6_range', String(RANGE)); } resetView(); renderCharts(); updRange(); }
 const rngMenuHtml = () => { const lo = ALL[0]?.[0] || '2020-08-28', hi = new Date().toISOString().slice(0, 10);

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WickBox · Indikator + Strategie · VrilyaSS</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../links.css">
+<link rel="stylesheet" href="../../nav.css">
+<style>
+/* 14.12.2026: dunkel, auch wenn links.css nicht geladen wird (z. B. Datei-Vorschau) */
+:root{color-scheme:dark;--bg:#0c0610;--panel:#160b1b;--panel2:#1c0f24;--line:#2a1b33;--line2:#3a2747;--text:#f4eef8;--muted:#a397ae;--dim:#6f6479;--pink:#d65ac9;--gold2:#f6c453}html{background:var(--bg);color:#f4eef8;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+/* ---- WickBox-Übersicht ---- */
+.ov-backs{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+.ov-back{display:inline-block;border:2px solid var(--gold2);color:var(--gold2);font-weight:800;border-radius:10px;padding:6px 14px;text-decoration:none}
+.ov-back:hover{background:var(--gold2);color:#160b1b}
+.ov-head{display:grid;grid-template-columns:1.15fr 1fr;gap:22px;align-items:center;border:3px solid var(--frame,#fff);border-radius:18px;background:var(--panel);padding:20px 22px;margin-top:14px}
+@media (max-width:900px){.ov-head{grid-template-columns:1fr}}
+.ov-head h1{font-size:34px;margin:0 0 8px}.ov-head h1 span{color:var(--gold2)}
+.ov-tags{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.ov-tags span{border:2px solid var(--gold2);border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:800;color:var(--gold2);background:rgba(246,196,83,.07)}
+.ov-head p{color:#d9cfe2;font-size:15px;line-height:1.55}
+.ov-head img{width:100%;border:2px solid #fff;border-radius:12px;cursor:zoom-in;display:block}
+.ov-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ov-btn{display:inline-flex;flex-direction:column;padding:10px 16px;border-radius:12px;text-decoration:none;font-weight:800;border:2px solid var(--gold2);color:var(--gold2)}
+.ov-btn.primary{background:linear-gradient(135deg,#8a3fb8,#b34fae);border-color:#fff;color:#fff}
+.ov-btn small{font-weight:600;opacity:.85;font-size:12px}
+.ov-sec{margin-top:26px}
+.ov-sec>h2{font-size:22px;margin:0 0 12px;display:inline-block;border:2px solid var(--gold2);border-radius:10px;padding:3px 14px;color:var(--gold2)}
+.ov-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.ov-card{border:2px solid var(--frame,#fff);border-radius:14px;background:var(--panel);padding:14px 16px}
+.ov-card h3{font-size:16px;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.ov-card h3 b.n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold2);color:#1a0d14;font-weight:800;flex:none}
+.ov-card p,.ov-card li{color:#d9cfe2;font-size:13.5px;line-height:1.5}
+.ov-card ul{margin:6px 0 0 18px}
+.ov-card svg{width:100%;height:auto;display:block;margin-top:10px;border:1.5px solid var(--line2);border-radius:10px;background:#0d0710}
+table.ov-tf{width:100%;border-collapse:collapse;font-size:14px}
+table.ov-tf th,table.ov-tf td{border:1.5px solid var(--line2);padding:8px 10px;text-align:left}
+table.ov-tf th{background:var(--panel2);color:var(--gold2)}
+table.ov-tf td b{color:#fff}
+.ov-shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.ov-shots figure{margin:0;border:2px solid var(--frame,#fff);border-radius:14px;overflow:hidden;background:var(--panel)}
+.ov-shots img{width:100%;display:block;cursor:zoom-in;border-bottom:2px solid var(--frame,#fff)}
+.ov-shots figcaption{padding:10px 12px;color:#d9cfe2;font-size:13px}
+.ov-shots figcaption b{color:var(--gold2)}
+.ov-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:760px){.ov-stats{grid-template-columns:repeat(2,1fr)}}
+.ov-stats div{border:2px solid var(--line2);border-radius:12px;padding:10px;text-align:center;background:var(--panel)}
+.ov-stats b{display:block;font-size:24px;color:var(--gold2)}.ov-stats small{color:var(--muted)}
+.ov-best{margin-top:12px;border:2px solid var(--gold2);border-radius:12px;padding:12px 14px;background:rgba(246,196,83,.06);color:#d9cfe2}
+.ov-best b.nr{color:var(--gold2);font-size:18px;margin-right:6px}.pos{color:#33d39a}
+.ov-warn{margin-top:10px;font-size:13px;color:var(--muted)}
+.ov-vers{display:flex;flex-direction:column;gap:6px}
+.ov-vers div{display:flex;gap:12px;align-items:baseline;border-bottom:1px dashed var(--line2);padding-bottom:6px;color:#d9cfe2;font-size:13.5px}
+.ov-vers b{min-width:40px;text-align:center;border-radius:7px;background:var(--line2);color:#fff;padding:1px 8px;font-size:12.5px}
+.ov-vers div:first-child b{background:var(--gold2);color:#160b1b}
+#lb{position:fixed;inset:0;background:rgba(5,2,8,.92);display:none;align-items:center;justify-content:center;z-index:99;cursor:zoom-out;padding:20px}
+#lb img{max-width:100%;max-height:100%;border:2px solid #fff;border-radius:10px}
+#lb.on{display:flex}
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="apptabs" id="siteNav" data-page="tools"></nav>
+  <div class="ov-backs"><a class="ov-back" href="../?bereich=tvbacktest#cat-tvbacktest">← Trading Tools · TradingView + Backtests</a></div>
+
+  <section class="ov-head">
+    <div>
+      <h1>📦 Wick<span>Box</span></h1>
+      <div class="ov-tags"><span>Pine v6</span><span>Indikator + Strategie</span><span>BTC · ETH · SOL</span><span>1 / 3 / 5 Min</span><span>Privat</span></div>
+      <p>Die WickBox zeichnet <b>Docht-Boxen aus einem höheren Zeitrahmen</b> (15 Min, 1 Std oder 4 Std) in den kleinen Chart.
+        Läuft der Kurs in eine Box hinein und verlässt sie wieder, kommt das <b>Signal</b> – mit Stop-Loss an der Box und Ziel nach Chance/Risiko.
+        Es gibt zwei Skripte mit derselben Logik: den <b>Indikator</b> zum Handeln (Boxen, Pfeile, Alarme, Statistik) und die <b>Strategie</b> für den Strategietester.</p>
+      <div class="ov-btns">
+        <a class="ov-btn primary" href="backtests.html">📊 Alle 205 Backtests<small>sortieren nach Rendite, PF, Monaten im Plus …</small></a>
+        <a class="ov-btn" href="live.html">📈 Bestenliste mit Kontokurven<small>alle Tests als große Tabelle</small></a>
+        <a class="ov-btn" href="#so">So funktioniert's<small>in 4 Schritten</small></a>
+        <a class="ov-btn" href="#bilder">Bilder<small>Boxen, Einstieg, Trade</small></a>
+      </div>
+    </div>
+    <img src="img/boxen-15min.jpg" alt="WickBox-Boxen im 15-Minuten-Chart" data-big>
+  </section>
+
+  <section class="ov-sec" id="so">
+    <h2>So funktioniert's</h2>
+    <div class="ov-grid">
+      <div class="ov-card"><h3><b class="n">1</b>Box entsteht</h3>
+        <p>Im Box-Zeitrahmen wird ein <b>Swing-Tief</b> (bzw. Swing-Hoch) gesucht: die Kerze mit dem tiefsten Tief von 5 Kerzen links und rechts.
+          Die Box geht vom Tief bis zum Kerzenkörper – also genau über den <b>Docht</b>. Zu kleine Boxen (unter 1,5 × ATR) fallen weg.</p>
+        <svg viewBox="0 0 260 130" aria-label="Skizze: Box über dem Docht einer Swing-Tief-Kerze">
+          <rect x="70" y="86" width="190" height="30" fill="rgba(155,90,190,.35)" stroke="#f6c453" stroke-width="1.5"/>
+          <line x1="70" y1="101" x2="260" y2="101" stroke="#f6c453" stroke-dasharray="4 4" stroke-width="1"/>
+          <g stroke="#e6e0ea" stroke-width="1.5">
+            <line x1="20" y1="22" x2="20" y2="70"/><rect x="15" y="30" width="10" height="30" fill="#ef4d5a" stroke="none"/>
+            <line x1="40" y1="40" x2="40" y2="84"/><rect x="35" y="46" width="10" height="28" fill="#ef4d5a" stroke="none"/>
+            <line x1="62" y1="58" x2="62" y2="116"/><rect x="57" y="66" width="10" height="20" fill="#ef4d5a" stroke="none"/>
+            <line x1="84" y1="50" x2="84" y2="90"/><rect x="79" y="56" width="10" height="24" fill="#26a69a" stroke="none"/>
+            <line x1="104" y1="34" x2="104" y2="70"/><rect x="99" y="40" width="10" height="22" fill="#26a69a" stroke="none"/>
+          </g>
+          <text x="120" y="78" fill="#f6c453" font-size="11" font-weight="700">Box = Docht (Swing-Tief)</text>
+        </svg></div>
+      <div class="ov-card"><h3><b class="n">2</b>Kurs läuft in die Box</h3>
+        <p>Der Kurs kommt später zurück und taucht in die Box ein. Untere Boxen sind <b>Long-Boxen</b>, obere Boxen <b>Short-Boxen</b>.
+          Mit „Streng“ zählt es nur, wenn der Kurs von der richtigen Seite kommt.</p>
+        <svg viewBox="0 0 260 130" aria-label="Skizze: Kurs läuft in die Box">
+          <rect x="0" y="86" width="260" height="30" fill="rgba(155,90,190,.35)" stroke="#f6c453" stroke-width="1.5"/>
+          <polyline points="10,30 50,40 80,62 110,72 140,96 160,104" fill="none" stroke="#e6e0ea" stroke-width="2.2"/>
+          <circle cx="140" cy="96" r="6" fill="none" stroke="#f6c453" stroke-width="2"/>
+          <text x="170" y="80" fill="#f6c453" font-size="11" font-weight="700">Eintauchen</text>
+        </svg></div>
+      <div class="ov-card"><h3><b class="n">3</b>Kurs verlässt die Box → Signal</h3>
+        <p>Schließt eine Kerze wieder <b>außerhalb</b> der Box (Schlusskurs, wahlweise reicht der Docht), kommt das Signal: ▲ Long aus der unteren Box, ▼ Short aus der oberen.
+          Filter können Signale aussortieren: Trend (EMA im höheren Zeitrahmen), ADX, Volumen, Handelszeit.</p>
+        <svg viewBox="0 0 260 130" aria-label="Skizze: Kurs verlässt die Box nach oben, Long-Signal">
+          <rect x="0" y="86" width="260" height="30" fill="rgba(155,90,190,.35)" stroke="#f6c453" stroke-width="1.5"/>
+          <polyline points="10,40 60,80 90,104 120,96 150,70 190,50 240,34" fill="none" stroke="#e6e0ea" stroke-width="2.2"/>
+          <polygon points="150,48 143,60 157,60" fill="#26a69a" transform="translate(-30,90)"/>
+          <text x="150" y="80" fill="#33d39a" font-size="13" font-weight="800">▲ Long-Signal</text>
+        </svg></div>
+      <div class="ov-card"><h3><b class="n">4</b>Trade: Stop und Ziel</h3>
+        <p><b>Stop-Loss</b> an der Gegenseite der Box (oder Box-Mitte / letztes Swing-Tief). <b>Ziel</b> = Stop-Abstand × CRV (Standard 2).
+          Der Indikator zeichnet den Trade wie eine Long/Short-Position und markiert ✔ Ziel oder ✘ Stop.</p>
+        <svg viewBox="0 0 260 130" aria-label="Skizze: Zielzone grün, Stopzone rot">
+          <rect x="60" y="20" width="190" height="56" fill="rgba(38,166,154,.35)" stroke="#26a69a"/>
+          <rect x="60" y="76" width="190" height="28" fill="rgba(239,77,90,.3)" stroke="#ef4d5a"/>
+          <text x="70" y="38" fill="#33d39a" font-size="11" font-weight="800">Ziel = 2 × Risiko</text>
+          <text x="70" y="72" fill="#e6e0ea" font-size="11">Einstieg</text>
+          <text x="70" y="98" fill="#ff7b85" font-size="11" font-weight="800">Stop an der Box</text>
+        </svg></div>
+    </div>
+    <div class="ov-grid" style="margin-top:14px">
+      <div class="ov-card"><h3>🔄 Flip</h3><p>Bricht der Kurs durch eine Long-Box nach unten, wird sie zur <b>Short-Box</b>: Kommt der Kurs von unten zurück und prallt ab, gibt es ein Short-Signal (und umgekehrt).</p></div>
+      <div class="ov-card"><h3>🧹 Weniger Fehlsignale</h3><ul><li>nur ein Trade gleichzeitig</li><li>Pause zwischen Signalen derselben Box</li><li>Kurs muss die Box erst ganz verlassen</li><li>Mindest-Stop in % (zu enge Stops fallen weg)</li></ul></div>
+      <div class="ov-card"><h3>🔔 Im Indikator</h3><ul><li>Boxen mit Mittellinie und Beschriftung</li><li>Pfeile oder Labels für Signale</li><li>Alarme für Long / Short</li><li>Statistik-Tabelle: Trefferquote, R je Trade, Serien</li></ul></div>
+    </div>
+  </section>
+
+  <section class="ov-sec">
+    <h2>Zeitrahmen</h2>
+    <table class="ov-tf">
+      <tr><th>Wofür</th><th>Zeitrahmen</th><th>Hinweis</th></tr>
+      <tr><td>Boxen</td><td><b>15 Min</b> · 1 Std · 4 Std</td><td>höherer Zeitrahmen; größere Boxen = weniger, aber ruhigere Signale</td></tr>
+      <tr><td>Einstieg (Chart)</td><td><b>1 Min</b> · 3 Min · 5 Min</td><td>auf diesem Chart kommen Signal, Stop und Ziel</td></tr>
+      <tr><td>Trend-Filter</td><td>EMA 200 auf <b>4 Std</b> (oder EMA 50 auf Tag)</td><td>Long nur über, Short nur unter der EMA</td></tr>
+      <tr><td>ADX-Filter</td><td>ADX 14 auf 15 Min, Mindestwert 20</td><td>nur handeln, wenn der Markt sich bewegt</td></tr>
+    </table>
+  </section>
+
+  <section class="ov-sec" id="bilder">
+    <h2>Bilder</h2>
+    <div class="ov-shots">
+      <figure><img src="img/boxen-15min.jpg" alt="" data-big><figcaption><b>Boxen im 15-Min-Chart:</b> lila Docht-Boxen mit gestrichelter Mittellinie, Pfeile an den Signalen, Statistik rechts oben.</figcaption></figure>
+      <figure><img src="img/einstieg-1min.jpg" alt="" data-big><figcaption><b>Einstieg im 1-Min-Chart:</b> dieselben 15-Min-Boxen, der Kurs läuft hinein und wieder heraus – ▲ / ▼ zeigen die Signale.</figcaption></figure>
+      <figure><img src="img/trade-sl-tp.jpg" alt="" data-big><figcaption><b>Trade mit Stop und Ziel:</b> grüne Zone bis zum Ziel (CRV in der Box), braun/rot bis zum Stop an der Box.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="ov-sec">
+    <h2>Backtests</h2>
+    <div class="ov-stats"><div><b>205</b><small>Backtests</small></div><div><b>13</b><small>Test-Serien</small></div><div><b>131</b><small>Einstellungen als Test-Nr.</small></div><div><b>3</b><small>Coins (BTC, ETH, SOL)</small></div></div>
+    <div class="ov-best"><small>Bester Test über 12 Monate (≥ 100 Trades)</small><br>
+      <b class="nr">S11.2</b> Boxen 1 Std + Trend 4 Std + ADX 20 · BTC 5 Min · CRV 2, Stop an der Box<br>
+      131 Trades · PF 1,11 · <b class="pos">+10,2 %</b> · Max-DD 8,8 % · 7 von 12 Monaten im Plus</div>
+    <p class="ov-warn">Backtests zeigen die Vergangenheit, keine Zusage für die Zukunft. Die meisten Einstellungen waren über ein ganzes Jahr nicht profitabel – deshalb wird weiter getestet (anderes CRV, anderer Stop, Mindest-Stop).</p>
+    <div class="ov-btns"><a class="ov-btn primary" href="backtests.html">📊 Alle 205 Backtests ansehen<small>mit „In den Chart ▶“ und Test-Nr.</small></a> <a class="ov-btn" href="live.html">📈 Bestenliste mit Kontokurven<small>alle Tests als große Tabelle</small></a></div>
+  </section>
+
+  <section class="ov-sec">
+    <h2>Versionen</h2>
+    <div class="ov-card ov-vers">
+      <div><b>v9</b>Mindest-Stop-Filter, Option „Streng: nur von derselben Seite“</div>
+      <div><b>v7</b>Filter Trend / ADX / Volumen, Box-Sperre bis Trade-Ende</div>
+      <div><b>v5</b>neue Standardwerte (CRV 2, Box ≥ 1,5 ATR)</div>
+      <div><b>v2</b>Statistik-Tabelle, Long/Short-Boxen</div>
+      <div><b>v1</b>erste Version</div>
+    </div>
+  </section>
+  <div style="height:40px"></div>
+</div>
+<script src="../../nav.js"></script>
+<script src="zoom.js"></script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BTC Realized Price · Zyklus-Boden · VrilyaSS</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../links.css">
+<link rel="stylesheet" href="../../nav.css">
+<style>
+/* 18.12.2026: gleicher Aufbau wie tools/bearish-wickbox/ */
+:root{color-scheme:dark;--bg:#0c0610;--panel:#160b1b;--panel2:#1c0f24;--line:#2a1b33;--line2:#3a2747;--text:#f4eef8;--muted:#a397ae;--dim:#6f6479;--pink:#d65ac9;--gold2:#f6c453}html{background:var(--bg);color:#f4eef8;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+.ov-backs{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+.ov-back{display:inline-block;border:2px solid var(--gold2);color:var(--gold2);font-weight:800;border-radius:10px;padding:6px 14px;text-decoration:none}
+.ov-back:hover{background:var(--gold2);color:#160b1b}
+.ov-head img{width:100%;border:2px solid #fff;border-radius:12px;display:block;margin-top:16px}
+.ov-shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+.ov-shots figure{margin:0;border:2px solid var(--frame,#fff);border-radius:14px;overflow:hidden;background:var(--panel)}
+.ov-shots figure.wide{grid-column:1/-1}
+.ov-shots img{width:100%;display:block;border-bottom:2px solid var(--frame,#fff)}
+.ov-shots figcaption{padding:10px 12px;color:#d9cfe2;font-size:13px}.ov-shots figcaption b{color:var(--gold2)}
+.ov-head{border:3px solid var(--frame,#fff);border-radius:18px;background:var(--panel);padding:20px 22px;margin-top:14px}
+.ov-head h1{font-size:34px;margin:0 0 8px}.ov-head h1 span{color:var(--gold2)}
+.ov-tags{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.ov-tags span{border:2px solid var(--gold2);border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:800;color:var(--gold2);background:rgba(246,196,83,.07)}
+.ov-head p{color:#d9cfe2;font-size:15px;line-height:1.55;max-width:980px}
+.ov-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ov-btn{display:inline-flex;flex-direction:column;padding:10px 16px;border-radius:12px;text-decoration:none;font-weight:800;border:2px solid var(--gold2);color:var(--gold2)}
+.ov-btn.primary{background:linear-gradient(135deg,#8a3fb8,#b34fae);border-color:#fff;color:#fff}
+.ov-btn small{font-weight:600;opacity:.85;font-size:12px}
+.ov-sec{margin-top:26px}
+.ov-sec>h2{font-size:22px;margin:0 0 12px;display:inline-block;border:2px solid var(--gold2);border-radius:10px;padding:3px 14px;color:var(--gold2)}
+.ov-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.ov-card{border:2px solid var(--frame,#fff);border-radius:14px;background:var(--panel);padding:14px 16px}
+.ov-card h3{font-size:16px;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.ov-card h3 b.n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold2);color:#1a0d14;font-weight:800;flex:none}
+.ov-card p,.ov-card li{color:#d9cfe2;font-size:13.5px;line-height:1.5}
+.ov-card ul{margin:6px 0 0 18px}
+.ov-card svg{width:100%;height:auto;display:block;margin-top:10px;border:1.5px solid var(--line2);border-radius:10px;background:#0d0710}
+table.ov-tf{width:100%;border-collapse:collapse;font-size:14px}
+table.ov-tf th,table.ov-tf td{border:1.5px solid var(--line2);padding:8px 10px;text-align:left;color:#d9cfe2}
+table.ov-tf th{background:var(--panel2);color:var(--gold2)}
+table.ov-tf td b{color:#fff}
+.ov-wrap{overflow-x:auto}
+.ov-vers{display:flex;flex-direction:column;gap:6px}
+.ov-vers div{display:flex;gap:12px;align-items:baseline;border-bottom:1px dashed var(--line2);padding-bottom:6px;color:#d9cfe2;font-size:13.5px}
+.ov-vers b{min-width:40px;text-align:center;border-radius:7px;background:var(--line2);color:#fff;padding:1px 8px;font-size:12.5px}
+.ov-vers div:first-child b{background:var(--gold2);color:#160b1b}
+.ov-note{border-left:4px solid var(--gold2);padding:8px 12px;background:rgba(246,196,83,.06);border-radius:8px;color:#d9cfe2;font-size:13.5px;margin-top:12px}
+.ov-warn{margin-top:10px;font-size:13px;color:var(--muted)}
+code{background:var(--panel2);border:1px solid var(--line2);border-radius:6px;padding:0 5px;font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="apptabs" id="siteNav" data-page="tools"></nav>
+  <div class="ov-backs"><a class="ov-back" href="../?bereich=tvbacktest#cat-tvbacktest">← Trading Tools · TradingView + Backtests</a></div>
+
+  <section class="ov-head">
+    <h1>📉 BTC <span>Realized Price</span> · Zyklus-Boden-Modell</h1>
+    <div class="ov-tags"><span>Pine v6</span><span>Indikator + Strategie</span><span>BTC</span><span>1 Tag · 1 Woche</span><span>v1–v3</span><span>Open Source</span></div>
+    <p>Der <b>Realized Price</b> ist der Durchschnittspreis, zu dem alle Bitcoin zuletzt bewegt wurden – grob der „Einstandspreis des ganzen Marktes“.
+      Fällt der Kurs darunter, waren das historisch die großen <b>Zyklus-Böden</b>. Das Skript zeigt den Realized Price aus mehreren Quellen,
+      prüft <b>10 Zyklus-Indikatoren</b>, rechnet daraus eine <b>Boden-Wahrscheinlichkeit in %</b> und wertet alle bisherigen Kreuzungen des Kurses mit dem Realized Price aus.
+      Dazu gibt es eine <b>Strategie-Version</b> für den Strategietester.</p>
+    <div class="ov-btns">
+      <a class="ov-btn primary" href="https://github.com/VrilyaSSLuxion/BTC-RealizedPrice-CycleBottom-TradingView" target="_blank" rel="noopener">GitHub ↗<small>Quellcode, Anleitung, Änderungen</small></a>
+      <a class="ov-btn" href="https://github.com/VrilyaSSLuxion/BTC-RealizedPrice-CycleBottom-TradingView/releases" target="_blank" rel="noopener">Versionen ↗<small>v1, v2, v3 zum Herunterladen</small></a>
+      <a class="ov-btn" href="https://github.com/VrilyaSSLuxion/BTC-RealizedPrice-CycleBottom-TradingView/raw/main/BTC_RealizedPrice_MultiSource_CycleBottom.pine">⬇ Indikator<small>.pine-Datei</small></a>
+      <a class="ov-btn" href="https://github.com/VrilyaSSLuxion/BTC-RealizedPrice-CycleBottom-TradingView/raw/main/BTC_RealizedPrice_CycleBottom_STRATEGY.pine">⬇ Strategie<small>.pine-Datei</small></a>
+      <a class="ov-btn" href="#bilder">Bilder<small>mit allen BUY-Signalen</small></a>
+      <a class="ov-btn" href="#top">Signal → Top<small>wann verkaufen?</small></a>
+      <a class="ov-btn" href="#so">So funktioniert's<small>in 4 Schritten</small></a>
+    </div>
+    <img src="img/chart-1w.jpg?v=3" alt="BTC-Wochenchart mit Realized Price, BUY-Signalen und Dashboard" data-big>
+  </section>
+
+  <section class="ov-sec" id="bilder">
+    <h2>Bilder</h2>
+    <div class="ov-shots">
+      <figure class="wide"><img src="img/chart-1w.jpg?v=3" alt="" data-big><figcaption><b>BTC 1 Woche, 2020–2025:</b> orange Linie = Realized Price mit rotem Support-Band. Grüne BUY-Marken, wenn der Kurs den Realized Price nach oben kreuzt. Rechts das Dashboard mit der Boden-Wahrscheinlichkeit (hier 75 %), den Quellen und den Zyklus-Indikatoren.</figcaption></figure>
+      <figure><img src="img/chart-1m.jpg?v=3" alt="" data-big><figcaption><b>BTC 1 Monat:</b> der ganze Zyklus – Bärenmarkt 2022 unter dem Realized Price, BUY beim Zurückkreuzen.</figcaption></figure>
+      <figure><img src="img/chart-2m.jpg?v=3" alt="" data-big><figcaption><b>BTC 2 Monate:</b> grob gezoomt – der Kurs ist zuletzt wieder bis an den Realized Price gefallen (Dashboard: rund 6 % darunter).</figcaption></figure>
+    </div>
+    <p class="ov-warn">Bild anklicken zum Vergrößern. Die Nummern in den Bildern gehören zur Tabelle.</p>
+    <div class="ov-wrap" style="margin-top:14px"><table class="ov-tf">
+      <tr><th>Chart</th><th>Nr.</th><th>Kerze</th><th>Schlusskurs</th><th>Realized Price</th><th>nächstes Top</th><th>Tage bis Top</th><th>Anstieg bis Top</th></tr>
+      <tr><td rowspan="4"><b>1 Woche</b></td><td><b>1</b></td><td>Woche ab 16.03.2020</td><td>5.810 $</td><td>5.547 $</td><td>69.199 $ · 10.11.2021</td><td>598</td><td class="pos"><b>+1.091 %</b> (× 11,9)</td></tr>
+      <tr><td><b>2</b></td><td>Woche ab 18.07.2022</td><td>22.571 $</td><td>21.873 $</td><td>126.209 $ · 06.10.2025</td><td>1.170</td><td class="pos"><b>+459 %</b> (× 5,6)</td></tr>
+      <tr><td><b>3</b></td><td>Woche ab 05.09.2022</td><td>21.820 $</td><td>21.533 $</td><td>126.209 $ · 06.10.2025</td><td>1.121</td><td class="pos"><b>+478 %</b> (× 5,8)</td></tr>
+      <tr><td><b>4</b></td><td>Woche ab 09.01.2023</td><td>20.883 $</td><td>19.751 $</td><td>126.209 $ · 06.10.2025</td><td>995</td><td class="pos"><b>+504 %</b> (× 6,0)</td></tr>
+      <tr><td rowspan="2"><b>1 Monat</b></td><td><b>1</b></td><td>Juli 2022</td><td>23.290 $</td><td>21.842 $</td><td>126.209 $ · 06.10.2025</td><td>1.163</td><td class="pos"><b>+442 %</b> (× 5,4)</td></tr>
+      <tr><td><b>2</b></td><td>Januar 2023</td><td>23.119 $</td><td>19.810 $</td><td>126.209 $ · 06.10.2025</td><td>979</td><td class="pos"><b>+446 %</b> (× 5,5)</td></tr>
+      <tr><td><b>2 Monate</b></td><td><b>1</b></td><td>Januar–Februar 2023</td><td>23.130 $</td><td>19.866 $</td><td>126.209 $ · 06.10.2025</td><td>951</td><td class="pos"><b>+446 %</b> (× 5,5)</td></tr>
+    </table></div>
+    <p class="ov-note">Ein BUY kommt, wenn eine Kerze <b>über</b> dem Realized Price schließt, nachdem sie vorher darunter lag. Das Signal steht also erst am <b>Ende</b> der Kerze fest (Wochen-Kerze: Sonntag, Monats-Kerze: Monatsende) – der Schlusskurs ist der Preis, zu dem man frühestens einsteigen konnte. Tage und Anstieg rechnen vom Schluss der Signal-Kerze bis zum höchsten Kurs des Zyklus (Docht). Kurse: BTCUSDT Perpetual (Binance), Realized Price: Coin Metrics. Signal 2 und 3 im Wochen-Chart liegen dicht beieinander, weil der Kurs 2022 mehrmals um den Realized Price gependelt ist.</p>
+  </section>
+
+  <section class="ov-sec" id="top">
+    <h2>Vom Signal zum Top – wann verkaufen?</h2>
+    <div class="ov-grid">
+      <div class="ov-card"><h3>❌ Ab dem Signal zählen passt nicht</h3>
+        <p>Zyklus 1: vom BUY bis zum Top <b>598 Tage</b>. Zyklus 2: <b>995 Tage</b> ab dem letzten BUY, <b>1.170 Tage</b> ab dem ersten. Der Kurs lag 2022 einfach viel länger am Realized Price als 2020 (Corona-Crash: nur rund 1 Woche darunter). Die Signale sagen also gut, <b>wann</b> man kaufen kann – aber nicht, wann das Top kommt.</p></div>
+      <div class="ov-card"><h3>✅ Ab dem Halving zählen passt</h3>
+        <p>Halving 11.05.2020 → Top 10.11.2021: <b>548 Tage</b>.<br>Halving 20.04.2024 → Top 06.10.2025: <b>534 Tage</b>.<br>Nur <b>2 Wochen Unterschied</b>. Mit der Regel aus Zyklus 1 („548 Tage nach dem Halving verkaufen“) hätte man in Zyklus 2 am <b>20.10.2025</b> bei rund <b>110.500 $</b> verkauft – 12 % unter dem Top, aber vom letzten BUY aus immer noch <b class="pos">+429 %</b>.</p></div>
+      <div class="ov-card"><h3>📉 Danach</h3>
+        <p>Zyklus 1: Top → Tief 21.11.2022 bei 15.443 $ (<b class="neg">−78 %</b>, 376 Tage), unter den Realized Price nach 221 Tagen.<br>Zyklus 2: Top → bisheriges Tief 05.12.2026 bei 40.797 $ (<b class="neg">−68 %</b>, 425 Tage), unter den Realized Price nach 426 Tagen.<br>Das nächste Halving wird etwa im <b>April 2028</b> erwartet – nach dem Muster läge das Top dann grob im <b>Herbst 2029</b>.</p></div>
+    </div>
+    <p class="ov-note"><b>Vorsicht:</b> Das sind nur <b>zwei Zyklen</b> – zu wenig, um sich darauf zu verlassen. Ältere Zyklen (nicht mit Binance-Kursen, die erst 2019 beginnen): Halving 2016 → Top Dez. 2017 waren rund 526 Tage – passt. Halving 2012 → Top Dez. 2013 waren aber nur rund 371 Tage. Keine Anlageberatung.</p>
+  </section>
+
+  <section class="ov-sec" id="so">
+    <h2>So funktioniert's</h2>
+    <div class="ov-grid">
+      <div class="ov-card"><h3><b class="n">1</b>Realized Price aus mehreren Quellen</h3>
+        <p><b>Live</b> aus TradingView: Realized Cap von Coin Metrics geteilt durch die Umlaufmenge. Dazu <b>manuelle Felder</b> für Glassnode, CryptoQuant, CoinGlass und Bitcoin Magazine Pro (je Free/Paid) – daraus ein <b>Durchschnitt</b>.</p>
+        <svg viewBox="0 0 260 110" aria-label="Skizze: Kurs fällt unter die Realized-Price-Linie">
+          <polyline points="5,30 40,20 75,45 105,80 130,92 160,70 195,40 255,15" fill="none" stroke="#e6e0ea" stroke-width="2.2"/>
+          <path d="M5,68 C80,64 160,62 255,54" fill="none" stroke="#f6c453" stroke-width="3"/>
+          <text x="150" y="104" fill="#f6c453" font-size="11" font-weight="700">Realized Price</text>
+          <circle cx="130" cy="92" r="5" fill="none" stroke="#33d39a" stroke-width="2"/>
+        </svg></div>
+      <div class="ov-card"><h3><b class="n">2</b>10 Zyklus-Indikatoren</h3>
+        <p>Jeder einzeln an/aus, mit eigener <b>Schwelle</b> und eigenem <b>Gewicht</b>: MVRV, LTH-SOPR, Puell Multiple, 200-Wochen-MA, Mining-Kosten, AHR999, On-Chain Risk, RHODL, STH/LTH Realized Price, Reserve Risk.</p></div>
+      <div class="ov-card"><h3><b class="n">3</b>Boden-Wahrscheinlichkeit</h3>
+        <p>Alle aktiven Indikatoren zusammen ergeben einen <b>Score in %</b>: Σ (Gewicht × Signal) / Σ Gewicht. Ab 60 % (einstellbar) färbt sich der Hintergrund grün, auf Wunsch mit Alarm.</p></div>
+      <div class="ov-card"><h3><b class="n">4</b>Kreuzungen, Labels, Backtest</h3>
+        <p><b>Buy</b>, wenn der Kurs den Realized Price nach oben kreuzt, <b>Sell</b> nach unten – mit Bestätigungsfilter in Tagen. Das Skript zählt alle Kreuzungen, trennt kurze Dips von Brüchen über 30 Tage und zeigt den tiefsten Drawdown je Zyklus.</p></div>
+    </div>
+  </section>
+
+  <section class="ov-sec" id="indikatoren">
+    <h2>Die 10 Indikatoren</h2>
+    <div class="ov-wrap"><table class="ov-tf">
+      <tr><th>Indikator</th><th>Herkunft</th><th>Boden-Signal (Standard)</th></tr>
+      <tr><td><b>MVRV Ratio</b></td><td>berechnet: Kurs / Realized Price</td><td>&lt; 1,0</td></tr>
+      <tr><td><b>LTH-SOPR</b></td><td>manuell</td><td>&lt; 1,0</td></tr>
+      <tr><td><b>Puell Multiple (≈)</b></td><td>berechnet aus dem Halving-Schema</td><td>&lt; 0,6</td></tr>
+      <tr><td><b>200-Wochen-MA</b></td><td>berechnet</td><td>Kurs unter dem MA</td></tr>
+      <tr><td><b>Mining-Produktionskosten</b></td><td>manuell</td><td>Kurs unter den Kosten</td></tr>
+      <tr><td><b>AHR999</b></td><td>berechnet</td><td>&lt; 0,45</td></tr>
+      <tr><td><b>On-Chain Risk</b></td><td>manuell</td><td>&lt; 0,1</td></tr>
+      <tr><td><b>RHODL Ratio</b></td><td>manuell</td><td>&gt; 4,0 (Richtung umstellbar)</td></tr>
+      <tr><td><b>STH/LTH Realized Price</b></td><td>manuell</td><td>STH über LTH (Bestätigung)</td></tr>
+      <tr><td><b>Reserve Risk</b></td><td>manuell</td><td>&lt; 0,0026</td></tr>
+    </table></div>
+    <p class="ov-note"><b>Wichtig:</b> Manuelle Werte gelten nur für die letzte Kerze – TradingView hat für SOPR, RHODL usw. keine Historie. In der Vergangenheit rechnet der Score deshalb nur mit den 4 berechneten Indikatoren (MVRV, Puell, 200W-MA, AHR999).</p>
+  </section>
+
+  <section class="ov-sec" id="strategie">
+    <h2>Strategie-Version</h2>
+    <div class="ov-grid">
+      <div class="ov-card"><h3>🎯 Einstieg</h3><ul><li><b>RP-Kreuzung</b> (bestätigter Buy) – Standard</li><li>RP-Kreuzung + Score-Filter</li><li>Score-Schwelle (Score kreuzt X % von unten)</li></ul></div>
+      <div class="ov-card"><h3>🚪 Ausstieg</h3><ul><li>bestätigter Sell (Kreuzung nach unten)</li><li>optional Stop-Loss (Standard 30 %)</li><li>optional Take-Profit bei MVRV &gt; 3,5</li><li>optional Short-Trades</li></ul></div>
+      <div class="ov-card"><h3>⚙️ Test-Einstellungen</h3><ul><li>10.000 $ Startkapital, 100 % je Trade</li><li>0,1 % Gebühr</li><li>Backtest ab 01.01.2011</li><li>Ausführung zur nächsten Kerze (kein Blick in die Zukunft)</li></ul></div>
+    </div>
+  </section>
+
+  <section class="ov-sec" id="backtests">
+    <h2>Backtests</h2>
+    <p class="ov-note" style="margin-top:0"><b>Folgen:</b> Die Strategie wird im Tages-Chart (BTCUSD ab 2011) je Einstiegs-Modus getestet. Die Ergebnisse kommen dann hierher und in den Ordner <code>backtests/</code> auf GitHub.</p>
+  </section>
+
+  <section class="ov-sec" id="start">
+    <h2>Schnellstart</h2>
+    <div class="ov-card"><ol style="margin:0 0 0 18px;color:#d9cfe2;font-size:13.5px;line-height:1.7">
+      <li>TradingView → <b>Pine-Editor</b> → Inhalt der <code>.pine</code>-Datei komplett einfügen (ob Indikator oder Strategie, entscheidet die erste Code-Zeile).</li>
+      <li><b>Speichern</b> → <b>Zum Chart hinzufügen</b>.</li>
+      <li>Chart <b>BTCUSD</b>, Zeiteinheit <b>1 Tag</b> oder höher.</li>
+      <li>In den Einstellungen die manuellen Werte eintragen, sonst stehen diese Zeilen auf „n/a“.</li>
+    </ol></div>
+  </section>
+
+  <section class="ov-sec">
+    <h2>Versionen</h2>
+    <div class="ov-card ov-vers">
+      <div><b>v3</b>Fehler in TradingView behoben (Startdatum als feste Zahl, Hinweise im Einstellungsfenster bereinigt, kurze Namen) – Strategie kompiliert fehlerfrei</div>
+      <div><b>v2</b>Strategie-Version: 3 Einstiegs-Modi, Short optional, Stop-Loss, MVRV-Take-Profit, Ergebnis im Dashboard</div>
+      <div><b>v1</b>erster Indikator: mehrere Quellen, 10 Zyklus-Indikatoren, Score, Backtest der Kreuzungen, Buy/Sell-Labels</div>
+    </div>
+    <p class="ov-warn">Stand 20.12.2026 · Kein Anlage-Rat: Die Signale sind Modell-Ausgaben, keine Kauf- oder Verkaufsempfehlungen.</p>
+  </section>
+  <div style="height:40px"></div>
+</div>
+<script src="../../nav.js"></script>
+<script src="zoom.js"></script>
+</body>
+</html>

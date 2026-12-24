@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alle Backtests · 8EMATC EA · VrilyaSS</title>
+<meta name="description" content="Alle nummerierten Backtests des 8EMATC EA für MetaTrader 4 mit Kontokurve, Monatswerten, Set-Datei und MT4-Bericht.">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../links.css">
+<link rel="stylesheet" href="../../nav.css">
+<style>
+/* 14.12.2026: dunkel, auch wenn links.css nicht geladen wird (z. B. Datei-Vorschau) */
+:root{color-scheme:dark;--bg:#0c0610;--panel:#160b1b;--panel2:#1c0f24;--line:#2a1b33;--line2:#3a2747;--text:#f4eef8;--muted:#a397ae;--dim:#6f6479;--pink:#d65ac9;--gold2:#f6c453}html{background:var(--bg);color:#f4eef8;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+/* ---- 8EMATC EA – Übersicht ---- */
+.ov-backs{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+.ov-back{display:inline-block;border:2px solid var(--gold2);color:var(--gold2);font-weight:800;border-radius:10px;padding:6px 14px;text-decoration:none}
+.ov-back:hover{background:var(--gold2);color:#160b1b}
+.ov-head{display:grid;grid-template-columns:1.15fr 1fr;gap:22px;align-items:center;border:3px solid var(--frame,#fff);border-radius:18px;background:var(--panel);padding:20px 22px;margin-top:14px}
+@media (max-width:900px){.ov-head{grid-template-columns:1fr}}
+.ov-head h1{font-size:34px;margin:0 0 8px}.ov-head h1 span{color:var(--gold2)}
+.ov-tags{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.ov-tags span{border:2px solid var(--gold2);border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:800;color:var(--gold2);background:rgba(246,196,83,.07)}
+.ov-head p{color:#d9cfe2;font-size:15px;line-height:1.55}
+.ov-head img{width:100%;border:2px solid #fff;border-radius:12px;cursor:zoom-in;display:block}
+.ov-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ov-btn{display:inline-flex;flex-direction:column;padding:10px 16px;border-radius:12px;text-decoration:none;font-weight:800;border:2px solid var(--gold2);color:var(--gold2)}
+.ov-btn.primary{background:linear-gradient(135deg,#8a3fb8,#b34fae);border-color:#fff;color:#fff}
+.ov-btn small{font-weight:600;opacity:.85;font-size:12px}
+.ov-sec{margin-top:26px}
+.ov-sec>h2{font-size:22px;margin:0 0 12px;display:inline-block;border:2px solid var(--gold2);border-radius:10px;padding:3px 14px;color:var(--gold2)}
+.ov-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.ov-card{border:2px solid var(--frame,#fff);border-radius:14px;background:var(--panel);padding:14px 16px}
+.ov-card h3{font-size:16px;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.ov-card h3 b.n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold2);color:#1a0d14;font-weight:800;flex:none}
+.ov-card p,.ov-card li{color:#d9cfe2;font-size:13.5px;line-height:1.5}
+.ov-card ul{margin:6px 0 0 18px}
+.ov-card svg{width:100%;height:auto;display:block;margin-top:10px;border:1.5px solid var(--line2);border-radius:10px;background:#0d0710}
+table.ov-tf{width:100%;border-collapse:collapse;font-size:14px}
+table.ov-tf th,table.ov-tf td{border:1.5px solid var(--line2);padding:8px 10px;text-align:left}
+table.ov-tf th{background:var(--panel2);color:var(--gold2)}
+table.ov-tf td b{color:#fff}
+.ov-shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.ov-shots figure{margin:0;border:2px solid var(--frame,#fff);border-radius:14px;overflow:hidden;background:var(--panel)}
+.ov-shots img{width:100%;display:block;cursor:zoom-in;border-bottom:2px solid var(--frame,#fff)}
+.ov-shots figcaption{padding:10px 12px;color:#d9cfe2;font-size:13px}
+.ov-shots figcaption b{color:var(--gold2)}
+.ov-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:760px){.ov-stats{grid-template-columns:repeat(2,1fr)}}
+.ov-stats div{border:2px solid var(--line2);border-radius:12px;padding:10px;text-align:center;background:var(--panel)}
+.ov-stats b{display:block;font-size:24px;color:var(--gold2)}.ov-stats small{color:var(--muted)}
+.ov-best{margin-top:12px;border:2px solid var(--gold2);border-radius:12px;padding:12px 14px;background:rgba(246,196,83,.06);color:#d9cfe2}
+.ov-best b.nr{color:var(--gold2);font-size:18px;margin-right:6px}.pos{color:#33d39a}
+.ov-warn{margin-top:10px;font-size:13px;color:var(--muted)}
+.ov-vers{display:flex;flex-direction:column;gap:6px}
+.ov-vers div{display:flex;gap:12px;align-items:baseline;border-bottom:1px dashed var(--line2);padding-bottom:6px;color:#d9cfe2;font-size:13.5px}
+.ov-vers b{min-width:40px;text-align:center;border-radius:7px;background:var(--line2);color:#fff;padding:1px 8px;font-size:12.5px}
+.ov-vers div:first-child b{background:var(--gold2);color:#160b1b}
+#lb{position:fixed;inset:0;background:rgba(5,2,8,.92);display:none;align-items:center;justify-content:center;z-index:99;cursor:zoom-out;padding:20px}
+#lb img{max-width:100%;max-height:100%;border:2px solid #fff;border-radius:10px}
+#lb.on{display:flex}
+.ov-shots img.wide{grid-column:1/-1}
+.ov-note{border-left:4px solid var(--gold2);padding:8px 12px;background:rgba(246,196,83,.06);border-radius:8px;color:#d9cfe2;font-size:13.5px;margin-top:12px}
+.neg{color:#ff7b85}
+
+.kz{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}.kz span{border:1.5px solid var(--line2);border-radius:9px;padding:5px 10px;font-size:12px;color:var(--muted);background:#120916}.kz b{display:block;font-size:15px;color:#fff}.kz b.pos{color:#33d39a}.kz b.neg{color:#ff7b85}
+.mo{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.mo span{font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 7px;background:#120916;border:1px solid var(--line2)}
+.ov-card h3 b.nr{background:var(--gold2);color:#1a0d14;border-radius:8px;padding:2px 9px;flex:none}.ov-card .ov-btn small{word-break:break-all}.ov-card .kontr{margin-top:8px}.ov-card p b{color:#fff}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}.tw{overflow-x:auto}td.r,th.r{text-align:right!important;font-variant-numeric:tabular-nums}
+.ov-shots.dash{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}@media(max-width:900px){.ov-shots.dash{grid-template-columns:1fr}}
+.flt{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:14px 0}.flt select,.flt input[type=search]{background:var(--panel);color:#fff;border:1.5px solid var(--line2);border-radius:9px;padding:8px 10px;font:600 13.5px inherit;font-family:inherit}.flt input[type=search]{flex:1 1 200px;min-width:0}
+.flt label{display:flex;gap:6px;align-items:center;font-size:13.5px;font-weight:700;color:#d9cfe2;cursor:pointer}.flt input[type=checkbox]{width:17px;height:17px;accent-color:#f6c453}
+#big{border:2px solid var(--gold2);border-radius:14px;background:var(--panel);padding:14px 16px;margin-bottom:14px}#big h2{font-size:18px;margin:0 0 4px}#big h2 b{background:var(--gold2);color:#1a0d14;border-radius:8px;padding:1px 9px;margin-right:8px}#big svg{width:100%;height:auto;display:block;margin:8px 0}
+table.ls{width:100%;border-collapse:collapse;font-size:13px}.ls th,.ls td{border-bottom:1px solid var(--line2);padding:6px 8px;text-align:left;white-space:nowrap}.ls td.l{white-space:normal;min-width:250px;color:#fff;font-weight:600}.ls th{position:sticky;top:0;background:var(--panel2);color:var(--gold2);cursor:pointer;user-select:none;z-index:1}.ls th:hover{color:#fff}.ls .r{text-align:right;font-variant-numeric:tabular-nums}
+.ls tbody tr{cursor:pointer}.ls tbody tr:hover{background:rgba(246,196,83,.07)}.ls tbody tr.on{background:rgba(246,196,83,.16)}.ls .nr{font-weight:800;color:var(--gold2)}.ls small{color:var(--muted);font-weight:600}.ls .mk{color:#ffb27a;font-size:11px;border:1px solid #ffb27a;border-radius:5px;padding:0 5px;margin-left:4px;white-space:nowrap}.pos{color:#33d39a}.ls svg{display:block}
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="apptabs" id="siteNav" data-page="tools"></nav>
+  <div class="ov-backs"><a class="ov-back" href="index.html">← 8EMATC EA · Übersicht</a><a class="ov-back" href="../?bereich=mtbacktest#cat-mtbacktest">Trading Tools</a></div>
+  <h1 style="margin:14px 0 4px;font-size:28px">Alle Backtests</h1>
+  <p style="color:#d9cfe2;font-size:14px;line-height:1.5;max-width:860px">Jeder Test hat eine feste Nummer. Dieselbe Nummer trägt die Set-Datei. Auf eine Zeile tippen zeigt Kontokurve, Monate, Set und Original-Bericht. Startkapital immer 10.000 $.<br><b style="color:#fff">Auf die Testdauer achten:</b> Rot sind Tests unter 4 Monaten, grün ab einem Jahr. Ein hoher Score aus wenigen Wochen sagt wenig.</p>
+  <div class="flt"><input type="search" id="q" placeholder="Suchen: Nummer, EMA13, CRV 1:3 …" aria-label="Suchen">
+    <select id="fs" aria-label="Markt"><option value="">Gold + BTC</option><option>Gold</option><option>BTC</option></select>
+    <select id="ft" aria-label="Zeitrahmen"><option value="">alle Zeitrahmen</option><option>M1</option><option>M5</option><option>M15</option><option>M30</option><option>H1</option></select>
+    <label><input type="checkbox" id="fp"> nur im Plus</label><label><input type="checkbox" id="fm"> ohne Martingale/Leiter</label><select id="fl" aria-label="Testdauer"><option value="0">jede Testdauer</option><option value="150">mindestens 5 Monate</option><option value="350">mindestens 1 Jahr</option></select><span id="cnt" style="color:var(--muted);font-size:13px"></span></div>
+  <div id="big" aria-live="polite"></div>
+  <div class="tw" style="max-height:78vh;overflow:auto;border:2px solid var(--line2);border-radius:12px"><table class="ls"><thead><tr id="hd"></tr></thead><tbody id="bd"></tbody></table></div>
+  <p class="ov-note"><b>Score</b> 0–100: Profitfaktor, Gewinn im Verhältnis zum Rückgang, gerade Kontokurve, Monate im Plus und Zahl der Trades. Er misst nur den einen Testzeitraum und sagt nicht, ob ein Set auch woanders funktioniert. Kurze und lange Tests sind über <b>je 100 Tage</b> vergleichbar. Vergangene Ergebnisse sind keine Zusage für die Zukunft.</p>
+  <div style="height:40px"></div>
+</div>
+<script src="../../nav.js"></script>
+<script src="daten.js"></script>
+<script>
+const REPO="https://github.com/VrilyaSSLuxion/8EMATC-MT4-EA",PAGES="/8EMATC-MT4-EA/Backtests/Berichte/",DL="/8EMATC-MT4-EA/";
+const f=(v,n=0)=>Number(v).toLocaleString('de-DE',{minimumFractionDigits:n,maximumFractionDigits:n}),sg=v=>(v>0?'+':v<0?'−':'')+f(Math.abs(v));
+const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),dt=s=>s.slice(8,10)+'.'+s.slice(5,7)+'.'+s.slice(0,4),$=i=>document.getElementById(i);
+for(const t of TESTS){t.h=t.g/t.d;t.y=t.x/t.d;t.u=t.m.filter(v=>v>0).length;}
+const dauer=d=>d>=45?f(d/30.4,d<300?1:0)+' Monate':f(d)+' Tage',dk=s=>s.slice(8,10)+'.'+s.slice(5,7)+'.'+s.slice(2,4);
+const COL=[['n','Nr.',1,t=>`<span class="nr">${t.n}</span>`],['q','Score',1,t=>t.q],['l','Einstellung',0,t=>`${e(t.l)}${t.k?'<span class="mk">Martingale</span>':''}`],['s','Markt',0,t=>`${t.s} ${t.t}`],['d','Testdauer',1,t=>`<b class="${t.d>=350?'pos':t.d<120?'neg':''}">${dauer(t.d)}</b><br><small>${dk(t.a)} – ${dk(t.b)}</small>`],['g','Gewinn $',1,t=>`<b class="${t.g>0?'pos':'neg'}">${sg(t.g)}</b>${t.z?'<br><small class="neg">abgebrochen '+dt(t.z).slice(0,6)+'</small>':''}`],['h','je 100 Tage',1,t=>sg(t.h)+' %'],['p','PF',1,t=>f(t.p,2)],['w','Rückgang',1,t=>f(t.w)+' %'],['y','Trades/Tag',1,t=>f(t.y,1)],['x','Trades',1,t=>f(t.x)],['u','Monate +',1,t=>t.u+' / '+t.m.length],['c','Kurve',0,t=>svg(t,110,30,0)]];
+function svg(t,w,h,big){const c=t.c,X=Math.max(1,c[c.length-1][0]),ys=c.map(p=>p[1]),lo=Math.min(10000,...ys),hi=Math.max(10000,...ys),r=hi-lo||1,R=big?74:2,B=big?22:2,x=p=>2+(w-R-2)*p/X,y=v=>3+(h-B-5)*(1-(v-lo)/r),col=ys[ys.length-1]>=10000?'#33d39a':'#ff7b85';
+ let o=`<svg viewBox="0 0 ${w} ${h}" ${big?'':`width="${w}" height="${h}"`} role="img" aria-label="Kontokurve Test ${t.n}"><line x1="2" x2="${w-R}" y1="${y(10000)}" y2="${y(10000)}" stroke="#6f6479" stroke-dasharray="4 4" stroke-width="${big?1:.7}"/><polyline points="${c.map(p=>x(p[0]).toFixed(1)+','+y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="${big?2.2:1.4}"/>`;
+ if(big){const last=ys[ys.length-1];o+=`<text x="${w-R+6}" y="${y(last)+4}" fill="${col}" font-size="12" font-weight="800">${f(last)} $</text>`;if(Math.abs(y(last)-y(10000))>14)o+=`<text x="${w-R+6}" y="${y(10000)+4}" fill="#a397ae" font-size="12">10.000 $</text>`;
+  const s=new Date(t.c0*1000);for(let k=1;k<=t.m.length;k++){const q=Date.UTC(s.getUTCFullYear(),s.getUTCMonth()+k,1),p=(q/1000-t.c0)/3600;if(p<X)o+=`<line x1="${x(p)}" x2="${x(p)}" y1="3" y2="${h-B}" stroke="#2a1b33"/><text x="${x(p)+3}" y="${h-6}" fill="#a397ae" font-size="11">${new Date(q).toLocaleDateString('de-DE',{month:'short',timeZone:'UTC'})}</text>`;}}
+ return o+'</svg>';}
+let SK='q',DIR=-1,CUR=+(location.hash.slice(1))||470;
+function show(n){const t=TESTS.find(a=>a.n===n)||TESTS[0];CUR=t.n;let[y,m]=t.m0.split('-').map(Number);const M=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+ $('big').innerHTML=`<h2><b>Nr. ${t.n}</b>${t.s} ${t.t} · ${e(t.l)}</h2><div style="color:var(--muted);font-size:13px">${dt(t.a)} – ${dt(t.b)} · <b style="color:#fff">${f(t.d)} Tage (${dauer(t.d)})</b>${t.d<120?' · <b class="neg">kurzer Test, wenig aussagekräftig</b>':''}${t.z?' · <b class="neg">abgebrochen am '+dt(t.z)+'</b>':''}</div>${svg(t,900,230,1)}<div class="kz"><span><b class="${t.g>0?'pos':'neg'}">${sg(t.g)} $</b>Gewinn</span><span><b>${sg(t.h)} %</b>je 100 Tage</span><span><b>${f(t.p,2)}</b>Profitfaktor</span><span><b>${f(t.w)} %</b>größter Rückgang</span><span><b>${f(t.x)}</b>Trades (${f(t.y,1)}/Tag)</span><span><b>${t.cl}</b>Verluste in Folge</span><span><b>${f(t.ml,1)}</b>größtes Lot</span></div><div class="mo">${t.m.map((v,i)=>`<span class="${v>0?'pos':'neg'}">${M[(m-1+i)%12]} ${v>0?'+':'−'}${f(Math.abs(v))} %</span>`).join('')}</div><div class="ov-btns"><a class="ov-btn" href="${DL}Sets/${encodeURIComponent(t.f)}" download="${e(t.f)}">⬇ Set-Datei herunterladen<small>${e(t.f)}</small></a><a class="ov-btn" target="_blank" rel="noopener" href="${PAGES}${String(t.n).padStart(3,'0')}.htm">MT4-Bericht<small>Original mit allen Trades</small></a></div>`;
+ document.querySelectorAll('#bd tr').forEach(r=>r.classList.toggle('on',+r.dataset.n===CUR));}
+function draw(){const q=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+ const L=TESTS.filter(t=>(!$('fs').value||t.s===$('fs').value)&&(!$('ft').value||t.t===$('ft').value)&&(!$('fp').checked||t.g>0)&&(!$('fm').checked||!t.k)&&t.d>=+$('fl').value&&q.every(w=>/^\d{1,3}$/.test(w)?t.n===+w:(t.l+' '+t.s+' '+t.t+' '+t.f).toLowerCase().includes(w)));
+ L.sort((a,b)=>{const x=a[SK],y=b[SK];return(typeof x==='string'?x.localeCompare(y,'de'):x-y)*DIR||a.n-b.n});
+ $('cnt').textContent=`${L.length} von ${TESTS.length} Tests`;
+ $('hd').innerHTML=COL.map(c=>`<th class="${c[2]?'r':''}" data-k="${c[0]}" tabindex="0" aria-sort="${SK===c[0]?(DIR>0?'ascending':'descending'):'none'}">${c[1]}${SK===c[0]?(DIR>0?' ▲':' ▼'):''}</th>`).join('');
+ $('bd').innerHTML=L.map(t=>`<tr data-n="${t.n}" class="${t.n===CUR?'on':''}">${COL.map(c=>`<td class="${c[2]?'r':''}${c[0]==='l'?' l':''}">${c[3](t)}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="13">Kein Test passt zu diesen Filtern.</td></tr>';}
+$('hd').onclick=ev=>{const k=ev.target.closest('th')?.dataset.k;if(!k||k==='c')return;if(SK===k)DIR=-DIR;else{SK=k;DIR=['n','l','s','w'].includes(k)?1:-1}draw()};
+$('bd').onclick=ev=>{const n=ev.target.closest('tr')?.dataset.n;if(n){show(+n);history.replaceState(null,'','#'+n);$('big').scrollIntoView({block:'nearest'})}};
+for(const i of['q','fs','ft','fp','fm','fl'])$(i).addEventListener('input',draw);
+draw();show(CUR);
+</script>
+</body>
+</html>

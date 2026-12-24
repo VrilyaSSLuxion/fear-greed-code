@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bearish upper Wick-BOX · Strategie · VrilyaSS</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../links.css">
+<link rel="stylesheet" href="../../nav.css">
+<style>
+/* 14.12.2026: dunkel, auch wenn links.css nicht geladen wird (z. B. Datei-Vorschau) */
+:root{color-scheme:dark;--bg:#0c0610;--panel:#160b1b;--panel2:#1c0f24;--line:#2a1b33;--line2:#3a2747;--text:#f4eef8;--muted:#a397ae;--dim:#6f6479;--pink:#d65ac9;--gold2:#f6c453}html{background:var(--bg);color:#f4eef8;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+/* ---- Bearish upper Wick-BOX – Übersicht ---- */
+.ov-backs{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+.ov-back{display:inline-block;border:2px solid var(--gold2);color:var(--gold2);font-weight:800;border-radius:10px;padding:6px 14px;text-decoration:none}
+.ov-back:hover{background:var(--gold2);color:#160b1b}
+.ov-head{display:grid;grid-template-columns:1.15fr 1fr;gap:22px;align-items:center;border:3px solid var(--frame,#fff);border-radius:18px;background:var(--panel);padding:20px 22px;margin-top:14px}
+@media (max-width:900px){.ov-head{grid-template-columns:1fr}}
+.ov-head h1{font-size:34px;margin:0 0 8px}.ov-head h1 span{color:var(--gold2)}
+.ov-tags{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.ov-tags span{border:2px solid var(--gold2);border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:800;color:var(--gold2);background:rgba(246,196,83,.07)}
+.ov-head p{color:#d9cfe2;font-size:15px;line-height:1.55}
+.ov-head img{width:100%;border:2px solid #fff;border-radius:12px;cursor:zoom-in;display:block}
+.ov-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ov-btn{display:inline-flex;flex-direction:column;padding:10px 16px;border-radius:12px;text-decoration:none;font-weight:800;border:2px solid var(--gold2);color:var(--gold2)}
+.ov-btn.primary{background:linear-gradient(135deg,#8a3fb8,#b34fae);border-color:#fff;color:#fff}
+.ov-btn small{font-weight:600;opacity:.85;font-size:12px}
+.ov-sec{margin-top:26px}
+.ov-sec>h2{font-size:22px;margin:0 0 12px;display:inline-block;border:2px solid var(--gold2);border-radius:10px;padding:3px 14px;color:var(--gold2)}
+.ov-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.ov-card{border:2px solid var(--frame,#fff);border-radius:14px;background:var(--panel);padding:14px 16px}
+.ov-card h3{font-size:16px;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.ov-card h3 b.n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold2);color:#1a0d14;font-weight:800;flex:none}
+.ov-card p,.ov-card li{color:#d9cfe2;font-size:13.5px;line-height:1.5}
+.ov-card ul{margin:6px 0 0 18px}
+.ov-card svg{width:100%;height:auto;display:block;margin-top:10px;border:1.5px solid var(--line2);border-radius:10px;background:#0d0710}
+table.ov-tf{width:100%;border-collapse:collapse;font-size:14px}
+table.ov-tf th,table.ov-tf td{border:1.5px solid var(--line2);padding:8px 10px;text-align:left}
+table.ov-tf th{background:var(--panel2);color:var(--gold2)}
+table.ov-tf td b{color:#fff}
+.ov-shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.ov-shots figure{margin:0;border:2px solid var(--frame,#fff);border-radius:14px;overflow:hidden;background:var(--panel)}
+.ov-shots img{width:100%;display:block;cursor:zoom-in;border-bottom:2px solid var(--frame,#fff)}
+.ov-shots figcaption{padding:10px 12px;color:#d9cfe2;font-size:13px}
+.ov-shots figcaption b{color:var(--gold2)}
+.ov-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:760px){.ov-stats{grid-template-columns:repeat(2,1fr)}}
+.ov-stats div{border:2px solid var(--line2);border-radius:12px;padding:10px;text-align:center;background:var(--panel)}
+.ov-stats b{display:block;font-size:24px;color:var(--gold2)}.ov-stats small{color:var(--muted)}
+.ov-best{margin-top:12px;border:2px solid var(--gold2);border-radius:12px;padding:12px 14px;background:rgba(246,196,83,.06);color:#d9cfe2}
+.ov-best b.nr{color:var(--gold2);font-size:18px;margin-right:6px}.pos{color:#33d39a}
+.ov-warn{margin-top:10px;font-size:13px;color:var(--muted)}
+.ov-vers{display:flex;flex-direction:column;gap:6px}
+.ov-vers div{display:flex;gap:12px;align-items:baseline;border-bottom:1px dashed var(--line2);padding-bottom:6px;color:#d9cfe2;font-size:13.5px}
+.ov-vers b{min-width:40px;text-align:center;border-radius:7px;background:var(--line2);color:#fff;padding:1px 8px;font-size:12.5px}
+.ov-vers div:first-child b{background:var(--gold2);color:#160b1b}
+#lb{position:fixed;inset:0;background:rgba(5,2,8,.92);display:none;align-items:center;justify-content:center;z-index:99;cursor:zoom-out;padding:20px}
+#lb img{max-width:100%;max-height:100%;border:2px solid #fff;border-radius:10px}
+#lb.on{display:flex}
+.ov-shots img.wide{grid-column:1/-1}
+.ov-note{border-left:4px solid var(--gold2);padding:8px 12px;background:rgba(246,196,83,.06);border-radius:8px;color:#d9cfe2;font-size:13.5px;margin-top:12px}
+.neg{color:#ff7b85}
+</style>
+<style>
+table.ov-tf td.pos,.pos{color:#33d39a}table.ov-tf td.neg{color:#ff7b85}
+.ov-kurven{border:2px solid var(--frame,#fff);border-radius:14px;background:var(--panel);padding:12px 14px;margin-top:14px}
+.ov-kurven svg{width:100%;height:auto}.ov-kurven .legend span{display:inline-block;margin:2px 14px 2px 0;color:#d9cfe2;font-size:12.5px}
+.ov-kurven .legend i{display:inline-block;width:12px;height:3px;margin-right:5px;vertical-align:middle}
+.ov-kurven svg .grid{stroke:#2a1b33}.ov-kurven svg .zero{stroke:#a397ae;stroke-dasharray:3 3}.ov-kurven svg .ax{fill:#a397ae;font-size:10px}
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="apptabs" id="siteNav" data-page="tools"></nav>
+  <div class="ov-backs"><a class="ov-back" href="../?bereich=tvbacktest#cat-tvbacktest">← Trading Tools · TradingView + Backtests</a></div>
+
+  <section class="ov-head">
+    <div>
+      <h1>🟪 Bearish upper <span>Wick-BOX</span></h1>
+      <div class="ov-tags"><span>Pine v6</span><span>Strategie</span><span>BTC</span><span>15 Min · 1 Std · 4 Std</span><span>V1–V7</span><span>Privat</span></div>
+      <p>Der <b>obere Docht einer bärischen Kerze</b> (Open bis High) wird zur <b>Box</b>. Ist der Kurs über der Box, kommt zurück, <b>berührt</b> sie und
+        schließt eine Kerze danach wieder <b>über der Oberkante</b>, geht die Strategie <b>Long</b> – Stop-Loss an der Box-Unterkante, Ziel nach Chance/Risiko (Standard 3 RR).
+        Short genau gespiegelt mit dem <b>unteren Docht einer bullischen Kerze</b>. Ein Trendfilter (EMA 200) lässt im Aufwärtstrend nur Long-Boxen und im Abwärtstrend nur Short-Boxen zu.
+        Dashboard mit Ergebnis in <b>R und $</b> (100 $ je R), Serien, Drawdown und übersprungenen Signalen.</p>
+      <div class="ov-btns">
+        <a class="ov-btn primary" href="liste.html">📈 Alle 159 Backtests<small>Tabelle mit Kontokurven</small></a>
+        <a class="ov-btn" href="#so">So funktioniert's<small>in 4 Schritten</small></a>
+        <a class="ov-btn" href="#bilder">Bilder<small>Box, Trade, Dashboard</small></a>
+        <a class="ov-btn" href="#backtests">Backtests<small>8 Test-Serien</small></a>
+        <a class="ov-btn" href="#martingale">Martingale<small>Faktor 1,5</small></a>
+      </div>
+    </div>
+    <img src="img/chart-1std.jpg" alt="BTC 1-Std-Chart mit Wick-Boxen, Trades und Dashboard" data-big>
+  </section>
+
+  <section class="ov-sec" id="so">
+    <h2>So funktioniert's</h2>
+    <div class="ov-grid">
+      <div class="ov-card"><h3><b class="n">1</b>Bärische Kerze → Box</h3>
+        <p>Eine <b>bärische Kerze</b> (Schluss unter Eröffnung) mit oberem Docht: von <b>Open bis High</b> wird eine lila Box mit gelbem Rahmen und gestrichelter Mittellinie gezeichnet.
+          Filter: Docht mind. 30 % der Kerze und mind. 0,5 ATR, höchstens 1 % vom Kurs.</p>
+        <svg viewBox="0 0 260 130" aria-label="Skizze: bärische Kerze, der obere Docht wird zur Box">
+          <rect x="70" y="22" width="190" height="34" fill="rgba(155,90,190,.4)" stroke="#f6c453" stroke-width="1.5"/>
+          <line x1="70" y1="39" x2="260" y2="39" stroke="#f6c453" stroke-dasharray="4 4"/>
+          <line x1="70" y1="22" x2="70" y2="112" stroke="#e6e0ea" stroke-width="1.5"/><rect x="64" y="56" width="12" height="46" fill="#ef4d5a"/>
+          <text x="96" y="76" fill="#f6c453" font-size="11" font-weight="700">Box = Open bis High</text>
+        </svg></div>
+      <div class="ov-card"><h3><b class="n">2</b>Kurs über der Box, dann Berührung</h3>
+        <p>Der Kurs muss erst <b>über der Box</b> sein. Danach kommt er zurück und <b>berührt die Box</b> (Docht oder Körper).</p>
+        <svg viewBox="0 0 260 130" aria-label="Skizze: Kurs läuft über die Box und kommt zur Berührung zurück">
+          <rect x="0" y="62" width="260" height="30" fill="rgba(155,90,190,.4)" stroke="#f6c453" stroke-width="1.5"/>
+          <polyline points="10,80 50,40 90,24 130,36 170,58 190,70" fill="none" stroke="#e6e0ea" stroke-width="2.2"/>
+          <circle cx="190" cy="70" r="5" fill="none" stroke="#f6c453" stroke-width="2"/>
+          <text x="140" y="112" fill="#f6c453" font-size="11" font-weight="700">Berührung</text>
+        </svg></div>
+      <div class="ov-card"><h3><b class="n">3</b>Schluss über der Oberkante → Long</h3>
+        <p>Schließt eine Kerze wieder <b>über der Oberkante</b>, kommt der Long. In V6 optional: <b>starke Kerze</b> (Körper ≥ 50 %) und <b>Limit-Einstieg</b> direkt an der Box-Kante.
+          Schließt sie stattdessen <b>unter der Box</b>, geht die Strategie gegen die Box (Flip).</p>
+        <svg viewBox="0 0 260 130" aria-label="Skizze: grüne Kerze schließt über der Box, Long">
+          <rect x="0" y="62" width="260" height="30" fill="rgba(155,90,190,.4)" stroke="#f6c453" stroke-width="1.5"/>
+          <g stroke="#e6e0ea" stroke-width="1.5"><line x1="110" y1="50" x2="110" y2="86"/><rect x="105" y="56" width="10" height="22" fill="#ef4d5a" stroke="none"/>
+            <line x1="132" y1="34" x2="132" y2="80"/><rect x="127" y="40" width="10" height="30" fill="#26a69a" stroke="none"/></g>
+          <text x="150" y="40" fill="#33d39a" font-size="13" font-weight="800">▲ Long</text>
+        </svg></div>
+      <div class="ov-card"><h3><b class="n">4</b>Stop an der Box, Ziel 3 RR</h3>
+        <p><b>Stop-Loss</b> an der Box-Unterkante (V6: optional mit ATR-Puffer darunter), <b>Ziel</b> = Risiko × RR. Grüne Ziel- und rote Stopzone, gestrichelte Diagonale, RR-Zahl.</p>
+        <svg viewBox="0 0 260 130" aria-label="Skizze: Zielzone grün, Stopzone rot bis zur Box-Unterkante">
+          <rect x="60" y="10" width="190" height="66" fill="rgba(38,166,154,.35)" stroke="#26a69a"/>
+          <rect x="60" y="76" width="190" height="22" fill="rgba(239,77,90,.3)" stroke="#ef4d5a"/>
+          <line x1="60" y1="76" x2="250" y2="18" stroke="#fff" stroke-dasharray="4 4"/>
+          <text x="70" y="30" fill="#33d39a" font-size="11" font-weight="800">Ziel = 3 × Risiko</text>
+          <text x="70" y="92" fill="#ff7b85" font-size="11" font-weight="800">Stop an der Box</text>
+        </svg></div>
+    </div>
+    <div class="ov-grid" style="margin-top:14px">
+      <div class="ov-card"><h3>🧹 Filter</h3><ul><li>Trend-EMA 200 (Long-Boxen nur darüber)</li><li>Docht in % der Kerze und als ATR-Faktor</li><li>Max. Docht und Max. Stop gegen riesige Stops</li><li>Mindest-Stop gegen Gebühren</li><li>Box ungültig nach X Schlüssen jenseits oder X Kerzen</li><li>Trades pro Box (0 = unbegrenzt)</li></ul></div>
+      <div class="ov-card"><h3>🧪 Neu in V6</h3><ul><li>Boxen aus höherem Zeitrahmen</li><li>Limit-Einstieg an der Box-Kante</li><li>nur erster Test einer Box</li><li>starke Bestätigungskerze</li><li>Stop-Puffer (ATR), Einstand ab X R</li><li>ADX, EMA-Steigung, Session</li><li>Martingale-Modus</li></ul></div>
+      <div class="ov-card"><h3>📊 Dashboard</h3><ul><li>Gesamt / letzte 100 / letzte 20</li><li>Trades, Winrate, Gewinn in R und $</li><li>Ø R, Ø Gewinner, Ø Verlierer, Profitfaktor</li><li>max. und Ø Gewinne/Verluste in Folge</li><li>Netto, Drawdown, übersprungene Signale</li><li>als flache Leiste unten oder senkrecht</li></ul></div>
+    </div>
+  </section>
+
+  <section class="ov-sec" id="bilder">
+    <h2>Bilder</h2>
+    <div class="ov-shots">
+      <figure><img src="img/chart-1std.jpg" alt="" data-big><figcaption><b>BTC 1 Std, V6:</b> Wick-Boxen (lila, gelber Rahmen, gestrichelte Mitte), Trades mit grüner Ziel- und roter Stopzone, unten das Dashboard als Leiste.</figcaption></figure>
+      <figure><img src="img/trade-nah.jpg" alt="" data-big><figcaption><b>Ein Trade von nah:</b> Box, Berührung, Schluss jenseits der Box, Stop an der Box und Ziel bei 3 RR.</figcaption></figure>
+      <figure><img src="img/chart-15min.jpg" alt="" data-big><figcaption><b>BTC 15 Min:</b> dieselbe Strategie im kleineren Zeitrahmen mit Limit-Einstieg an der Box-Kante.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="ov-sec" id="backtests">
+    <h2>Backtests</h2>
+    <p class="ov-note" style="margin-top:0"><b>Kurz:</b> Die Original-Regel (V5) war auf BTC, ETH und SOL in <b class="neg">allen 12 Einstellungen im Minus</b> (Serie 1) und auf BTC in 5 Zeitrahmen höchstens ausgeglichen (Serie 2). Mit den Ideen aus <b>V6</b> wird sie im <b>1-Std-Chart</b> leicht profitabel: <b>Stop-Puffer 0,25 ATR</b> unter der Box plus <b>starke Bestätigungskerze</b> (Körper ≥ 50 %). Bestes Ergebnis: dazu <b>ADX ≥ 20</b> und <b>RR 4</b> → 271 Trades, <b class="pos">+34,0 R</b>, Profitfaktor 1,11 (Jan. 2024 – Dez. 2026). Das ist eine <b>kleine Kante</b>: Profitfaktor 1,1–1,2, nur BTC, im 4-Std-Chart zu wenige Trades und im 15-Min-Chart nur 7 Monate Daten.</p>
+    <div class="ov-stats"><div><b>159</b><small>Backtests</small></div><div><b>8</b><small>Test-Serien</small></div><div><b>BTC</b><small>Schwerpunkt (dazu ETH, SOL in Serie 1)</small></div><div><b>5 Min – 4 Std</b><small>Zeitrahmen, Binance Perpetuals</small></div></div>
+    <div class="ov-best"><small>Beste Einstellung · BTC · 1 Std · Jan. 2024 – Dez. 2026</small><br><b class="nr">S6.7</b> Stop-Puffer 0,25 ATR · starke Bestätigungskerze 50 % · ADX ≥ 20 · RR 4 · 1 Trade je Box · Mindest-Stop 0,4 %<br>271 Trades · Treffer 24,4 % · <b class="pos">+34,0 R</b> · Profitfaktor 1,11 · Konto <b class="pos">+32,1 %</b> · Max-DD 22,6 % · längste Verlustserie 18 · 21 von 36 Monaten im Plus</div><div class="ov-best"><small>Ruhigste Variante · BTC · 1 Std</small><br><b class="nr">S4.7</b> wie oben, aber <b>nur Short</b> und RR 3<br>117 Trades · Treffer 31,6 % · <b class="pos">+21,3 R</b> · Profitfaktor 1,23 · Konto <b class="pos">+21,3 %</b> · Max-DD nur 10,5 % · längste Verlustserie 8. Gegenprobe im 30-Min-Chart (mit ADX ≥ 20): 134 Trades, <b class="pos">+19,3 R</b>, PF 1,16.</div><div class="ov-best"><small>15 Min · nur Mai – Dez. 2026</small><br><b class="nr">S5.5</b> Limit-Einstieg an der Box-Kante · nur erster Test · Stop-Puffer 0,25 ATR · RR 4<br>100 Trades · <b class="pos">+15,1 R</b> · PF 1,15. Im 30-Min- und 1-Std-Chart ist dieselbe Einstellung aber <b class="neg">deutlich im Minus</b> (−53 R / −47 R) – also nicht stabil.</div><p class="ov-note"><b>Was nicht geholfen hat:</b> Einstand ab 1 R, EMA-Steigung, Session 07–20 UTC und Boxen aus dem 4-Std- oder Tages-Chart. Kleine RR-Werte (1,5 / 2 / 2,5) waren schlechter als RR 3–4. Long allein bringt auf 1 Std +14 R, Short allein +21 R. Was im 15-Min-Chart hilft (ADX, Limit), schadet im 1-Std-Chart oft – und umgekehrt.</p>
+    <div class="ov-kurven"><b style="color:var(--gold2)">Kontokurven der besten Tests</b> <small style="color:var(--muted)">(in % vom Startkapital, 1 % Risiko je Trade)</small><div class="legend"><span><i style="background:#2a78d6"></i>S6.7 · 1 Std</span><span><i style="background:#e8a33a"></i>S4.7 · 1 Std</span><span><i style="background:#1f9e77"></i>S6.6 · 30 Min</span><span><i style="background:#d94f6b"></i>S4.1 · 1 Std</span><span><i style="background:#7a5cd6"></i>S6.4 · 1 Std</span><span><i style="background:#5b8c2a"></i>S6.6 · 1 Std</span></div><svg viewBox="0 0 900 240" class="ov"><line x1="44" x2="892" y1="230.0" y2="230.0" class="grid"/><text x="2" y="234.0" class="ax">-11 %</text><line x1="44" x2="892" y1="175.0" y2="175.0" class="grid"/><text x="2" y="179.0" class="ax">+7 %</text><line x1="44" x2="892" y1="120.0" y2="120.0" class="grid"/><text x="2" y="124.0" class="ax">+26 %</text><line x1="44" x2="892" y1="65.0" y2="65.0" class="grid"/><text x="2" y="69.0" class="ax">+44 %</text><line x1="44" x2="892" y1="10.0" y2="10.0" class="grid"/><text x="2" y="14.0" class="ax">+63 %</text><line x1="44" x2="892" y1="196.1" y2="196.1" class="zero"/><polyline fill="none" stroke="#2a78d6" stroke-width="2" points="44.0,196.1 47.1,199.2 50.3,187.7 53.4,190.9 56.5,179.1 59.6,182.5 62.8,185.8 65.9,189.0 69.0,192.2 72.2,180.5 75.3,183.9 78.4,187.4 81.5,191.1 84.7,194.4 87.8,182.7 90.9,186.0 94.1,189.3 97.2,192.5 100.3,180.8 103.5,184.1 106.6,187.5 109.7,190.8 112.8,194.1 116.0,197.3 119.1,200.5 122.2,203.6 125.4,206.7 128.5,209.8 131.6,212.9 134.7,215.9 137.9,205.1 141.0,193.8 144.1,197.0 147.3,185.5 150.4,188.7 153.5,192.0 156.6,195.3 159.8,183.7 162.9,187.2 166.0,190.5 169.2,193.8 172.3,182.0 175.4,185.4 178.6,188.9 181.7,177.0 184.8,164.7 187.9,168.1 191.1,172.0 194.2,175.4 197.3,163.2 200.5,150.3 203.6,136.8 206.7,140.6 209.8,144.5 213.0,148.2 216.1,152.0 219.2,155.6 222.4,159.3 225.5,162.9 228.6,166.4 231.7,169.9 234.9,173.4 238.0,160.9 241.1,148.1 244.3,151.8 247.4,155.5 250.5,159.0 253.7,146.0 256.8,149.6 259.9,153.3 263.0,140.0 266.2,143.8 269.3,130.2 272.4,134.1 275.6,137.9 278.7,141.7 281.8,145.6 284.9,149.2 288.1,152.9 291.2,139.7 294.3,143.7 297.5,130.0 300.6,134.2 303.7,120.3 306.8,105.9 310.0,110.0 313.1,114.2 316.2,118.3 319.4,103.6 322.5,107.7 325.6,92.6 328.8,96.9 331.9,81.6 335.0,65.5 338.1,70.3 341.3,74.9 344.4,79.3 347.5,83.7 350.7,88.1 353.8,72.5 356.9,56.0 360.0,60.6 363.2,65.5 366.3,70.0 369.4,74.9 372.6,79.3 375.7,83.8 378.8,67.9 381.9,72.3 385.1,55.9 388.2,60.6 391.3,43.6 394.5,48.4 397.6,53.1 400.7,57.9 403.9,62.6 407.0,67.2 410.1,50.7 413.2,33.3 416.4,38.2 419.5,43.3 422.6,48.0 425.8,52.7 428.9,57.5 432.0,62.2 435.1,66.8 438.3,71.5 441.4,76.0 444.5,59.9 447.7,64.6 450.8,69.5 453.9,53.0 457.0,57.9 460.2,62.5 463.3,67.3 466.4,72.1 469.6,76.6 472.7,60.3 475.8,65.4 479.0,49.1 482.1,53.9 485.2,36.8 488.3,41.6 491.5,46.9 494.6,51.7 497.7,56.6 500.9,61.3 504.0,65.9 507.1,70.5 510.2,75.1 513.4,79.6 516.5,84.0 519.6,88.4 522.8,72.7 525.9,77.2 529.0,82.1 532.1,86.8 535.3,91.2 538.4,75.7 541.5,80.5 544.7,85.3 547.8,69.4 550.9,74.4 554.1,78.8 557.2,83.3 560.3,87.7 563.4,92.1 566.6,96.7 569.7,101.0 572.8,85.9 576.0,90.2 579.1,94.5 582.2,99.2 585.3,103.4 588.5,88.4 591.6,72.6 594.7,56.2 597.9,60.8 601.0,65.6 604.1,49.0 607.2,54.0 610.4,58.7 613.5,63.6 616.6,68.2 619.8,51.7 622.9,34.4 626.0,16.4 629.2,21.4 632.3,26.4 635.4,31.3 638.5,36.2 641.7,41.1 644.8,46.1 647.9,28.7 651.1,33.7 654.2,38.7 657.3,43.5 660.4,26.2 663.6,31.2 666.7,13.2 669.8,18.3 673.0,23.3 676.1,28.3 679.2,10.0 682.3,15.1 685.5,20.6 688.6,25.6 691.7,30.6 694.9,35.8 698.0,40.9 701.1,23.2 704.3,28.2 707.4,10.1 710.5,15.6 713.6,20.9 716.8,26.1 719.9,31.0 723.0,35.9 726.2,41.0 729.3,45.9 732.4,50.8 735.5,55.7 738.7,60.6 741.8,65.3 744.9,70.4 748.1,75.2 751.2,79.7 754.3,84.2 757.4,88.7 760.6,93.2 763.7,98.0 766.8,82.5 770.0,66.4 773.1,70.9 776.2,75.4 779.4,79.9 782.5,84.4 785.6,88.9 788.7,93.6 791.9,97.9 795.0,102.2 798.1,106.6 801.3,110.9 804.4,114.9 807.5,118.9 810.6,104.3 813.8,89.2 816.9,93.5 820.0,78.2 823.2,82.7 826.3,87.1 829.4,71.6 832.5,76.0 835.7,80.4 838.8,85.1 841.9,89.5 845.1,93.8 848.2,78.3 851.3,82.8 854.5,87.6 857.6,92.2 860.7,76.7 863.8,81.4 867.0,86.0 870.1,90.4 873.2,94.9 876.4,99.5 879.5,103.7 882.6,88.4 885.7,92.7 888.9,96.9 892.0,101.2"><title>S6.7 · 1 Std</title></polyline><polyline fill="none" stroke="#e8a33a" stroke-width="2" points="44.0,196.1 51.2,199.3 58.5,202.5 65.7,194.0 73.0,197.2 80.2,200.3 87.5,203.5 94.7,206.5 102.0,209.6 109.2,212.6 116.5,215.5 123.7,207.4 131.0,210.4 138.2,213.4 145.5,216.5 152.7,219.5 160.0,222.4 167.2,214.5 174.5,217.5 181.7,209.6 189.0,201.3 196.2,204.4 203.5,207.5 210.7,210.6 217.9,202.5 225.2,205.6 232.4,208.6 239.7,211.6 246.9,214.6 254.2,206.6 261.4,209.7 268.7,201.4 275.9,204.6 283.2,207.7 290.4,199.5 297.7,202.8 304.9,205.8 312.2,208.9 319.4,211.9 326.7,214.9 333.9,206.8 341.2,209.8 348.4,212.8 355.7,204.7 362.9,207.8 370.2,210.8 377.4,213.8 384.6,217.0 391.9,220.1 399.1,212.1 406.4,215.3 413.6,207.3 420.9,210.4 428.1,213.4 435.4,205.3 442.6,208.3 449.9,200.1 457.1,191.8 464.4,195.0 471.6,198.3 478.9,201.6 486.1,193.2 493.4,184.4 500.6,187.7 507.9,190.9 515.1,182.1 522.4,173.0 529.6,176.3 536.9,167.1 544.1,170.5 551.4,174.1 558.6,177.5 565.8,168.5 573.1,172.0 580.3,162.7 587.6,166.1 594.8,156.6 602.1,160.1 609.3,150.6 616.6,154.2 623.8,144.4 631.1,134.2 638.3,138.3 645.6,142.2 652.8,132.2 660.1,136.0 667.3,125.6 674.6,129.7 681.8,133.7 689.1,137.6 696.3,127.3 703.6,116.6 710.8,120.6 718.1,124.6 725.3,128.6 732.5,118.0 739.8,121.9 747.0,126.0 754.3,130.0 761.5,133.9 768.8,137.8 776.0,141.6 783.3,145.4 790.5,149.1 797.8,139.1 805.0,143.1 812.3,147.0 819.5,137.1 826.8,141.1 834.0,145.0 841.3,148.8 848.5,152.4 855.8,155.9 863.0,146.1 870.3,149.7 877.5,153.4 884.8,143.4 892.0,133.3"><title>S4.7 · 1 Std</title></polyline><polyline fill="none" stroke="#1f9e77" stroke-width="2" points="44.0,196.1 50.3,187.4 56.7,190.7 63.0,194.2 69.3,185.8 75.6,177.0 82.0,180.4 88.3,184.1 94.6,187.5 101.0,179.0 107.3,169.8 113.6,160.4 119.9,150.7 126.3,154.3 132.6,157.9 138.9,148.1 145.3,151.9 151.6,142.1 157.9,131.9 164.2,136.0 170.6,140.2 176.9,144.4 183.2,134.2 189.6,138.5 195.9,142.6 202.2,132.4 208.5,122.0 214.9,126.2 221.2,130.2 227.5,134.4 233.9,138.4 240.2,142.4 246.5,146.3 252.8,150.4 259.2,154.5 265.5,158.1 271.8,162.0 278.1,165.6 284.5,169.3 290.8,160.0 297.1,163.7 303.5,167.3 309.8,170.9 316.1,174.6 322.4,177.9 328.8,181.4 335.1,172.4 341.4,175.8 347.8,179.2 354.1,170.1 360.4,173.7 366.7,164.6 373.1,168.1 379.4,171.5 385.7,174.9 392.1,165.7 398.4,169.3 404.7,159.9 411.0,150.5 417.4,154.3 423.7,158.0 430.0,161.5 436.4,165.4 442.7,169.1 449.0,172.5 455.3,163.5 461.7,154.0 468.0,157.6 474.3,147.9 480.7,151.8 487.0,155.6 493.3,145.9 499.6,149.6 506.0,139.7 512.3,143.5 518.6,147.3 525.0,137.2 531.3,140.9 537.6,144.6 543.9,148.4 550.3,138.4 556.6,142.3 562.9,132.1 569.3,136.0 575.6,139.8 581.9,143.6 588.2,147.3 594.6,151.3 600.9,141.5 607.2,145.4 613.6,149.1 619.9,152.9 626.2,156.9 632.5,160.5 638.9,164.0 645.2,154.6 651.5,144.7 657.9,134.6 664.2,138.5 670.5,142.3 676.8,146.1 683.2,150.1 689.5,153.9 695.8,157.7 702.1,161.4 708.5,164.9 714.8,155.6 721.1,159.4 727.5,150.0 733.8,153.8 740.1,157.7 746.4,161.2 752.8,151.9 759.1,155.7 765.4,159.4 771.8,163.2 778.1,153.8 784.4,157.5 790.7,161.1 797.1,165.0 803.4,168.9 809.7,172.4 816.1,175.8 822.4,179.5 828.7,170.7 835.0,174.3 841.4,177.7 847.7,168.6 854.0,159.1 860.4,162.8 866.7,166.3 873.0,157.0 879.3,147.3 885.7,151.0 892.0,141.2"><title>S6.6 · 30 Min</title></polyline><polyline fill="none" stroke="#d94f6b" stroke-width="2" points="44.0,196.1 46.2,199.3 48.4,202.5 50.6,205.7 52.8,197.3 55.0,200.4 57.2,191.9 59.4,195.1 61.6,198.2 63.8,201.3 66.0,204.4 68.2,196.1 70.4,199.2 72.6,202.6 74.8,206.1 77.0,209.2 79.2,200.9 81.3,204.0 83.5,207.2 85.7,210.2 87.9,202.0 90.1,205.1 92.3,208.2 94.5,211.2 96.7,214.3 98.9,206.3 101.1,209.4 103.3,212.4 105.5,215.4 107.7,218.4 109.9,221.4 112.1,224.3 114.3,227.2 116.5,230.0 118.7,222.3 120.9,214.4 123.1,217.4 125.3,220.3 127.5,212.4 129.7,215.4 131.9,218.4 134.1,210.6 136.3,213.7 138.5,216.8 140.7,220.0 142.9,212.1 145.1,215.2 147.3,218.4 149.5,210.5 151.6,202.3 153.8,205.6 156.0,208.7 158.2,211.8 160.4,203.6 162.6,206.7 164.8,209.7 167.0,212.8 169.2,204.7 171.4,196.3 173.6,199.4 175.8,202.8 178.0,205.9 180.2,197.8 182.4,200.9 184.6,192.4 186.8,183.7 189.0,174.6 191.2,177.9 193.4,181.3 195.6,172.2 197.8,175.7 200.0,179.2 202.2,182.7 204.4,186.1 206.6,177.3 208.8,180.7 211.0,184.0 213.2,187.4 215.4,190.6 217.6,193.9 219.8,185.1 221.9,176.3 224.1,179.8 226.3,183.1 228.5,186.4 230.7,177.5 232.9,168.3 235.1,171.7 237.3,175.1 239.5,165.9 241.7,169.5 243.9,173.0 246.1,163.7 248.3,167.3 250.5,170.8 252.7,174.2 254.9,177.7 257.1,181.0 259.3,184.4 261.5,175.4 263.7,178.8 265.9,169.7 268.1,160.3 270.3,150.7 272.5,154.3 274.7,144.6 276.9,134.5 279.1,138.3 281.3,142.3 283.5,132.1 285.7,121.6 287.9,110.7 290.1,114.7 292.2,118.7 294.4,122.7 296.6,111.9 298.8,116.0 301.0,120.0 303.2,124.0 305.4,128.1 307.6,117.7 309.8,122.0 312.0,111.5 314.2,116.0 316.4,105.3 318.6,94.3 320.8,98.6 323.0,103.1 325.2,91.7 327.4,96.0 329.6,100.4 331.8,104.7 334.0,108.8 336.2,97.6 338.4,102.1 340.6,106.3 342.8,95.2 345.0,99.3 347.2,103.6 349.4,92.2 351.6,80.5 353.8,84.8 356.0,89.2 358.2,93.7 360.4,82.3 362.5,86.6 364.7,90.9 366.9,95.2 369.1,99.6 371.3,103.9 373.5,108.5 375.7,112.5 377.9,116.6 380.1,105.7 382.3,109.8 384.5,113.8 386.7,102.8 388.9,107.0 391.1,95.7 393.3,99.9 395.5,104.0 397.7,108.3 399.9,112.5 402.1,116.6 404.3,120.6 406.5,109.9 408.7,98.7 410.9,102.9 413.1,107.3 415.3,111.4 417.5,115.4 419.7,119.7 421.9,123.7 424.1,127.7 426.3,131.6 428.5,135.6 430.7,139.4 432.8,129.2 435.0,133.2 437.2,137.3 439.4,141.2 441.6,131.0 443.8,135.0 446.0,138.8 448.2,142.7 450.4,146.7 452.6,150.4 454.8,154.0 457.0,157.6 459.2,147.9 461.4,151.9 463.6,142.2 465.8,132.4 468.0,122.2 470.2,126.2 472.4,130.3 474.6,119.8 476.8,109.1 479.0,113.1 481.2,117.5 483.4,121.8 485.6,126.0 487.8,130.0 490.0,133.8 492.2,123.4 494.4,127.4 496.6,131.4 498.8,135.2 501.0,139.1 503.2,142.9 505.3,146.6 507.5,150.4 509.7,140.6 511.9,144.4 514.1,148.4 516.3,152.4 518.5,142.6 520.7,146.6 522.9,136.6 525.1,140.7 527.3,130.5 529.5,120.0 531.7,124.2 533.9,128.4 536.1,132.2 538.3,121.8 540.5,125.7 542.7,129.5 544.9,119.3 547.1,123.3 549.3,112.6 551.5,116.7 553.7,120.9 555.9,125.0 558.1,129.2 560.3,133.2 562.5,122.8 564.7,127.2 566.9,131.2 569.1,135.2 571.3,139.3 573.5,143.1 575.6,133.2 577.8,122.7 580.0,111.9 582.2,115.9 584.4,120.1 586.6,124.2 588.8,113.5 591.0,117.8 593.2,121.8 595.4,125.9 597.6,130.1 599.8,119.5 602.0,123.7 604.2,127.6 606.4,131.4 608.6,120.9 610.8,110.0 613.0,98.9 615.2,87.3 617.4,91.7 619.6,95.9 621.8,100.3 624.0,104.4 626.2,108.5 628.4,97.3 630.6,101.5 632.8,106.0 635.0,110.2 637.2,114.4 639.4,103.5 641.6,107.6 643.8,111.8 645.9,115.8 648.1,105.1 650.3,109.3 652.5,98.1 654.7,102.3 656.9,106.5 659.1,110.6 661.3,114.6 663.5,118.7 665.7,107.7 667.9,96.6 670.1,85.0 672.3,89.3 674.5,93.7 676.7,97.9 678.9,102.3 681.1,106.7 683.3,111.0 685.5,115.2 687.7,104.1 689.9,108.3 692.1,112.3 694.3,116.3 696.5,120.6 698.7,109.8 700.9,114.0 703.1,118.2 705.3,122.1 707.5,126.1 709.7,130.1 711.9,134.1 714.1,138.0 716.2,141.9 718.4,145.8 720.6,149.6 722.8,153.4 725.0,157.1 727.2,160.8 729.4,164.3 731.6,154.8 733.8,158.5 736.0,162.2 738.2,165.9 740.4,169.4 742.6,160.1 744.8,150.3 747.0,154.0 749.2,157.5 751.4,161.1 753.6,164.7 755.8,155.2 758.0,145.6 760.2,149.5 762.4,153.5 764.6,143.6 766.8,147.3 769.0,151.1 771.2,154.9 773.4,158.7 775.6,162.2 777.8,165.7 780.0,156.1 782.2,159.7 784.4,163.3 786.5,153.9 788.7,144.1 790.9,147.8 793.1,151.7 795.3,142.0 797.5,131.8 799.7,135.7 801.9,139.9 804.1,129.7 806.3,133.8 808.5,123.5 810.7,127.5 812.9,116.9 815.1,120.9 817.3,124.9 819.5,128.8 821.7,133.0 823.9,136.8 826.1,140.6 828.3,130.4 830.5,134.3 832.7,138.4 834.9,142.2 837.1,146.4 839.3,136.7 841.5,126.5 843.7,130.8 845.9,134.9 848.1,139.0 850.3,142.9 852.5,133.0 854.7,137.0 856.8,126.8 859.0,130.9 861.2,135.0 863.4,138.9 865.6,142.7 867.8,146.6 870.0,150.7 872.2,154.2 874.4,144.4 876.6,148.0 878.8,151.7 881.0,155.3 883.2,159.0 885.4,149.3 887.6,153.0 889.8,156.8 892.0,160.4"><title>S4.1 · 1 Std</title></polyline><polyline fill="none" stroke="#7a5cd6" stroke-width="2" points="44.0,196.1 50.9,190.4 57.8,193.7 64.7,188.0 71.6,191.2 78.5,194.4 85.4,197.6 92.3,191.9 99.2,195.1 106.0,189.4 112.9,192.6 119.8,186.8 126.7,190.1 133.6,193.2 140.5,196.6 147.4,199.8 154.3,202.9 161.2,197.3 168.1,191.6 175.0,185.8 181.9,189.3 188.8,183.7 195.7,177.7 202.6,181.0 209.5,184.4 216.4,187.7 223.3,182.0 230.1,185.3 237.0,188.5 243.9,191.7 250.8,186.0 257.7,180.2 264.6,183.6 271.5,177.6 278.4,181.1 285.3,184.4 292.2,178.6 299.1,182.1 306.0,185.4 312.9,179.5 319.8,182.8 326.7,186.1 333.6,180.2 340.5,183.5 347.3,186.8 354.2,181.0 361.1,184.4 368.0,187.6 374.9,190.9 381.8,194.3 388.7,197.7 395.6,192.0 402.5,186.2 409.4,189.6 416.3,183.9 423.2,178.1 430.1,181.4 437.0,175.5 443.9,178.8 450.8,172.8 457.7,166.9 464.6,170.5 471.4,173.9 478.3,177.4 485.2,181.0 492.1,175.0 499.0,168.9 505.9,162.7 512.8,166.1 519.7,159.9 526.6,153.4 533.5,146.9 540.4,150.5 547.3,143.9 554.2,147.6 561.1,151.4 568.0,155.0 574.9,148.8 581.8,152.5 588.7,146.0 595.5,149.6 602.4,143.0 609.3,146.7 616.2,140.2 623.1,133.4 630.0,126.6 636.9,119.5 643.8,123.8 650.7,127.8 657.6,121.0 664.5,124.9 671.4,117.9 678.3,122.1 685.2,126.2 692.1,130.1 699.0,123.3 705.9,116.1 712.7,120.1 719.6,124.1 726.5,128.1 733.4,121.1 740.3,125.0 747.2,129.1 754.1,133.1 761.0,136.9 767.9,140.8 774.8,144.5 781.7,137.9 788.6,141.7 795.5,145.5 802.4,138.9 809.3,142.8 816.2,146.7 823.1,140.3 830.0,144.2 836.8,148.1 843.7,151.8 850.6,155.4 857.5,159.0 864.4,152.5 871.3,156.1 878.2,159.7 885.1,153.2 892.0,146.7"><title>S6.4 · 1 Std</title></polyline><polyline fill="none" stroke="#5b8c2a" stroke-width="2" points="44.0,196.1 54.0,199.2 64.0,190.6 73.9,193.8 83.9,197.0 93.9,200.2 103.9,203.3 113.8,206.4 123.8,209.4 133.8,201.2 143.8,192.7 153.7,195.9 163.7,199.0 173.7,202.2 183.7,205.3 193.6,196.9 203.6,200.0 213.6,191.7 223.6,182.9 233.6,186.1 243.5,189.5 253.5,192.7 263.5,195.9 273.5,199.0 283.4,202.1 293.4,205.3 303.4,197.0 313.4,200.1 323.3,191.6 333.3,194.8 343.3,197.9 353.3,189.3 363.2,192.5 373.2,183.8 383.2,187.0 393.2,178.1 403.2,181.6 413.1,172.6 423.1,176.2 433.1,179.5 443.1,170.4 453.0,173.8 463.0,177.3 473.0,168.1 483.0,171.5 492.9,162.1 502.9,152.4 512.9,156.0 522.9,146.2 532.8,149.8 542.8,153.6 552.8,157.2 562.8,147.7 572.8,151.4 582.7,141.4 592.7,145.1 602.7,135.1 612.7,139.0 622.6,128.6 632.6,132.8 642.6,136.6 652.6,140.5 662.5,144.4 672.5,148.6 682.5,138.5 692.5,128.1 702.4,132.0 712.4,135.9 722.4,139.7 732.4,129.5 742.4,133.3 752.3,137.3 762.3,141.2 772.3,144.9 782.3,148.6 792.2,152.3 802.2,156.1 812.2,146.5 822.2,150.4 832.1,154.2 842.1,157.9 852.1,161.4 862.1,164.8 872.0,155.2 882.0,158.8 892.0,149.1"><title>S6.6 · 1 Std</title></polyline></svg></div>
+    <table class="ov-tf" style="margin-top:14px">
+      <tr><th>Nr.</th><th>Einstellung</th><th>Zeitrahmen</th><th>Trades</th><th>Winrate</th><th>Gewinn</th><th>Profitfaktor</th><th>Max-DD</th><th>Zeitraum</th></tr>
+      <tr><td><b>S6.7</b></td><td>A + ADX ≥ 20 + RR 4</td><td>1 Std</td><td>271</td><td>24,4 %</td><td class="pos"><b>+34,0 R</b></td><td>1,11</td><td>22,6 %</td><td>15.01.24 – 14.12.26</td></tr><tr><td><b>S4.7</b></td><td>A + Nur Short</td><td>1 Std</td><td>117</td><td>31,6 %</td><td class="pos"><b>+21,3 R</b></td><td>1,23</td><td>10,5 %</td><td>15.01.24 – 14.12.26</td></tr><tr><td><b>S6.6</b></td><td>A + Nur Short + ADX ≥ 20</td><td>30 Min</td><td>134</td><td>31,3 %</td><td class="pos"><b>+19,3 R</b></td><td>1,16</td><td>16,1 %</td><td>08.01.25 – 14.12.26</td></tr><tr><td><b>S4.1</b></td><td>A: Puffer 0,25 + Bestätigung (RR 3)</td><td>1 Std</td><td>386</td><td>28,5 %</td><td class="pos"><b>+17,6 R</b></td><td>1,03</td><td>21,7 %</td><td>15.01.24 – 14.12.26</td></tr><tr><td><b>S6.4</b></td><td>A + Nur Short + RR 2</td><td>1 Std</td><td>123</td><td>40,7 %</td><td class="pos"><b>+16,8 R</b></td><td>1,19</td><td>11,6 %</td><td>14.01.24 – 14.12.26</td></tr><tr><td><b>S6.6</b></td><td>A + Nur Short + ADX ≥ 20</td><td>1 Std</td><td>85</td><td>31,8 %</td><td class="pos"><b>+16,2 R</b></td><td>1,23</td><td>10,1 %</td><td>15.01.24 – 14.12.26</td></tr><tr><td><b>S5.5</b></td><td>B + RR 4</td><td>15 Min</td><td>100</td><td>26,0 %</td><td class="pos"><b>+15,1 R</b></td><td>1,15</td><td>15,4 %</td><td>08.05.26 – 15.12.26</td></tr><tr><td><b>S6.3</b></td><td>A + Nur Long</td><td>1 Std</td><td>134</td><td>29,9 %</td><td class="pos"><b>+14,0 R</b></td><td>1,10</td><td>16,8 %</td><td>29.01.24 – 06.10.26</td></tr>
+    </table>
+    <p class="ov-note">Alle Tests: Startkapital 10.000 $, Risiko 1 % je Trade, Gebühr 0,04 % je Seite, R nach Gebühren. Nur Tests mit mindestens 60 Trades in der Bestenliste. Backtests zeigen die Vergangenheit, keine Zusage für die Zukunft.</p>
+    <div class="ov-btns"><a class="ov-btn primary" href="liste.html">📈 Alle 159 Backtests<small>Serien, Kontokurven, Monate</small></a></div>
+  </section>
+
+  <section class="ov-sec" id="martingale">
+    <h2>Martingale</h2>
+    <p class="ov-note" style="margin-top:0">So getestet: <b>Start 10 $ Risiko</b> (bzw. 0,01 BTC). Nach jedem Verlust wird der nächste Trade <b>× 1,5</b> größer, nach einem Gewinn geht es wieder auf den Startbetrag zurück. Gleiche Trades wie ohne Martingale – nur die Größe ändert sich. Startkapital 10.000 $.</p><table class="ov-tf"><tr><th>Test</th><th>Größe</th><th>Gewinn</th><th>Max-DD</th><th>höchste Stufe</th><th>größtes Risiko je Trade</th></tr><tr><td>1 Std · Puffer + Bestätigung (RR 3)</td><td>1 % Risiko (Vergleich)</td><td class="pos"><b>+1.208 $</b></td><td>21,7 %</td><td>–</td><td>~100 $</td></tr><tr><td>1 Std · Puffer + Bestätigung (RR 3)</td><td>Martingale ab 10 $</td><td class="pos"><b>+3.169 $</b></td><td>27,2 %</td><td>14</td><td>763 $</td></tr><tr><td>1 Std · Puffer + Bestätigung (RR 3)</td><td>Martingale ab 10 $, Reset nach 10 Verlusten</td><td class="pos"><b>+3.026 $</b></td><td>13,2 %</td><td>9</td><td>384 $</td></tr><tr><td>1 Std · Puffer + Bestätigung (RR 3)</td><td>Martingale ab 0,01 BTC</td><td class="pos"><b>+2.954 $</b></td><td>23,8 %</td><td>14</td><td>762 $</td></tr><tr><td>1 Std · nur Short</td><td>1 % Risiko (Vergleich)</td><td class="pos"><b>+2.128 $</b></td><td>10,8 %</td><td>–</td><td>~100 $</td></tr><tr><td>1 Std · nur Short</td><td>Martingale ab 10 $</td><td class="pos"><b>+1.826 $</b></td><td>5,7 %</td><td>8</td><td>256 $</td></tr><tr><td>15 Min · Limit + erster Test (RR 4)</td><td>1 % Risiko (Vergleich)</td><td class="pos"><b>+1.358 $</b></td><td>16,1 %</td><td>–</td><td>~100 $</td></tr><tr><td>15 Min · Limit + erster Test (RR 4)</td><td>Martingale ab 10 $</td><td class="pos"><b>+2.154 $</b></td><td>14,8 %</td><td>10</td><td>415 $</td></tr></table><p class="ov-note"><b>Achtung:</b> Martingale macht aus einer kleinen Kante mehr Gewinn – aber nur, solange die Verlustserie nicht zu lang wird. Bei 24–30 % Treffern sind <b>14–18 Verluste in Folge</b> normal. Ab 10 $ wären nach 18 Verlusten schon <b>~14.800 $ Risiko auf einem Trade</b> nötig (die 18 Verluste davor kosten zusammen schon ~29.500 $) – das Konto wäre weg. Im Test blieb das größte Risiko unter 800 $, weil die Strategie die Positionsgröße über die Hebel-Grenze deckelt. Sicherer: Reset nach höchstens 8–10 Verlusten (Einstellung „Martingale: zurück nach N Verlusten“).</p>
+  </section>
+
+  <section class="ov-sec">
+    <h2>Versionen</h2>
+    <div class="ov-card ov-vers">
+      <div><b>V7</b>beste Werte als Standard (BTC 1 Std): RR 4, Stop-Puffer 0,25 ATR, starke Bestätigungskerze, ADX ≥ 20, 1 Trade je Box, Mindest-Stop 0,4 % – nur für den 1-Std-Chart (auf 15 Min −63,6 R)</div>
+      <div><b>V6</b>Boxen aus höherem Zeitrahmen, Limit-Einstieg, erster Test, starke Kerze, Stop-Puffer, Einstand, ADX, EMA-Steigung, Session, Martingale</div>
+      <div><b>V5</b>Max. Stop-Abstand und Max. Docht gegen riesige Stops, übersprungen aufgeteilt</div>
+      <div><b>V4</b>Dashboard als flache Leiste über die Breite unten</div>
+      <div><b>V3</b>Flip, Mindest-Stop gegen Gebühren, übersprungene Signale markiert</div>
+      <div><b>V2</b>Dashboard zuverlässig, Gewinn in R und $, Ø Gewinner / Verlierer</div>
+      <div><b>V1</b>erste Version</div>
+    </div>
+    <p class="ov-warn">Stand 16.12.2026</p>
+  </section>
+  <div style="height:40px"></div>
+</div>
+<script src="../../nav.js"></script>
+<script src="zoom.js"></script>
+</body>
+</html>

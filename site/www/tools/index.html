@@ -40,6 +40,17 @@
   .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.55}
 
   .navrow{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap}
+  /* 13.12.2026: TradingView + Backtests */
+  /* TradingView + Backtests: kleine Karten wie Desktop-Tools (13.12.2026) */
+  .btc .card-body h3{margin-bottom:2px}
+  .bt-tags{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 4px}
+  .bt-tags span{border:2px solid var(--gold2);border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:800;color:var(--gold2);background:rgba(246,196,83,.08)}
+  .bt-mini{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+  .bt-mini span{border:2px solid #fff;border-radius:8px;padding:2px 8px;font-size:12px;color:#d9cfe2;background:#120916}
+  .bt-mini b{color:#fff}.bt-mini .pos{color:#33d39a}.bt-mini .neg{color:#ff7b85}
+  .btc .thumb.none{font-size:54px}
+  .bt-go{margin-top:8px;font-weight:800;color:var(--gold2);font-size:13px}
+  .btc:hover .bt-go{text-decoration:underline}
   .catnav{display:flex;gap:8px;flex-wrap:wrap}
   .catnav button{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.75);background:var(--panel);color:var(--text);font-weight:700;font-size:13px}
   .catnav button:hover{border-color:var(--gold2)}
@@ -274,7 +285,7 @@
 </div>
 <div class="lightbox hidden" id="lightbox"><img alt=""></div>
 <script src="tradingview.js"></script>
-<script src="tools.js"></script>
+<script src="tools.js?v=20261220c"></script>
 <script src="manual.js"></script>
 <script src="../nav.js"></script>
 </body>
