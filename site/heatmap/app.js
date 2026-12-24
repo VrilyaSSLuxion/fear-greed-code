@@ -16,7 +16,7 @@ const LSset = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 S.grid = LS("hm_grid", "0") === "1"; S.inten = +LS("hm_inten", "1") || 1; S.profW = +LS("hm_profw", "110") || 110;
 // V21b: Farben und Linien des Volumenprofils (Kauf, Verkauf, POC, VAH/VAL, Deckkraft in/außerhalb der Value Area)
 const VPC = Object.assign({ up: "#2de0c8", dn: "#ff4d6d", poc: "#ffd36b", va: "#7aa7ff", vaL: true, ext: false, vaO: 0.4, oO: 0.18 }, (() => { try { return JSON.parse(LS("hm_vpc", "{}")) || {}; } catch (e) { return {}; } })());
-const AXIS_W = 70, PROF_W = 150, BOTTOM_H = 28;
+const BOTTOM_H = 28; let AXIS_W = 70, PROF_W = 150;   // V27: am Handy schmaler (siehe size)
 // V22: alles, was im Chart gezeichnet wird, merkt sich seine Stelle – für die Erklärungen beim Drüberfahren
 const HIT = [];
 const TL = (de, en, ar) => { const l = window.SITE_LANG || "de"; return l === "en" ? en : l === "ar" ? (ar || en) : de; };
@@ -79,24 +79,26 @@ const api = (path, opts) => Local.api(path, opts);
 function chartUrl() {
   const rows = Math.round(Math.min(900, Math.max(300, plotRect().h * 1.1)));
   let url = `/api/chart?coin=${S.coin}&tf=${S.tf}&range=${S.range}&levs=${S.levs.join(",")}&sides=${S.sides.join(",")}&since=${S.since}&rows=${rows}&auto=1`;
-  if (!S.autoY && S.data) { const pad = (S.view.p1 - S.view.p0) * 0.25; url += `&pmin=${S.view.p0 - pad}&pmax=${S.view.p1 + pad}`; }
+  if (S.data && !S.fresh) { const pad = (S.view.p1 - S.view.p0) * 0.3; url += `&pmin=${Math.max(S.data.price * 0.01, S.view.p0 - pad)}&pmax=${S.view.p1 + pad}`; }
   return url;
 }
 let loadSeq = 0;
 async function loadChart(resetView) {
-  const seq = ++loadSeq;
+  const seq = ++loadSeq; if (resetView) S.fresh = true;
   try {
     const d = await api(chartUrl());
     if (seq !== loadSeq) return;
     if (!d.ready) { $("loading").textContent = Local.statusText; setTimeout(() => loadChart(resetView), 1000); return; }
     $("loading").style.display = "none";
-    const prevN = S.data ? S.data.candles.t.length : 0;
+    const prev = S.data, prevN = prev ? prev.candles.t.length : 0; S.fresh = false;
     S.data = d;
     buildHeatImage();
     const n = d.candles.t.length;
-    if (resetView || !prevN) fitView(true);
-    else if (S.follow) { const w = S.view.x1 - S.view.x0; S.view.x1 = n - 1 + w * 0.12; S.view.x0 = S.view.x1 - w; }
-    if (S.autoY) autoFitY();
+    if (resetView || !prevN) { fitView(true); if (S.keepW) { const w = Math.min(S.keepW, S.view.x1 - S.view.x0); if (w >= 20) S.view.x0 = S.view.x1 - w; S.keepW = 0; } }
+    else { // V27: gleiche Stelle im Bild behalten, auch wenn links ältere Kerzen dazukommen oder rechts eine neue
+      const a = prev.candles.t, b = d.candles.t; let sh = 0; if (S.follow) sh = n - prevN; else if (b.length && a.length) { const k = b.indexOf(a[0]); sh = k >= 0 ? k : -Math.max(0, a.indexOf(b[0])); }
+      S.view.x0 += sh; S.view.x1 += sh; }
+    if (S.autoY) autoFitY(); gxLatestBtn();
     renderZones(); renderNear(); renderLegend(); draw();
   } catch (e) {
     $("loading").style.display = "grid"; $("loading").textContent = "Fehler: " + e.message;
@@ -136,7 +138,8 @@ function heatValueAt(col, price) {
 // ---------------------------------------------------------------- Geometrie
 const cv = $("chart"), ctx = cv.getContext("2d");
 function size() { const r = $("wrap").getBoundingClientRect(); const dpr = window.devicePixelRatio || 1;
-  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); S.W = r.width; S.H = r.height; }
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); S.W = r.width; S.H = r.height;
+  const small = r.width < 560; AXIS_W = small ? 56 : 70; PROF_W = small ? 70 : 150; const b = $("toLast"); if (b) b.style.right = AXIS_W + PROF_W + 14 + "px"; }
 function plotRect() { const W = S.W || 800, H = S.H || 500; return { x: 0, y: 0, w: W - AXIS_W - PROF_W, h: H - BOTTOM_H }; }
 const xOf = (i) => { const r = plotRect(); return (i - S.view.x0) / (S.view.x1 - S.view.x0) * r.w; };
 const iOf = (x) => { const r = plotRect(); return S.view.x0 + x / r.w * (S.view.x1 - S.view.x0); };
@@ -162,9 +165,10 @@ function autoFitY() {
   for (let i = a; i <= b; i++) { lo = Math.min(lo, c.l[i]); hi = Math.max(hi, c.h[i]); }
   if (!isFinite(lo)) return;
   const p = S.data.price || c.c[n - 1];
-  const span = Math.max(hi - lo, p * 0.02);
-  const padv = Math.max(span * 0.55, p * 0.045);
-  S.view.p0 = Math.max(S.data.pmin, lo - padv); S.view.p1 = Math.min(S.data.pmax, hi + padv);
+  const z = Math.min(1, Math.max(0, (b - a) / Math.max(20, n - 1))), k = Math.pow(z, 1.5);   // 1 = alles im Bild, 0 = stark hineingezoomt
+  const span = Math.max(hi - lo, p * (0.0015 + 0.0185 * k));
+  const padv = Math.max(span * (0.18 + 0.37 * k), p * 0.045 * k);
+  S.view.p0 = Math.max(p * 0.01, lo - padv); S.view.p1 = hi + padv;
 }
 
 // ---------------------------------------------------------------- Zeichnen
@@ -220,6 +224,7 @@ function drawLevelLines(r) {
     box: `HL ${fmtPrice(z.price)} $ · ${fmtUsd(z.usd)}`, kind: "hl", z });
   for (const a of S.alerts) {
     if (a.coin !== S.coin || a.status === "closed") continue;
+    if (a.simple) { lines.push({ p: +a.trigger.value, col: COLORS.gold2, alpha: 1, dash: [6, 3], kind: "sal", a, tag: "🔔 " + fmtPrice(+a.trigger.value) + (a.repeat ? " 🔁" : "") }); continue; }
     const ref = a.entry || (a.trigger.type === "price" ? a.trigger.value : null);
     if (ref) lines.push({ p: +ref, col: "#ffffff", alpha: 0.85, dash: [6, 3], kind: "al", a,
       tag: (a.direction === "buy" ? "Kauf " : "Verkauf ") + (a.status === "armed" ? "(wartet)" : "Einstieg") });
@@ -241,15 +246,16 @@ function drawLevelLines(r) {
   const placed = [];
   for (const L of lines) {
     const y = yOf(L.p); if (y < 10 || y > r.h - 10) continue;
-    if (L.kind) HIT.push({ k: "lvl", y, L });
+    if (L.kind) HIT.push({ k: L.kind === "sal" ? "al" : "lvl", y, L, a: L.a });
     if (L.box) boxLabel(r.w - 8, y, L.box, L.col, placed);
     if (L.tag) { ctx.font = "bold 11px Inter, sans-serif"; const w = ctx.measureText(L.tag).width + 10;
       ctx.fillStyle = L.col; roundRect(130, y - 9, w, 18, 4); ctx.fill();
-      ctx.fillStyle = "#0d0716"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(L.tag, 135, y + 0.5); }
+      ctx.fillStyle = "#0d0716"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(L.tag, 135, y + 0.5);
+      if (L.kind === "sal") { const x0 = 130 + w + 3; ctx.fillStyle = "#2a1d3d"; roundRect(x0, y - 9, 18, 18, 4); ctx.fill(); ctx.strokeStyle = L.col; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.fillText("✕", x0 + 9, y + 0.5); HIT.push({ k: "alx", x0, x1: x0 + 18, y0: y - 9, y1: y + 9, a: L.a }); } }
   }
   // Labels auf der Preisachse
   for (const L of lines) { const y = yOf(L.p); if (y < 8 || y > r.h - 8) continue;
-    label(right + 4, y, fmtPrice(L.p), L.col, L.col === "#ffffff" || L.col === COLORS.gold || L.col === COLORS.teal || L.col === COLORS.green ? "#0d0716" : "#fff"); }
+    label(right + 4, y, fmtPrice(L.p), L.col, L.col === "#ffffff" || L.col === COLORS.gold || L.col === COLORS.gold2 || L.col === COLORS.teal || L.col === COLORS.green ? "#0d0716" : "#fff"); }
   ctx.restore();
   priceLabel(right + 4, py, d.price);
 }
@@ -282,7 +288,7 @@ function priceTicks() {
 function drawAxes(r, cw) {
   ctx.fillStyle = "#0d0716"; ctx.fillRect(r.w + PROF_W, 0, AXIS_W, S.H); ctx.fillRect(0, r.h, S.W, BOTTOM_H);
   ctx.fillStyle = "#9a8db0"; ctx.font = "12px Inter, Segoe UI, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-  for (const p of priceTicks()) ctx.fillText(fmtPrice(p), r.w + PROF_W + 10, yOf(p));
+  for (const p of priceTicks()) ctx.fillText(fmtPrice(p), r.w + PROF_W + (AXIS_W < 70 ? 5 : 10), yOf(p));
   // Zeitachse
   const c = S.data.candles; if (!c.t.length) return;
   const steps = [5, 15, 30, 60, 120, 240, 360, 720, 1440, 2880, 10080, 43200, 129600, 262800, 525600].filter((s) => s >= S.tf);   // V22: bis zu 1 Jahr Abstand (lange Zeiträume)
@@ -329,13 +335,13 @@ function drawVolumeProfile(r) {
   HIT.push({ k: "vp", x1: maxW, poc: { y: yAt(vp.poc + 0.5), p: pAt(vp.poc + 0.5) }, vah: VPC.vaL ? { y: yAt(vp.vah + 1), p: pAt(vp.vah + 1) } : null, val: VPC.vaL ? { y: yAt(vp.val), p: pAt(vp.val) } : null, x2: VPC.ext ? r.w : maxW + 110 });
 }
 function drawProfiles(r) {
-  const d = S.data, rows = d.rows, x0 = r.w, mid = x0 + 52;
+  const d = S.data, rows = d.rows, x0 = r.w, small = PROF_W < 100, mid = x0 + (small ? 20 : 52);
   ctx.fillStyle = "#0b0612"; ctx.fillRect(x0, 0, PROF_W, r.h);
   ctx.strokeStyle = "rgba(255,255,255,.05)"; ctx.beginPath(); ctx.moveTo(x0 + 0.5, 0); ctx.lineTo(x0 + 0.5, r.h); ctx.stroke();
   const rh = Math.max(1, Math.abs(yOf(d.pmin) - yOf(d.pmax)) / rows);
   const pr = d.profile; let mx = 0;
   for (let i = 0; i < rows; i++) mx = Math.max(mx, pr.longs[i] + pr.shorts[i]);
-  const maxW = PROF_W - 60;
+  const maxW = PROF_W - (small ? 24 : 60);
   if (mx) for (let i = 0; i < rows; i++) {
     const v = pr.longs[i] + pr.shorts[i]; if (!v) continue;
     const y = yOf(d.pmin + (i + 0.5) / rows * (d.pmax - d.pmin)); if (y < 0 || y > r.h) continue;
@@ -347,12 +353,12 @@ function drawProfiles(r) {
     if (hm) for (let i = 0; i < rows; i++) {
       const v = hp.longs[i] + hp.shorts[i]; if (!v) continue;
       const y = yOf(d.pmin + (i + 0.5) / rows * (d.pmax - d.pmin)); if (y < 0 || y > r.h) continue;
-      const w = Math.pow(v / hm, 0.6) * 48;
+      const w = Math.pow(v / hm, 0.6) * (small ? 18 : 48);
       ctx.fillStyle = "rgba(45,224,200,.85)"; ctx.fillRect(mid - w, y - rh / 2, w, Math.max(1, rh));
     }
-    ctx.fillStyle = "rgba(255,255,255,.45)"; ctx.font = "10px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillText("Hyperliquid", mid - 24, 12);
+    ctx.fillStyle = "rgba(255,255,255,.45)"; ctx.font = "10px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillText(small ? "HL" : "Hyperliquid", mid - (small ? 10 : 24), 12);
   }
-  ctx.fillStyle = "rgba(255,255,255,.45)"; ctx.font = "10px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillText("Modell", mid + 40, 12);
+  ctx.fillStyle = "rgba(255,255,255,.45)"; ctx.font = "10px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillText("Modell", mid + (small ? 24 : 40), 12);
 }
 function boxLabel(xRight, y, text, col, placed) {
   ctx.font = "bold 12px Inter, Segoe UI, sans-serif"; const w = ctx.measureText(text).width + 16;
@@ -408,6 +414,7 @@ function hoverInfo(r, m) {
   const bub = HIT.filter((h) => h.k === "bub" && Math.hypot(m.x - h.x, m.y - h.y) <= h.rad + 3).sort((a, b) => Math.hypot(m.x - a.x, m.y - a.y) - Math.hypot(m.x - b.x, m.y - b.y))[0];
   const lvl = HIT.filter((h) => h.k === "lvl" && Math.abs(m.y - h.y) <= 5).sort((a, b) => Math.abs(m.y - a.y) - Math.abs(m.y - b.y))[0];
   for (const h of HIT) {
+    if (h.k === "al" && Math.abs(m.y - h.y) <= 5) { box(TL("🔔 Preis-Alarm", "🔔 Price alert", "🔔 تنبيه سعر"), `${fmtPrice(h.L.p)} $<br>` + TL("Linie ziehen = verschieben · ✕ = löschen", "Drag the line = move · ✕ = delete", "اسحب الخط للتحريك · ✕ للحذف"), COLORS.gold2); continue; }
     if (h.k === "wall") continue;
     else if (h.k === "bub" && h === bub) { const b = h.b;
       if (b.kind === "liq") box(b.side === "long" ? TL("🟡 Liquidierte Longs", "🟡 Liquidated longs", "🟡 تصفية مراكز شراء") : TL("🟡 Liquidierte Shorts", "🟡 Liquidated shorts", "🟡 تصفية مراكز بيع"),
@@ -433,11 +440,12 @@ function hoverInfo(r, m) {
 }
 function drawCrosshair(r) {
   const m = S.mouse; const tip = $("tip");
-  if (!m || !S.data) { tip.style.display = "none"; return; }
-  if (m.y > r.h) { tip.innerHTML = `<div class="tt"><b>${TL("Zeitachse", "Time axis", "محور الزمن")}</b><div class="tb">${TL("Ziehen = Zeit zoomen · Doppelklick = ganze Ansicht", "Drag = zoom time · double-click = full view", "اسحب لتكبير الزمن")}</div></div>`; tip.style.display = "block"; tip.style.left = Math.min(m.x + 14, S.W - 240) + "px"; tip.style.top = (r.h - 70) + "px"; return; }
+  if (!m || !S.data || S.dragging) { tip.style.display = "none"; return; }
+  if (m.y > r.h) { tip.innerHTML = `<div class="tt"><b>${TL("Zeitachse", "Time axis", "محور الزمن")}</b><div class="tb">${TL("Ziehen = Zeit strecken · Doppelklick = ganze Ansicht", "Drag = stretch time · double-click = full view", "اسحب لتكبير الزمن")}</div></div>`; tip.style.display = "block"; tip.style.left = Math.min(m.x + 14, S.W - 240) + "px"; tip.style.top = (r.h - 70) + "px"; return; }
   if (m.x <= r.w + PROF_W) { ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
     ctx.beginPath(); if (m.x <= r.w) { ctx.moveTo(m.x, 0); ctx.lineTo(m.x, r.h); } ctx.moveTo(0, m.y); ctx.lineTo(r.w + PROF_W, m.y); ctx.stroke(); ctx.setLineDash([]); }
   const p = pOf(m.y); label(r.w + PROF_W + 4, m.y, fmtPrice(p), "#2a1d3d", "#fff");
+  { const x0 = r.w + PROF_W - 22; ctx.fillStyle = "#2a1d3d"; roundRect(x0, m.y - 10, 20, 20, 5); ctx.fill(); ctx.strokeStyle = COLORS.gold2; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = COLORS.gold2; ctx.font = "bold 16px Inter, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("+", x0 + 10, m.y + 1); HIT.push({ k: "plus", x0, x1: x0 + 20, y0: m.y - 10, y1: m.y + 10, y: m.y }); }   // V27: „+“ an der Preisachse = Alarm-Menü
   const c = S.data.candles; const i = Math.round(iOf(m.x)), parts = hoverInfo(r, m);
   if (m.x <= r.w && i >= 0 && i < c.t.length) { const est = heatValueAt(i, p);
     parts.push(`<div class="tt"><b>${fmtTime(c.t[i], "full")}</b><div class="tb">${TL("Preis", "Price", "السعر")} ${fmtPrice(p)} $ · ${TL("Heatmap: geschätzt offen", "Heatmap: estimated open", "تقدير مفتوح")} <b>${fmtUsd(est)}</b><br>O ${fmtPrice(c.o[i])} · H ${fmtPrice(c.h[i])} · L ${fmtPrice(c.l[i])} · C ${fmtPrice(c.c[i])} · Vol ${fmtUsd(c.v[i])}</div></div>`); }
@@ -467,7 +475,7 @@ function renderZones() {
   for (const z of zs) {
     if (!nowDone && z.price < p) { html += `<div class="now">Preis ${fmtPrice(p)} $</div>`; nowDone = true; }
     const sign = z.dist_pct >= 0 ? "+" : "";
-    html += `<div class="z"><div><div class="zp ${z.side}">${fmtPrice(z.price)} $</div><div class="zs">${z.side === "short" ? "Short" : "Long"}-Liquidationen · ${sign}${z.dist_pct.toFixed(1).replace(".", ",")} %</div></div><div class="zu">${fmtUsd(z.usd)}</div></div>`;
+    html += `<div class="z"><div><div class="zp ${z.side}">${fmtPrice(z.price)} $</div><div class="zs">${z.side === "short" ? "Short" : "Long"}-Liquidationen · ${sign}${z.dist_pct.toFixed(1).replace(".", ",")} %</div></div><div class="zu">${fmtUsd(z.usd)} <button class="zal" data-zal="${z.price}" title="Alarm an dieser Zone">🔔</button></div></div>`;
   }
   if (!nowDone) html += `<div class="now">Preis ${fmtPrice(p)} $</div>`;
   el.innerHTML = html;
@@ -501,7 +509,9 @@ function renderAlerts() {
   if (!S.alerts.length) { el.innerHTML = '<div class="muted small">Noch keine Alarme.</div>'; return; }
   const trigText = (t) => ({ now: "sofort", price: `Kurs ${t.op === "above" ? "über" : "unter"} ${fmtPrice(+t.value)} $`, zone: `Zone ab ${fmtUsd(+t.min_usd)}`, liq_wave: `Liq.-Welle ab ${fmtUsd(+t.min_usd)}`, big_order: `Order ab ${fmtUsd(+t.min_usd)}` }[t.type]);
   const st = { armed: "wartet", active: "aktiv", closed: "beendet" };
-  el.innerHTML = S.alerts.map((a) => `<div class="al">
+  const hm = (t) => { const d = new Date(t); return `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}. ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+  el.innerHTML = S.alerts.map((a) => a.simple ? `<div class="al sal ${a.status}"><div class="h"><span class="dir">🔔 ${a.coin} ${fmtPrice(+a.trigger.value)} $</span><span>${a.status === "closed" ? `<button class="x" data-rearm="${a.id}" title="Alarm wieder einschalten">↻</button>` : ""}<button class="x" data-del="${a.id}" title="Löschen">✕</button></span></div>
+    <div class="muted">${a.status === "closed" ? TL("ausgelöst", "triggered", "تم التفعيل") + " " + hm(a.triggered_at) : TL("wartet", "waiting", "بانتظار") + (a.repeat ? " · " + TL("meldet jedes Mal", "every time", "كل مرة") : "") + (a.triggered_at ? " · " + TL("zuletzt", "last", "آخر مرة") + " " + hm(a.triggered_at) : "")}</div></div>` : `<div class="al">
     <div class="h"><span class="dir ${a.direction}">${a.direction === "buy" ? "KAUF" : "VERKAUF"} ${a.coin}</span>
     <span><span class="st ${a.status}">${st[a.status]}</span> <button class="x" data-del="${a.id}" title="Löschen">✕</button></span></div>
     <div class="muted">${trigText(a.trigger)}${a.entry ? " · Einstieg " + fmtPrice(a.entry) : ""}</div>
@@ -512,7 +522,7 @@ function renderAlerts() {
 const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 function toast(title, text) {
   const t = document.createElement("div"); t.className = "toast"; t.innerHTML = `<b>${escapeHtml(title)}</b>${escapeHtml(text)}`;
-  $("toasts").appendChild(t); setTimeout(() => t.remove(), 12000);
+  $("toasts").appendChild(t); setTimeout(() => t.remove(), 20000); beep();
   if ("Notification" in window && Notification.permission === "granted") { try { new Notification(title, { body: text }); } catch (e) {} }
 }
 
@@ -522,7 +532,7 @@ function segHandler(id, attr, fn) {
     [...$(id).querySelectorAll("button")].forEach((x) => x.classList.toggle("on", x === b)); fn(b.dataset[attr]); });
 }
 function setup() {
-  segHandler("tfSeg", "tf", (v) => { S.tf = +v; loadChart(true); });
+  segHandler("tfSeg", "tf", (v) => { S.tf = +v; S.range = Math.min(S.tf * 3000, Math.max(S.range, S.tf * 200)); gxRangeBtn(); S.keepW = S.data ? S.view.x1 - S.view.x0 : 0; loadChart(true); });
   // V21b: lange Zeiträume brauchen größere Kerzen (höchstens ~2500 Kerzen) – Kerzengröße passt sich an
   segHandler("rangeSeg", "range", (v) => { S.range = +v; if (S.range / S.tf > 2500) { const ok = TFS.find((x) => S.range / x <= 2500) || 10080; S.tf = ok; document.querySelectorAll("#tfSeg button").forEach((b) => b.classList.toggle("on", +b.dataset.tf === ok)); } loadChart(true); });
   segHandler("sinceChips", "since", (v) => { S.since = +v; loadChart(); });
@@ -538,92 +548,13 @@ function setup() {
     b.classList.toggle("on"); S.layers[b.dataset.layer] = b.classList.contains("on"); draw(); });
   const sel = $("coinSelect"); sel.innerHTML = S.meta.coins.map((c) => `<option>${c}</option>`).join("");
   sel.addEventListener("change", () => { S.coin = sel.value; S.data = null; $("loading").style.display = "grid"; loadState(); loadChart(true); });
-  $("zoomIn").onclick = () => zoomX(0.75, plotRect().w * 0.85);
-  $("zoomOut").onclick = () => zoomX(1.33, plotRect().w * 0.85);
-  $("autoBtn").onclick = () => { S.autoY = !S.autoY; $("autoBtn").classList.toggle("on", S.autoY); if (S.autoY) autoFitY(); loadChart(); };
-  $("fitBtn").onclick = () => { S.autoY = true; $("autoBtn").classList.add("on"); fitView(true); draw(); };
+  $("zoomIn").onclick = () => { gxZoomX(0.75, plotRect().w * 0.85); gxDone(); };
+  $("zoomOut").onclick = () => { gxZoomX(1.33, plotRect().w * 0.85); gxDone(); };
+  $("autoBtn").onclick = () => { gxAuto(!S.autoY); gxDone(); };
+  $("fitBtn").onclick = gxReset;
 
-  // Maus: Chart ziehen, Preisachse ziehen = Preis-Zoom, Zeitachse ziehen = Zeit-Zoom (wie TradingView)
-  let drag = null;
-  const zoneAt = (x, y) => { const r = plotRect(); if (x >= r.w + PROF_W) return "yaxis"; if (y >= r.h) return "xaxis"; return "plot"; };
-  const setMouse = (e) => { const rc = cv.getBoundingClientRect(); S.mouse = { x: e.clientX - rc.left, y: e.clientY - rc.top }; };
-  const autoOff = () => { if (S.autoY) { S.autoY = false; $("autoBtn").classList.remove("on"); } };
-  cv.addEventListener("mousemove", (e) => {
-    setMouse(e);
-    if (!drag) { const z = zoneAt(S.mouse.x, S.mouse.y); cv.style.cursor = z === "yaxis" ? "ns-resize" : z === "xaxis" ? "ew-resize" : "crosshair"; draw(); }
-  });
-  cv.addEventListener("mouseleave", () => { if (!drag) { S.mouse = null; draw(); } });
-  cv.addEventListener("mousedown", (e) => {
-    if (!S.data || e.button !== 0) return; setMouse(e); e.preventDefault();
-    drag = { zone: zoneAt(S.mouse.x, S.mouse.y), x: S.mouse.x, y: S.mouse.y, v: { ...S.view }, moved: false };
-    if (drag.zone === "plot") cv.style.cursor = "grabbing";
-  });
-  window.addEventListener("mousemove", (e) => {
-    if (!drag) return; setMouse(e);
-    const r = plotRect(), dx = S.mouse.x - drag.x, dy = S.mouse.y - drag.y, v = drag.v, n = S.data.candles.t.length;
-    if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
-    if (drag.zone === "yaxis") {
-      autoOff();
-      const f = Math.exp(dy * 0.006), mid = (v.p0 + v.p1) / 2, half = (v.p1 - v.p0) / 2 * f;
-      S.view.p0 = mid - half; S.view.p1 = mid + half;
-    } else if (drag.zone === "xaxis") {
-      const f = Math.exp(-dx * 0.005), w = Math.max(10, Math.min(n * 1.5 + 20, (v.x1 - v.x0) * f));
-      S.view.x1 = v.x1; S.view.x0 = v.x1 - w; if (S.autoY) autoFitY();
-    } else {
-      const sx = dx / r.w * (v.x1 - v.x0);
-      S.view.x0 = v.x0 - sx; S.view.x1 = v.x1 - sx; S.follow = S.view.x1 >= n - 1;
-      if (S.autoY && Math.abs(dy) > 8) autoOff();
-      if (!S.autoY) { const sy = dy / r.h * (v.p1 - v.p0); S.view.p0 = v.p0 + sy; S.view.p1 = v.p1 + sy; }
-      else autoFitY();
-    }
-    draw();
-  });
-  window.addEventListener("mouseup", () => {
-    if (!drag) return;
-    if (drag.zone === "plot" && !drag.moved && S.activeInput && S.mouse) {
-      S.activeInput.value = fmtPrice(pOf(S.mouse.y)).replace(/\./g, ""); S.activeInput.dispatchEvent(new Event("input")); S.activeInput.focus();
-    }
-    const wasDrag = drag; drag = null; cv.style.cursor = "crosshair";
-    if (wasDrag.moved && !S.autoY) reloadSoon();
-  });
-  cv.addEventListener("wheel", (e) => {
-    e.preventDefault(); if (!S.data) return;
-    const zone = S.mouse ? zoneAt(S.mouse.x, S.mouse.y) : "plot";
-    if (e.shiftKey || zone === "yaxis") { // Preis-Zoom
-      autoOff();
-      const p = zone === "yaxis" ? (S.view.p0 + S.view.p1) / 2 : pOf(S.mouse ? S.mouse.y : plotRect().h / 2); const f = e.deltaY > 0 ? 1.15 : 0.87;
-      S.view.p0 = p - (p - S.view.p0) * f; S.view.p1 = p + (S.view.p1 - p) * f;
-    } else zoomX(e.deltaY > 0 ? 1.15 : 0.87, zone === "xaxis" ? plotRect().w : (S.mouse ? S.mouse.x : plotRect().w / 2));
-    if (!S.autoY) reloadSoon();
-    draw();
-  }, { passive: false });
-  // V21: Finger-Gesten (Handy/Tablet): ein Finger = verschieben, zwei Finger = zusammenschieben/auseinanderziehen (waagerecht = Zeit, senkrecht = Preis)
-  cv.style.touchAction = "none"; let T = null;
-  const tpos = (t) => { const rc = cv.getBoundingClientRect(); return { x: t.clientX - rc.left, y: t.clientY - rc.top }; };
-  cv.addEventListener("touchstart", (e) => { if (!S.data) return; e.preventDefault(); const ts = [...e.touches].map(tpos);
-    if (ts.length === 1) { const z = zoneAt(ts[0].x, ts[0].y); T = { one: true, zone: z, x: ts[0].x, y: ts[0].y, v: { ...S.view } }; }
-    else if (ts.length >= 2) { T = { one: false, dx: Math.max(20, Math.abs(ts[0].x - ts[1].x)), dy: Math.max(20, Math.abs(ts[0].y - ts[1].y)), cx: (ts[0].x + ts[1].x) / 2, cy: (ts[0].y + ts[1].y) / 2, v: { ...S.view } }; } }, { passive: false });
-  cv.addEventListener("touchmove", (e) => { if (!T || !S.data) return; e.preventDefault(); const ts = [...e.touches].map(tpos), r = plotRect(), v = T.v, n = S.data.candles.t.length;
-    if (T.one && ts.length === 1) { const dx = ts[0].x - T.x, dy = ts[0].y - T.y;
-      if (T.zone === "yaxis") { autoOff(); const f = Math.exp(dy * 0.006), mid = (v.p0 + v.p1) / 2, half = (v.p1 - v.p0) / 2 * f; S.view.p0 = mid - half; S.view.p1 = mid + half; }
-      else if (T.zone === "xaxis") { const f = Math.exp(-dx * 0.005), w = Math.max(10, Math.min(n * 1.5 + 20, (v.x1 - v.x0) * f)); S.view.x1 = v.x1; S.view.x0 = v.x1 - w; if (S.autoY) autoFitY(); }
-      else { const sx = dx / r.w * (v.x1 - v.x0); S.view.x0 = v.x0 - sx; S.view.x1 = v.x1 - sx; S.follow = S.view.x1 >= n - 1;
-        if (!S.autoY) { const sy = dy / r.h * (v.p1 - v.p0); S.view.p0 = v.p0 + sy; S.view.p1 = v.p1 + sy; } else autoFitY(); } }
-    else if (!T.one && ts.length >= 2) { const sx = T.dx / Math.max(20, Math.abs(ts[0].x - ts[1].x)), sy = T.dy / Math.max(20, Math.abs(ts[0].y - ts[1].y));
-      const i0 = v.x0 + T.cx / r.w * (v.x1 - v.x0), w = Math.max(10, Math.min(n * 1.5 + 20, (v.x1 - v.x0) * sx)), f = T.cx / r.w; S.view.x0 = i0 - f * w; S.view.x1 = i0 + (1 - f) * w;
-      if (Math.abs(ts[0].y - ts[1].y) > 40) { autoOff(); const p = v.p1 - T.cy / r.h * (v.p1 - v.p0); S.view.p0 = p - (p - v.p0) * sy; S.view.p1 = p + (v.p1 - p) * sy; } else if (S.autoY) autoFitY(); }
-    draw(); }, { passive: false });
-  cv.addEventListener("touchend", (e) => { if (!e.touches.length) { T = null; if (!S.autoY) reloadSoon(); } else if (e.touches.length === 1) { const p = tpos(e.touches[0]); T = { one: true, zone: zoneAt(p.x, p.y), x: p.x, y: p.y, v: { ...S.view } }; } });
-  // V21: Rechtsklick in den Chart = Alarm an dieser Stelle (Formular wird mit dem Preis vorbelegt)
-  const ctxM = document.createElement("div"); ctxM.className = "hmctx"; document.body.appendChild(ctxM);
-  document.addEventListener("click", () => ctxM.classList.remove("open"));
-  cv.addEventListener("contextmenu", (e) => { if (!S.data) return; setMouse(e); const r = plotRect(); if (S.mouse.x > r.w || S.mouse.y > r.h) return; e.preventDefault();
-    const p = pOf(S.mouse.y), cur = S.data.price;
-    ctxM.innerHTML = `<b>${fmtPrice(p)} $</b><button data-a="buy">🟢 Kauf-Alarm hier</button><button data-a="sell">🔴 Verkauf-Alarm hier</button><button data-a="price">🔔 Preis-Alarm (${p > cur ? "über" : "unter"} ${fmtPrice(p)})</button>`;
-    ctxM.style.left = Math.min(e.clientX, innerWidth - 230) + "px"; ctxM.style.top = Math.min(e.clientY, innerHeight - 150) + "px"; ctxM.classList.add("open");
-    ctxM.onclick = (ev) => { const a = ev.target.dataset && ev.target.dataset.a; if (!a) return; ev.stopPropagation(); ctxM.classList.remove("open"); openAlertAt(a, p); }; });
-  cv.addEventListener("dblclick", () => { const z = S.mouse ? zoneAt(S.mouse.x, S.mouse.y) : "plot";
-    if (z === "yaxis") { S.autoY = true; $("autoBtn").classList.add("on"); autoFitY(); draw(); } else $("fitBtn").click(); });
+  // V27: Maus, Finger, Tastatur wie TradingView → gesten.js
+  setupGestures(); setupPriceAlarm();
   window.addEventListener("resize", () => { size(); if (S.data && S.autoY) autoFitY(); draw(); });
 
   setupAlertForm(); setupV21();
@@ -632,16 +563,9 @@ let reloadTimer = null;
 function reloadSoon() { // Heatmap passend zum sichtbaren Preisbereich neu laden, sobald der Nutzer kurz pausiert
   const d = S.data; if (!d) return;
   const span = S.view.p1 - S.view.p0, cur = d.pmax - d.pmin;
-  if (S.view.p0 >= d.pmin && S.view.p1 <= d.pmax && span > cur * 0.3) return;
-  clearTimeout(reloadTimer); reloadTimer = setTimeout(() => loadChart(), 350);
+  if (S.view.p0 >= d.pmin && S.view.p1 <= d.pmax && span > cur * 0.4) return;
+  clearTimeout(reloadTimer); reloadTimer = setTimeout(() => (S.dragging ? reloadSoon() : loadChart()), 260);
 }
-function zoomX(f, mx) {
-  const i = iOf(mx); const n = S.data.candles.t.length;
-  let x0 = i - (i - S.view.x0) * f, x1 = i + (S.view.x1 - i) * f;
-  if (x1 - x0 < 10) return; if (x1 - x0 > n * 1.5 + 20) { x0 = -1; x1 = n + n * 0.12; }
-  S.view.x0 = x0; S.view.x1 = x1; S.follow = x1 >= n - 1; if (S.autoY) autoFitY(); draw();
-}
-
 // ---------------------------------------------------------------- Alarm-Formular
 // V21: Alarm-Formular öffnen und mit Preis und Richtung vorbelegen (Rechtsklick im Chart)
 function openAlertAt(kind, p) {
@@ -717,7 +641,7 @@ function connectWs() {
       const c = S.data.candles, n = c.t.length; S.data.price = m.price;
       const bucket = Math.floor(Date.now() / 1000 / (S.tf * 60)) * S.tf * 60;
       if (n && c.t[n - 1] === bucket) { c.c[n - 1] = m.price; c.h[n - 1] = Math.max(c.h[n - 1], m.price); c.l[n - 1] = Math.min(c.l[n - 1], m.price); }
-      else if (n && bucket > c.t[n - 1]) { c.t.push(bucket); c.o.push(m.price); c.h.push(m.price); c.l.push(m.price); c.c.push(m.price); c.v.push(0); }
+      else if (n && bucket > c.t[n - 1]) { c.t.push(bucket); c.o.push(m.price); c.h.push(m.price); c.l.push(m.price); c.c.push(m.price); c.v.push(0); if (S.follow) { S.view.x0++; S.view.x1++; } }
       if (S.state) { S.state.price = m.price; $("priceBig").textContent = fmtPrice(m.price) + " $"; $("bPrice").textContent = "$" + m.price.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
       draw();
     } else if (m.type === "bubble" && m.coin === S.coin && S.data) { S.data.bubbles.push(m.bubble); draw(); }

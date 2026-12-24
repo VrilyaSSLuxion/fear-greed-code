@@ -1,4 +1,4 @@
-// Fear & Greed V26 – Hintergrund-Programm
+// Fear & Greed V27 – Hintergrund-Programm
 // V21: eine zentrale Website – www/ = Startseite, www/fear-greed/ = Fear & Greed (mit data/), www/heatmap/, www/tools/ … (Quelle: site/ und site/www/)
 // Läuft unsichtbar, sammelt jede Minute (einstellbar) alle Daten (inkl. dauerhaftem Liquidations-Mitschnitt),
 // speichert den Verlauf, liefert die Seite unter http://localhost:8797 aus und verschickt Telegram-Alarme.
@@ -544,6 +544,20 @@ async function origFetch() {
 }
 setTimeout(origFetch, 15e3); setInterval(origFetch, 10 * 60e3);
 
+/* ---------- V27: Realized Price (Coin Metrics Community, ohne Schlüssel): Kurs ÷ MVRV je Tag + Schnitt der letzten 200 Wochenschlüsse → data/realized.json ---------- */
+function rpRows(data) { const wk = [], out = []; for (const x of data || []) { const d = String(x.time).slice(0, 10), p = +x.PriceUSD, m = +x.CapMVRVCur; if (!(p > 0) || !(m > 0)) continue; if (new Date(d + 'T00:00:00Z').getUTCDay() === 0) wk.push(p); out.push([d, +(p / m).toFixed(1), wk.length >= 200 ? +(wk.slice(-200).reduce((a, b) => a + b, 0) / 200).toFixed(1) : null]); } return out; }
+let rpErr = null;
+async function realizedFetch() {
+  try {
+    const r = await fetch('https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=CapMVRVCur,PriceUSD&frequency=1d&start_time=2015-01-01&page_size=10000', { signal: AbortSignal.timeout(30000), headers: { 'user-agent': 'fear-greed-dashboard' } });
+    if (!r.ok) throw new Error('HTTP ' + r.status); const rows = rpRows((await r.json()).data); if (rows.length < 500) throw new Error('zu wenig Werte');
+    fs.mkdirSync(path.join(FGW, 'data'), { recursive: true });
+    fs.writeFileSync(path.join(FGW, 'data', 'realized.json'), JSON.stringify({ t: Date.now(), source: 'Coin Metrics Community (https://coinmetrics.io/community-network-data/, CC BY-NC 4.0)', rows }));
+    log('Realized Price geholt:', rows.at(-1)[0], rows.at(-1)[1]); rpErr = null;
+  } catch (e) { const m = String(e?.message || e).slice(0, 100); if (m !== rpErr) log('Realized Price nicht geholt:', m); rpErr = m; }
+}
+setTimeout(realizedFetch, 5e3); setInterval(realizedFetch, 3 * 3600e3);
+
 /* ---------- Windows-Autostart ---------- */
 const LNK = path.join(process.env.APPDATA || '', 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup', 'Fear-Greed-V25.lnk');
 const autostartOn = () => fs.existsSync(LNK);
@@ -625,7 +639,7 @@ const server = http.createServer(async (req, res) => {
     if (b.rep && typeof b.rep === 'object') { c.rep = {}; for (const [k, v] of Object.entries(b.rep)) c.rep[k] = { iv: Math.min(1440, Math.max(0, +v.iv || 0)), max: Math.min(20, Math.max(1, +v.max || 1)) }; }
     saveCfg(c); send(res, 200, { ok: true }); if (b.recollect) run(); return;
   }
-  if (p === '/api/telegram/test' && req.method === 'POST') { try { await telegram('✅ Testnachricht vom Fear & Greed V26 – Alarme kommen hier an.'); return send(res, 200, { ok: true }); } catch (e) { return send(res, 400, { error: e.message }); } }
+  if (p === '/api/telegram/test' && req.method === 'POST') { try { await telegram('✅ Testnachricht vom Fear & Greed V27 – Alarme kommen hier an.'); return send(res, 200, { ok: true }); } catch (e) { return send(res, 400, { error: e.message }); } }
   if (p === '/api/telegram/chatid' && req.method === 'POST') {
     // Chat-ID automatisch finden: Nutzer schreibt dem Bot vorher eine Nachricht
     try {
@@ -647,7 +661,7 @@ const server = http.createServer(async (req, res) => {
 });
 server.on('error', e => { if (e.code === 'EADDRINUSE') { log(`Port ${PORT} belegt – das Programm läuft schon (http://localhost:${PORT}).`); process.exit(0); } throw e; });
 server.listen(PORT, '127.0.0.1', () => {
-  log(`Fear & Greed V26 läuft: http://localhost:${PORT}/fear-greed/`);
+  log(`Fear & Greed V27 läuft: http://localhost:${PORT}/fear-greed/`);
   buildSite();
   const loop = async () => { if (HT === 'hang' && !globalThis.__hung) { globalThis.__hung = 1; running = true; runStart = Date.now(); return; } await run(); lastLoopEnd = Date.now(); setTimeout(loop, iv().data * 60e3); };
   loop();

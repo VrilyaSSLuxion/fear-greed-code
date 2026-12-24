@@ -9,9 +9,12 @@ window.PAGE_MANUAL = {
 <li><b>Volumenprofil</b> links: gehandeltes Volumen je Preis (Kauf/Verkauf), <b>POC</b> = meistes Volumen, <b>VAH/VAL</b> = Grenzen der Value Area (70 %). Farben, Linien und Deckkraft in den Einstellungen.</li>
 <li><b>Bubbles</b> = große Trades, <b>Orderbuch-Wände</b> = große Aufträge im tiefen Orderbuch (Schwellen in Mio. $ einstellbar).</li>
 <li><b>Ticker unten</b>: Longs/Shorts der letzten 24 Std. – bei Bitcoin vom PC-Programm (wie auf der Fear-&amp;-Greed-Seite).</li></ul>
-<h3>Bedienung</h3><ul><li>Mausrad/Finger: Zeit zoomen · ziehen: verschieben · rechte Skala ziehen: Preis zoomen · Doppelklick: zurück.</li>
-<li><b>Rechtsklick</b> in den Chart: Kauf-/Verkaufs-Alarm oder Preis-Alarm an dieser Stelle.</li>
-<li><b>Alarme</b> (rechts): Auslöser (Preis, Zone, Liquidationswelle, große Order), Einstieg, Stop-Loss, bis 3 Ziele – danach verfolgt die Seite TP/SL und zeigt das Ergebnis in R. Nur solange die Seite offen ist; mit Telegram auch aufs Handy.</li>
+<h3>Bedienung</h3><ul><li><b>Wie bei TradingView:</b> Mausrad = zoomen · ziehen = frei verschieben · links am Rand laden ältere Kerzen nach · Preisachse oder Zeitachse ziehen = strecken.</li>
+<li><b>Doppelklick:</b> Preisachse = Auto · Zeitachse = ganze Ansicht · in den Chart = groß und zurück. Der Knopf <b>»</b> springt zum aktuellen Kurs.</li>
+<li><b>Handy:</b> ein Finger verschiebt, zwei Finger zoomen, antippen zeigt das Fadenkreuz, lange drücken öffnet das Alarm-Menü.</li>
+<li><b>Tasten:</b> Pfeile = verschieben/zoomen · Alt+A = Alarm am Fadenkreuz · Alt+R = zurücksetzen.</li>
+<li><b>Preis-Alarm:</b> Rechtsklick in den Chart oder „+“ an der Preisachse, oder rechts den Preis eintippen. Nur ein Preis, ohne Stop-Loss und Take-Profit. In der Nähe einer Liquidations-Zone rastet der Preis ein (🧲). Linie ziehen = verschieben, ✕ = löschen.</li>
+<li><b>Trade mit Stop-Loss und Take-Profit</b> (rechts): Auslöser (Preis, Zone, Liquidationswelle, große Order), Einstieg, Stop-Loss, bis 3 Ziele – danach verfolgt die Seite TP/SL und zeigt das Ergebnis in R. Nur solange die Seite offen ist; mit Telegram auch aufs Handy.</li>
 <li><b>Andere Heatmaps</b>: Vergleich mit fremden Modellen (andere Modelle, andere Ergebnisse).</li></ul>
 <p class="muted">Keine Anlageberatung.</p>`,
   en: `<h2>Liquidation Heatmap – how it works</h2>
@@ -23,9 +26,12 @@ window.PAGE_MANUAL = {
 <li><b>Volume profile</b> on the left: traded volume by price (buy/sell), <b>POC</b> = most volume, <b>VAH/VAL</b> = value area bounds (70 %). Colours, lines and opacity in the settings.</li>
 <li><b>Bubbles</b> = large trades, <b>order book walls</b> = large orders in the deep order book (thresholds in M $).</li>
 <li><b>Ticker at the bottom</b>: longs/shorts of the last 24 h – for Bitcoin from the PC program (as on the Fear &amp; Greed page).</li></ul>
-<h3>Usage</h3><ul><li>Mouse wheel/fingers: zoom time · drag: pan · drag the right scale: zoom price · double-click: reset.</li>
-<li><b>Right-click</b> in the chart: buy/sell alert or price alert at that spot.</li>
-<li><b>Alerts</b> (right): trigger (price, zone, liquidation wave, large order), entry, stop loss, up to 3 targets – the page then tracks TP/SL and shows the result in R. Only while the page is open; with Telegram also on your phone.</li>
+<h3>Usage</h3><ul><li><b>Like TradingView:</b> wheel = zoom · drag = move freely · older candles load at the left edge · drag the price or time axis = stretch.</li>
+<li><b>Double-click:</b> price axis = auto · time axis = full view · chart = large and back. The <b>»</b> button jumps to the current price.</li>
+<li><b>Phone:</b> one finger moves, two fingers zoom, tap shows the crosshair, long press opens the alert menu.</li>
+<li><b>Keys:</b> arrows = move/zoom · Alt+A = alert at the crosshair · Alt+R = reset.</li>
+<li><b>Price alert:</b> right-click in the chart or “+” at the price axis, or type the price on the right. Just one price, no stop loss or take profit. Near a liquidation zone the price snaps (🧲). Drag the line = move, ✕ = delete.</li>
+<li><b>Trade with stop loss and take profit</b> (right): trigger (price, zone, liquidation wave, large order), entry, stop loss, up to 3 targets – the page then tracks TP/SL and shows the result in R. Only while the page is open; with Telegram also on your phone.</li>
 <li><b>Other heatmaps</b>: compare with third-party models (different models, different results).</li></ul>
 <p class="muted">Not investment advice.</p>`,
   ar: `<h2>خريطة التصفيات – كيف تعمل</h2>
@@ -37,8 +43,8 @@ window.PAGE_MANUAL = {
 <li><b>ملف الحجم</b> يساراً: الحجم المتداول حسب السعر، <b>POC</b> = أكبر حجم، <b>VAH/VAL</b> = حدود منطقة القيمة (70 %).</li>
 <li><b>الفقاعات</b> = صفقات كبيرة، <b>جدران الأوامر</b> = أوامر كبيرة في دفتر الأوامر العميق.</li>
 <li><b>الشريط بالأسفل</b>: الشراء/البيع لآخر 24 ساعة – لبيتكوين من برنامج الحاسوب.</li></ul>
-<h3>الاستخدام</h3><ul><li>عجلة الفأرة/الأصابع: تكبير الوقت · السحب: تحريك · سحب المقياس الأيمن: تكبير السعر · نقر مزدوج: إعادة.</li>
-<li><b>النقر الأيمن</b> في الرسم: تنبيه شراء/بيع أو تنبيه سعر في هذا المكان.</li>
+<h3>الاستخدام</h3><ul><li><b>مثل TradingView:</b> العجلة = تكبير · السحب = تحريك حر · سحب محور السعر أو الزمن = تمديد · نقر مزدوج: محور السعر = تلقائي، الرسم = تكبير ورجوع.</li>
+<li><b>تنبيه سعر:</b> نقر أيمن في الرسم أو «+» عند محور السعر أو اكتب السعر يميناً. سعر واحد فقط بلا وقف أو هدف. الهاتف: ضغط مطوّل.</li>
 <li><b>التنبيهات</b>: المحفّز والدخول ووقف الخسارة وحتى 3 أهداف – فقط والصفحة مفتوحة؛ مع تيليغرام على الهاتف أيضاً.</li></ul>
 <p class="muted">ليست نصيحة استثمارية.</p>`
 };

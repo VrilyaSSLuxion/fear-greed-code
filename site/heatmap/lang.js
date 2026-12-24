@@ -41,6 +41,11 @@
     'Telegram-Benachrichtigung (optional)': ['Telegram notification (optional)', 'إشعار تيليغرام (اختياري)'],
     'Alarme laufen, solange diese Seite offen ist. Mit Telegram kommen sie zusätzlich aufs Handy. Token und Chat-ID bleiben nur in diesem Browser gespeichert.': ['Alerts run while this page is open. With Telegram they also reach your phone. Token and chat ID stay in this browser only.', 'تعمل التنبيهات طالما الصفحة مفتوحة. مع تيليغرام تصل أيضاً إلى الهاتف. يبقى الرمز ومعرّف المحادثة في هذا المتصفح فقط.'],
     'Speichern und Test senden': ['Save and send test', 'حفظ وإرسال اختبار'], 'Stand –': ['As of –', 'حتى –'], 'LIQUIDATIONEN': ['LIQUIDATIONS', 'التصفيات'], 'DEMO-DATEN': ['DEMO DATA', 'بيانات تجريبية'],
+    // V27
+    'Preis eingeben': ['Enter price', 'أدخل السعر'], '🔔 Alarm setzen': ['🔔 Set alert', '🔔 ضبط تنبيه'], 'jedes Mal melden (sonst nur einmal)': ['notify every time (otherwise once)', 'تنبيه كل مرة (وإلا مرة واحدة)'],
+    'Schneller im Chart: Rechtsklick oder „+“ an der Preisachse (Handy: lange drücken). Die Alarmlinie lässt sich ziehen.': ['Faster in the chart: right-click or the “+” at the price axis (phone: long press). You can drag the alert line.', 'أسرع في الرسم: نقر أيمن أو «+» عند محور السعر (الهاتف: ضغط مطوّل). يمكن سحب خط التنبيه.'],
+    'Trade mit Stop-Loss und Take-Profit …': ['Trade with stop loss and take profit …', 'صفقة مع وقف خسارة وجني أرباح …'], 'Alarm an dieser Zone': ['Alert at this zone', 'تنبيه عند هذه المنطقة'], 'Alarm wieder einschalten': ['Switch the alert on again', 'إعادة تفعيل التنبيه'],
+    'Chart groß / zurück (auch Doppelklick in den Chart)': ['Large chart / back (also double-click in the chart)', 'رسم كبير / رجوع (أو نقر مزدوج)'], 'Zum aktuellen Kurs': ['Go to the current price', 'إلى السعر الحالي'],
     'Coin wählen': ['Choose coin', 'اختر العملة'], 'Kurs beim Auslösen': ['Price when triggered', 'السعر عند التفعيل'], 'z. B. 123456789': ['e.g. 123456789', 'مثلاً 123456789'],
     '🟢 Kauf-Alarm hier': ['🟢 Buy alert here', '🟢 تنبيه شراء هنا'], '🔴 Verkauf-Alarm hier': ['🔴 Sell alert here', '🔴 تنبيه بيع هنا'], 'Ausgelöst: ': ['Triggered: ', 'تم التفعيل: '],
     '12 Std.': ['12 h', '12 ساعة'], '1 Jahr': ['1 year', 'سنة'], 'Lade lange Historie (Stundenwerte) …': ['Loading long history (hourly) …', 'جارٍ تحميل السجل الطويل (بالساعة) …'],

@@ -184,3 +184,23 @@ label.chk { display: flex; gap: 6px; align-items: center; font-size: 13px; color
 .nearliq .b-bar { display: flex; height: 6px; border-radius: 4px; overflow: hidden; background: #241530; }
 .nearliq .b-bar-l { background: #22d3a6; } .nearliq .b-bar-s { background: #ff4d6d; }
 @media (max-width: 700px) { .hmleg { margin-left: 0; } .hmleg i { width: 70px; } }
+
+/* V27: einfacher Preis-Alarm, großer Chart, Sprung zum aktuellen Kurs */
+.palarm { display: flex; gap: 8px; } .palarm input { flex: 1; min-width: 0; background: #0e0817; border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; color: var(--text); font: inherit; font-weight: 700; }
+.palarm input:focus { outline: 1px solid var(--gold); } .palarm .mini { white-space: nowrap; font-size: 13px; }
+.mini.wide { width: 100%; margin: 10px 0; padding: 8px 10px; }
+.al.sal .dir { color: var(--gold2); } .al.sal.closed { opacity: .65; } .al.sal .x { font-size: 16px; padding: 2px 6px; }
+.zal { background: none; border: 0; cursor: pointer; font-size: 14px; padding: 2px 4px; opacity: .75; } .zal:hover { opacity: 1; }
+.hmctx button.main { background: var(--gold); border-color: var(--gold); color: #1a1003; font-weight: 800; }
+.tolast { position: absolute; right: 236px; bottom: 40px; z-index: 5; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--gold); background: #1b1129; color: var(--gold2); font-size: 18px; font-weight: 800; cursor: pointer; }
+.tolast[hidden] { display: none; }
+.chart-card.max { position: fixed !important; inset: 0; z-index: 250; height: 100dvh !important; border-radius: 0; } body.chartmax { overflow: hidden; }
+#chart { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+
+html:has(body.chartmax) { overflow: hidden; }
+.toasts { z-index: 400; }
+
+/* V27: Knopfleiste über dem Chart statt darauf (wie TradingView), der Chart ist ganz frei */
+.toolbar { position: static; padding: 8px 10px; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+.hmleg { margin-left: auto; }
+@media (max-width: 600px) { .toolbar { gap: 5px; padding: 6px; } .toolbar .seg button { padding: 5px 7px; font-size: 12px; } .tb { padding: 4px 10px; } .hmleg { display: none; } .chart-card { height: 78vh; } }

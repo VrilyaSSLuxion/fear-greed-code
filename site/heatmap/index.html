@@ -61,11 +61,13 @@
       <button class="tb" id="zoomIn" title="Hineinzoomen (Zeit)">+</button>
       <button class="tb" id="zoomOut" title="Herauszoomen (Zeit)">−</button>
       <button class="tb on" id="autoBtn" title="Preisachse automatisch an den sichtbaren Kurs anpassen">Auto</button>
+      <button class="tb" id="maxBtn" title="Chart groß / zurück (auch Doppelklick in den Chart)">⛶</button>
       <button class="tb" id="fitBtn" title="Ganzen Zeitraum zeigen">Ganze Ansicht</button>
       <div class="hmleg" id="hmLeg" title="Farbskala der Heatmap: dunkel = wenige, hell/gelb = viele geschätzte offene Liquidationen (Wert je Feld)"><span>0</span><i></i><span id="hmLegMax">–</span></div>
     </div>
     <div class="canvas-wrap" id="wrap">
       <canvas id="chart"></canvas>
+      <button class="tolast" id="toLast" title="Zum aktuellen Kurs" hidden>»</button>
       <div class="tooltip" id="tip"></div>
       <div class="loading" id="loading">Lade Daten …</div>
     </div>
@@ -150,7 +152,13 @@
     </div>
 
     <div class="card">
-      <div class="card-title row">Alarme <button class="mini" id="newAlert">+ Neuer Alarm</button></div>
+      <div class="card-title">Alarme</div>
+      <!-- V27: einfacher Preis-Alarm -->
+      <div class="palarm"><input id="paIn" inputmode="decimal" placeholder="Preis eingeben" autocomplete="off"><button type="button" class="mini primary" id="paAdd">🔔 Alarm setzen</button></div>
+      <label class="chk"><input type="checkbox" id="paRep"> jedes Mal melden (sonst nur einmal)</label>
+      <div class="err" id="alertErr2"></div>
+      <div class="muted small">Schneller im Chart: Rechtsklick oder „+“ an der Preisachse (Handy: lange drücken). Die Alarmlinie lässt sich ziehen.</div>
+      <button class="mini wide" id="newAlert">Trade mit Stop-Loss und Take-Profit …</button>
       <form id="alertForm" class="alert-form hidden" autocomplete="off">
         <div class="chips">
           <button type="button" class="chip2 buy on" data-dir="buy">Kauf</button>
@@ -217,6 +225,7 @@
 <script src="engine.js"></script>
 <script src="alerts.js"></script>
 <script src="local.js"></script>
+<script src="gesten.js"></script>
 <script src="app.js"></script>
 <script>
 // V20: aktueller Fear-&-Greed-Wert aus den Daten der Hauptseite (alle 10 Minuten neu)
