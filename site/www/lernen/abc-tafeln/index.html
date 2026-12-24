@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kinder-ABC-Lern-Tafeln · VrilyaSS</title>
+<meta name="description" content="225 Lerntafeln für die 1. Klasse zum Ausdrucken: ABC-Poster, Buchstaben A–Z, Wörter, 100 Lese-Tafeln, 50 Bilder-Satz-Blätter und Bilderbuch-Geschichten.">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../links.css">
+<link rel="stylesheet" href="../../nav.css">
+<style>
+/* 16.12.2026: Kinder-ABC-Lern-Tafeln. PDFs und Bilder liegen im Repo Kinder-Lerntafeln (GitHub Pages), nicht in der Website. */
+:root{color-scheme:dark}
+.ov-back{display:inline-block;border:2px solid var(--gold2);color:var(--gold2);font-weight:800;border-radius:10px;padding:6px 14px;text-decoration:none}
+.ov-back:hover{background:var(--gold2);color:#160b1b}
+.box{border:3px solid var(--frame,#fff);border-radius:18px;background:var(--panel);padding:20px 22px}
+.kopf p{color:#d9cfe2;font-size:15px;margin:8px 0 14px;max-width:820px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;flex-direction:column;padding:9px 16px;border-radius:12px;text-decoration:none;font:800 14px 'Plus Jakarta Sans',system-ui,sans-serif;border:2px solid var(--gold2);color:var(--gold2);background:none;cursor:pointer}
+.btn small{font-weight:600;opacity:.85;font-size:12px}
+.btn.voll{background:linear-gradient(135deg,#8a3fb8,#b34fae);border-color:#fff;color:#fff}
+.btn:hover{border-color:#fff;box-shadow:0 0 14px #f6c45355}
+.karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.karte{border:2px solid var(--frame,#fff);border-radius:14px;background:var(--panel);overflow:hidden;display:flex;flex-direction:column}
+.karte:hover{border-color:var(--gold2)}
+.karte .bild{display:flex;gap:8px;justify-content:center;background:#241530;padding:14px;border:0;border-bottom:2px solid var(--line2);cursor:pointer;width:100%}
+.karte .bild img{width:30%;height:auto;border-radius:5px;background:#fff;display:block}
+.karte .txt{padding:12px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.karte h3{font-size:17px}.karte p{color:#d9cfe2;font-size:13.5px;flex:1}
+.anz{color:var(--gold2);font-weight:700;font-size:12.5px}
+.gruppe{scroll-margin-top:16px}
+.gkopf{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:10px}.gkopf h2{margin:0}.gkopf span{color:var(--muted);font-size:13px}
+.blaetter{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.blatt{display:flex;flex-direction:column;border:2px solid #8f78a0;border-radius:11px;background:#1a0e20;overflow:hidden}
+.blatt[hidden]{display:none}
+.blatt:hover{border-color:var(--gold2)}
+.blatt button{border:0;padding:0;background:#fff;cursor:zoom-in;display:block}
+.blatt img{width:100%;height:auto;aspect-ratio:210/297;display:block}
+.blatt div{padding:7px 9px 9px;display:flex;flex-direction:column;gap:4px;flex:1;justify-content:space-between}
+.blatt b{font-size:12.5px;line-height:1.35;font-weight:700}
+.blatt a{font-size:12px;font-weight:700;color:var(--gold2);text-decoration:none}.blatt a:hover{text-decoration:underline}
+.mehr{margin-top:12px}
+#gross{position:fixed;inset:0;z-index:2000;background:rgba(5,2,8,.95);display:none;flex-direction:column}
+#gross.an{display:flex}
+#gross .leiste{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:9px;background:#160b1b;border-bottom:2px solid var(--gold2)}
+#gross .leiste .btn{padding:6px 13px}
+#gross .titel{flex:1 1 100%;text-align:center;font-weight:800}
+#gross .flaeche{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px}
+#gross img{max-width:100%;max-height:100%;border-radius:8px;background:#fff}
+:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="apptabs" id="siteNav" data-page="lernen"></nav>
+  <div><a class="ov-back" href="../">← Lernen</a></div>
+  <section class="box kopf">
+    <h1>🔤 Kinder-ABC-<span>Lern-Tafeln</span></h1>
+    <p>225 Blätter in DIN A4 zum Ausdrucken und Aufhängen, gemacht für die 1. Klasse. Vom ABC über einzelne Wörter bis zu Bilderbuch-Geschichten mit Kapiteln. Ein Klick auf ein Bild zeigt das Blatt groß.</p>
+    <div class="btns" id="alles"></div>
+  </section>
+  <section><h2>Alle Pakete</h2><div class="karten" id="karten"></div></section>
+  <div id="gruppen" style="display:flex;flex-direction:column;gap:30px"></div>
+  <footer>Drucken: Papierformat A4, Skalierung „Tatsächliche Größe“ oder 100 %. Für den privaten Gebrauch zu Hause und in der Schule. © VrilyaSS</footer>
+</div>
+<div id="gross" role="dialog" aria-modal="true" aria-label="Blatt groß ansehen">
+  <div class="leiste"><span class="titel"></span><button class="btn" data-z="-1">← Zurück</button><button class="btn" data-z="1">Weiter →</button><a class="btn voll" id="gLaden">⬇ PDF laden</a><a class="btn" id="gDruck" target="_blank" rel="noopener">🖨 Öffnen und drucken</a><button class="btn" data-z="x">✕ Schließen</button></div>
+  <div class="flaeche"><img alt=""></div>
+</div>
+<script>
+const BASIS = 'https://vrilyassluxion.github.io/Kinder-Lerntafeln/';
+const DATEN = [{"key": "poster", "pdf": "1_ABC_Poster.pdf", "mb": 0.1, "blaetter": [["poster-1", "ABC-Poster groß und klein"], ["poster-2", "ABC-Poster nur groß"]]}, {"key": "buchstaben", "pdf": "2_Buchstaben_A-Z.pdf", "mb": 1.5, "blaetter": [["buchstabe-A", "A wie Apfel"], ["buchstabe-B", "B wie Baum"], ["buchstabe-C", "C wie Chamäleon"], ["buchstabe-D", "D wie Dino"], ["buchstabe-E", "E wie Elefant"], ["buchstabe-F", "F wie Fisch"], ["buchstabe-G", "G wie Giraffe"], ["buchstabe-H", "H wie Hund"], ["buchstabe-I", "I wie Igel"], ["buchstabe-J", "J wie Jacke"], ["buchstabe-K", "K wie Katze"], ["buchstabe-L", "L wie Löwe"], ["buchstabe-M", "M wie Maus"], ["buchstabe-N", "N wie Nashorn"], ["buchstabe-O", "O wie Oktopus"], ["buchstabe-P", "P wie Pia"], ["buchstabe-Q", "Q wie Qualle"], ["buchstabe-R", "R wie Rakete"], ["buchstabe-S", "S wie Sonne"], ["buchstabe-T", "T wie Teddy"], ["buchstabe-U", "U wie Uhr"], ["buchstabe-V", "V wie Vogel"], ["buchstabe-W", "W wie Wal"], ["buchstabe-X", "X wie Xylofon"], ["buchstabe-Y", "Y wie Yoga"], ["buchstabe-Z", "Z wie Zebra"]]}, {"key": "woerter", "pdf": "3_Woerter.pdf", "mb": 0.3, "blaetter": [["woerter-1", "Erste Wörter"], ["woerter-2", "Tiere"], ["woerter-3", "Essen"], ["woerter-4", "Zuhause"], ["woerter-5", "Natur"]]}, {"key": "namen", "pdf": "4_Unsere_Namen.pdf", "mb": 0.1, "blaetter": [["namen-1", "Unsere Namen"]]}, {"key": "saetze", "pdf": "5_Lese-Tafeln_1-100.pdf", "mb": 0.9, "blaetter": [["saetze-001", "Lina ist da."], ["saetze-002", "Isabella ist da."], ["saetze-003", "Lina malt."], ["saetze-004", "Isabella lacht."], ["saetze-005", "Die Blume ist schön."], ["saetze-006", "Lina hat einen Ball."], ["saetze-007", "Isabella hat eine Puppe."], ["saetze-008", "Das Eis ist kalt."], ["saetze-009", "Lina isst ein Eis."], ["saetze-010", "Isabella trinkt Milch."], ["saetze-011", "Die Sonne scheint."], ["saetze-012", "Lina und Isabella spielen."], ["saetze-013", "Der Hund bellt."], ["saetze-014", "Die Katze schläft."], ["saetze-015", "Isabella rennt schnell."], ["saetze-016", "Lina singt ein Lied."], ["saetze-017", "Ich bin Lina."], ["saetze-018", "Ich bin Isabella."], ["saetze-019", "Wir gehen zur Schule."], ["saetze-020", "Lina liest ein Buch."], ["saetze-021", "Isabella malt ein Haus."], ["saetze-022", "Das Auto ist rot."], ["saetze-023", "Der Baum ist grün."], ["saetze-024", "Lina hat Hunger."], ["saetze-025", "Isabella ist müde."], ["saetze-026", "Wir essen Nudeln."], ["saetze-027", "Pia backt einen Kuchen."], ["saetze-028", "Der Bär liest ein Buch."], ["saetze-029", "Lina putzt die Zähne."], ["saetze-030", "Isabella wäscht die Hände."], ["saetze-031", "Der Ball ist rund."], ["saetze-032", "Lina mag Pizza."], ["saetze-033", "Isabella mag Bananen."], ["saetze-034", "Es regnet heute."], ["saetze-035", "Wir spielen im Garten."], ["saetze-036", "Lina fährt Rad."], ["saetze-037", "Isabella tanzt."], ["saetze-038", "Der Vogel fliegt."], ["saetze-039", "Die Ente schwimmt."], ["saetze-040", "Gute Nacht, Lina!"], ["saetze-041", "Balu ist ein Hund. Balu bellt laut."], ["saetze-042", "Isabella hat einen Ball. Der Ball ist blau."], ["saetze-043", "Lina malt eine Sonne. Die Sonne ist gelb."], ["saetze-044", "Pia kocht Suppe. Die Suppe ist heiß."], ["saetze-045", "Isabella geht in die Schule. Sie hat einen Ranzen."], ["saetze-046", "Lina und Isabella spielen zusammen. Sie lachen viel."], ["saetze-047", "Die Katze ist klein. Sie trinkt Milch."], ["saetze-048", "Es schneit. Lina baut einen Schneemann."], ["saetze-049", "Isabella hat Geburtstag. Es gibt Kuchen."], ["saetze-050", "Pia ist ein Schwein. Pia mag Matsch."], ["saetze-051", "Lina hat ein Buch. Sie liest gern."], ["saetze-052", "Der Hund ist nass. Er war im See."], ["saetze-053", "Isabella isst einen Apfel. Der Apfel ist süß."], ["saetze-054", "Wir gehen in den Park. Dort ist eine Rutsche."], ["saetze-055", "Lina schaukelt. Sie fliegt ganz hoch."], ["saetze-056", "Ein Freund kommt zu Besuch. Wir freuen uns."], ["saetze-057", "Die Uhr macht tick tack. Es ist acht Uhr."], ["saetze-058", "Isabella zählt bis zehn. Eins, zwei, drei!"], ["saetze-059", "Lina hat rote Schuhe. Sie sind neu."], ["saetze-060", "Der Mond ist hell. Die Sterne funkeln."], ["saetze-061", "Isabella hat einen Teddy. Er ist weich."], ["saetze-062", "Wir backen Kekse. Sie riechen gut."], ["saetze-063", "Lina hilft beim Kochen. Sie deckt den Tisch."], ["saetze-064", "Das Baby schläft. Wir sind leise."], ["saetze-065", "Isabella malt ein Bild. Es ist für Lina."], ["saetze-066", "Lina hat eine Mütze. Die Mütze ist warm."], ["saetze-067", "Der Frosch springt. Er macht quak."], ["saetze-068", "Isabella hat ein Pferd gemalt. Das Pferd ist braun."], ["saetze-069", "Lina spielt Fußball. Sie schießt ein Tor."], ["saetze-070", "Die Biene summt. Sie fliegt zur Blume."], ["saetze-071", "Isabella hat eine Tasche. Darin ist ein Buch."], ["saetze-072", "Lina mag Erdbeeren. Sie sind rot und süß."], ["saetze-073", "Der Bus ist gelb. Er fährt ganz schnell."], ["saetze-074", "Isabella singt laut. Lina singt mit."], ["saetze-075", "Heute ist Montag. Wir haben Schule."], ["saetze-076", "Lina geht in den Zoo. Sie sieht einen Löwen. Der Löwe brüllt laut."], ["saetze-077", "Isabella hat einen Drachen. Der Wind ist stark. Der Drachen fliegt hoch."], ["saetze-078", "Es ist Winter. Draußen liegt Schnee. Lina und Isabella fahren Schlitten."], ["saetze-079", "Pia ist ein kleines Schwein. Pia springt in die Pfütze. Jetzt ist Pia ganz nass."], ["saetze-080", "Isabella geht einkaufen. Sie kauft Brot und Käse. Das Brot ist noch warm."], ["saetze-081", "Lina hat einen Fisch. Der Fisch ist orange. Er schwimmt im Glas."], ["saetze-082", "Heute ist Sonntag. Wir gehen an den See. Lina schwimmt wie ein Fisch."], ["saetze-083", "Isabella baut einen Turm. Der Turm ist sehr hoch. Bums! Jetzt ist er umgefallen."], ["saetze-084", "Balu ist ein Hund. Balu mag Knochen. Balu wackelt mit dem Schwanz."], ["saetze-085", "Lina pflanzt eine Blume. Sie gießt die Blume jeden Tag. Bald blüht sie."], ["saetze-086", "Isabella verkleidet sich. Sie ist eine Prinzessin. Sie hat eine Krone."], ["saetze-087", "Lina ist ein Pirat. Sie hat ein Schiff. Sie sucht einen Schatz."], ["saetze-088", "Es donnert. Der Regen ist laut. Lina und Isabella bleiben im Haus."], ["saetze-089", "Isabella hat einen Zahn verloren. Die Lücke ist groß. Sie lacht trotzdem."], ["saetze-090", "Lina malt einen Regenbogen. Er ist rot, gelb, grün und blau. Wie schön!"], ["saetze-091", "Pia und Balu spielen Verstecken. Pia zählt bis zehn. Wo ist Balu?"], ["saetze-092", "Isabella lernt das ABC. Sie kann schon A, B und C. Das ist toll!"], ["saetze-093", "Lina und Isabella machen ein Picknick. Sie essen Äpfel und Brote. Eine Ameise krabbelt vorbei."], ["saetze-094", "Heute ist Fasching. Lina ist ein Löwe. Isabella ist eine Fee."], ["saetze-095", "Der Bus kommt. Lina und Isabella steigen ein. Der Bus fährt zur Schule."], ["saetze-096", "Isabella füttert die Enten. Die Enten rufen quak. Sie wollen mehr Brot."], ["saetze-097", "Lina hat einen Wackelzahn. Er wackelt und wackelt. Bald fällt er raus."], ["saetze-098", "Es ist Abend. Die Sonne geht unter. Der Himmel ist ganz rot."], ["saetze-099", "Lina und Isabella sind müde. Sie putzen die Zähne. Dann gehen sie ins Bett."], ["saetze-100", "Toll gemacht, Lina und Isabella! Ihr könnt schon lesen. Wir sind stolz auf euch!"]]}, {"key": "schule", "pdf": "6_Schul-Leseblaetter.pdf", "mb": 0.0, "blaetter": [["schule-1", "Leseliste M L S W"], ["schule-2", "Leseblatt W"]]}, {"key": "satzblaetter", "pdf": "7_Satz-Blaetter.pdf", "mb": 17.4, "blaetter": [["satzblaetter-001", "Im Garten"], ["satzblaetter-002", "In der Küche"], ["satzblaetter-003", "Im Zoo"], ["satzblaetter-004", "Auf dem Bauernhof"], ["satzblaetter-005", "Am Meer"], ["satzblaetter-006", "Im Winter"], ["satzblaetter-007", "Im Herbst"], ["satzblaetter-008", "Im Frühling"], ["satzblaetter-009", "Im Sommer"], ["satzblaetter-010", "In der Schule"], ["satzblaetter-011", "Im Badezimmer"], ["satzblaetter-012", "Im Kinderzimmer"], ["satzblaetter-013", "Beim Frühstück"], ["satzblaetter-014", "Obst"], ["satzblaetter-015", "Gemüse"], ["satzblaetter-016", "Kleidung"], ["satzblaetter-017", "Spielzeug"], ["satzblaetter-018", "Im Wald"], ["satzblaetter-019", "Auf dem Spielplatz"], ["satzblaetter-020", "Fahrzeuge"], ["satzblaetter-021", "Geburtstag"], ["satzblaetter-022", "Weihnachten"], ["satzblaetter-023", "Ostern"], ["satzblaetter-024", "Musik"], ["satzblaetter-025", "Sport"], ["satzblaetter-026", "Im Schwimmbad"], ["satzblaetter-027", "Beim Einkaufen"], ["satzblaetter-028", "Das Wetter"], ["satzblaetter-029", "Mit Minka"], ["satzblaetter-030", "Mit Pia"], ["satzblaetter-031", "Mit Juliane und Tobias"], ["satzblaetter-032", "Im Tanzkurs"], ["satzblaetter-033", "Beim Reiten"], ["satzblaetter-034", "Im Zirkus"], ["satzblaetter-035", "Kleine Tiere"], ["satzblaetter-036", "Vögel"], ["satzblaetter-037", "Unter Wasser"], ["satzblaetter-038", "Farben"], ["satzblaetter-039", "Beim Backen"], ["satzblaetter-040", "In der Nacht"], ["satzblaetter-041", "Im Zelt"], ["satzblaetter-042", "Malen und Basteln"], ["satzblaetter-043", "Dinosaurier"], ["satzblaetter-044", "Im Weltall"], ["satzblaetter-045", "Prinzessin und Ritter"], ["satzblaetter-046", "Piraten"], ["satzblaetter-047", "Bei der Feuerwehr"], ["satzblaetter-048", "Picknick"], ["satzblaetter-049", "Gefühle"], ["satzblaetter-050", "Im Garten arbeiten"]]}, {"key": "geschichten", "pdf": "8_Geschichten.pdf", "mb": 14.3, "blaetter": [["geschichten-001", "Wo ist Balu? (Titelblatt)"], ["geschichten-002", "Wo ist Balu?: 1. Kapitel, Seite 1"], ["geschichten-003", "Wo ist Balu?: 1. Kapitel, Seite 2"], ["geschichten-004", "Wo ist Balu?: 1. Kapitel, Seite 3"], ["geschichten-005", "Wo ist Balu?: 2. Kapitel, Seite 4"], ["geschichten-006", "Wo ist Balu?: 2. Kapitel, Seite 5"], ["geschichten-007", "Wo ist Balu?: 2. Kapitel, Seite 6"], ["geschichten-008", "Wo ist Balu?: 3. Kapitel, Seite 7"], ["geschichten-009", "Wo ist Balu?: 3. Kapitel, Seite 8"], ["geschichten-010", "Wo ist Balu?: 3. Kapitel, Seite 9"], ["geschichten-011", "Wo ist Balu?: 4. Kapitel, Seite 10"], ["geschichten-012", "Wo ist Balu?: 4. Kapitel, Seite 11"], ["geschichten-013", "Wo ist Balu?: 4. Kapitel, Seite 12"], ["geschichten-014", "Minka will raus (Titelblatt)"], ["geschichten-015", "Minka will raus: 1. Kapitel, Seite 1"], ["geschichten-016", "Minka will raus: 1. Kapitel, Seite 2"], ["geschichten-017", "Minka will raus: 1. Kapitel, Seite 3"], ["geschichten-018", "Minka will raus: 2. Kapitel, Seite 4"], ["geschichten-019", "Minka will raus: 2. Kapitel, Seite 5"], ["geschichten-020", "Minka will raus: 2. Kapitel, Seite 6"], ["geschichten-021", "Minka will raus: 3. Kapitel, Seite 7"], ["geschichten-022", "Minka will raus: 3. Kapitel, Seite 8"], ["geschichten-023", "Minka will raus: 3. Kapitel, Seite 9"], ["geschichten-024", "Minka will raus: 4. Kapitel, Seite 10"], ["geschichten-025", "Minka will raus: 4. Kapitel, Seite 11"], ["geschichten-026", "Minka will raus: 4. Kapitel, Seite 12"], ["geschichten-027", "Pia tanzt und reitet (Titelblatt)"], ["geschichten-028", "Pia tanzt und reitet: 1. Kapitel, Seite 1"], ["geschichten-029", "Pia tanzt und reitet: 1. Kapitel, Seite 2"], ["geschichten-030", "Pia tanzt und reitet: 1. Kapitel, Seite 3"], ["geschichten-031", "Pia tanzt und reitet: 2. Kapitel, Seite 4"], ["geschichten-032", "Pia tanzt und reitet: 2. Kapitel, Seite 5"], ["geschichten-033", "Pia tanzt und reitet: 2. Kapitel, Seite 6"], ["geschichten-034", "Pia tanzt und reitet: 3. Kapitel, Seite 7"], ["geschichten-035", "Pia tanzt und reitet: 3. Kapitel, Seite 8"], ["geschichten-036", "Pia tanzt und reitet: 3. Kapitel, Seite 9"], ["geschichten-037", "Pia tanzt und reitet: 4. Kapitel, Seite 10"], ["geschichten-038", "Pia tanzt und reitet: 4. Kapitel, Seite 11"], ["geschichten-039", "Pia tanzt und reitet: 4. Kapitel, Seite 12"]]}];
+const INFO = {
+  poster: ['🅰️ ABC-Poster', 'Das ganze ABC auf einem Blatt, jeder Buchstabe mit seiner Nummer. Einmal groß und klein, einmal nur groß.'],
+  buchstaben: ['🍎 Buchstaben A–Z', 'Für jeden Buchstaben ein Blatt: großes Bild mit Wort, neun kleine Bilder und vier Sätze.'],
+  woerter: ['🐶 Wörter mit Bildern', 'Erste Wörter, Tiere, Essen, Zuhause und Natur. Die Silben sind abwechselnd blau und rot.'],
+  namen: ['⭐ Unsere Namen', 'Lina und Isabella, Buchstabe für Buchstabe mit Nummern und kleinen Fragen.'],
+  saetze: ['📖 100 Lese-Tafeln', 'Nur Text, ohne Bilder. Nr. 1–40 ein Satz, Nr. 41–75 zwei Sätze, Nr. 76–100 kleine Geschichten.'],
+  schule: ['✏️ Leseblätter für die Schule', 'Schwarz-weiß zum Anmalen und Markieren, mit den Buchstaben M, L, S, W und den Vokalen.'],
+  satzblaetter: ['🖼️ 50 Bilder-Satz-Blätter', 'Sechs Bilder mit Wort und zehn Sätze mit Lina und Isabella. In jedem Satz kommt ein Bild vor. Zum Abhaken.'],
+  geschichten: ['📚 Bilderbuch-Geschichten', 'Drei Geschichten mit großen Bildern und Kapiteln: Wo ist Balu?, Minka will raus, Pia tanzt und reitet.']
+};
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const $ = s => document.querySelector(s), zahl = x => String(x).replace('.', ',');
+const anz = n => n === 1 ? '1 Blatt' : n + ' Blätter', ERST = 14;
+const ALLE = DATEN.flatMap(g => g.blaetter.map(b => ({ n: b[0], t: b[1] })));
+$('#alles').innerHTML = `<a class="btn voll" href="${BASIS}pdf/0_ALLES_225_Blaetter.pdf" download>⬇ Alles in einer PDF<small>225 Blätter, ca. 33 MB</small></a><a class="btn" href="${BASIS}sw/0_ALLES_225_Blaetter_SW.pdf" download>⬇ Alles in Schwarz-Weiß<small>225 Blätter, ca. 30 MB</small></a>
+  <a class="btn" href="https://github.com/VrilyaSSLuxion/Kinder-Lerntafeln" target="_blank" rel="noopener">💾 Alle Dateien auf GitHub<small>PDFs und Bilder</small></a>`;
+let start = 0;
+DATEN.forEach(g => {
+  const [name, text] = INFO[g.key], n = g.blaetter.length, off = start; start += n;
+  const mitte = n > 3 ? [0, Math.floor(n / 2), n - 1] : g.blaetter.map((_, i) => i);
+  const mb = `${g.mb < 0.1 ? 'unter 0,1' : 'ca. ' + zahl(g.mb)} MB`;
+  $('#karten').insertAdjacentHTML('beforeend', `<article class="karte"><button class="bild" data-zu="${g.key}" aria-label="${esc(name)}: Blätter ansehen">${mitte.map(i => `<img src="${BASIS}bilder/klein/${g.blaetter[i][0]}.webp" alt="" width="340" height="481">`).join('')}</button>
+    <div class="txt"><h3>${name}</h3><span class="anz">${anz(n)} · ${mb}</span><p>${text}</p><div class="btns"><a class="btn voll" href="${BASIS}pdf/${g.pdf}" download>⬇ PDF bunt</a><a class="btn" href="${BASIS}sw/${g.pdf.replace('.pdf', '_SW.pdf')}" download>⬇ Schwarz-Weiß</a><button class="btn" data-zu="${g.key}">👁 Ansehen</button></div></div></article>`);
+  $('#gruppen').insertAdjacentHTML('beforeend', `<section class="gruppe" id="${g.key}"><div class="gkopf"><h2>${name}</h2><span>${anz(n)}</span></div><div class="blaetter">${g.blaetter.map((b, i) => `<div class="blatt"${i >= ERST && n > 30 ? ' hidden' : ''}><button data-i="${off + i}" aria-label="${esc(b[1])} groß ansehen"><img loading="lazy" src="${BASIS}bilder/klein/${b[0]}.webp" alt="" width="340" height="481"></button><div><b>${g.key === 'saetze' ? (i + 1) + '. ' : ''}${esc(b[1])}</b><a href="${BASIS}einzeln/${b[0]}.pdf" download>⬇ PDF</a></div></div>`).join('')}</div>${n > 30 ? `<button class="btn mehr">Alle ${n} zeigen</button>` : ''}</section>`);
+});
+let akt = 0, vorher = null;
+function zeige(i) {
+  akt = (i + ALLE.length) % ALLE.length; const b = ALLE[akt], pdf = `${BASIS}einzeln/${b.n}.pdf`;
+  $('#gross img').src = `${BASIS}bilder/gross/${b.n}.webp`; $('#gross img').alt = b.t;
+  $('#gross .titel').textContent = `${b.t} (${akt + 1} von ${ALLE.length})`;
+  $('#gLaden').href = pdf; $('#gLaden').setAttribute('download', ''); $('#gDruck').href = pdf;
+}
+function zu() { $('#gross').classList.remove('an'); document.body.style.overflow = ''; if (vorher) vorher.focus(); }
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); 
+  if (!t) { if (e.target.classList.contains('flaeche')) zu(); return; }
+  if (t.dataset.zu) document.getElementById(t.dataset.zu).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+  else if (t.dataset.i) { vorher = t; zeige(+t.dataset.i); $('#gross').classList.add('an'); document.body.style.overflow = 'hidden'; $('#gross [data-z="x"]').focus(); }
+  else if (t.dataset.z === 'x') zu();
+  else if (t.dataset.z) zeige(akt + +t.dataset.z);
+  else if (t.classList.contains('mehr')) { t.previousElementSibling.querySelectorAll('[hidden]').forEach(x => x.hidden = false); t.remove(); }
+});
+document.addEventListener('keydown', e => { if (!$('#gross').classList.contains('an')) return; if (e.key === 'Escape') zu(); if (e.key === 'ArrowRight') zeige(akt + 1); if (e.key === 'ArrowLeft') zeige(akt - 1); });
+</script>
+<script src="../../nav.js"></script>
+</body>
+</html>

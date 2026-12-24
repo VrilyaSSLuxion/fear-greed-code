@@ -11,8 +11,12 @@ const TT = k => TL({
 const CATS = [
   { id: 'metatrader', title: 'MetaTrader', sub: ['Indikatoren und Expert Advisors für MT4 / MT5', 'Indicators and expert advisors for MT4 / MT5', 'مؤشرات وروبوتات تداول لـ MT4 / MT5'],
     empty: ['Hier kommen bald die MT4/MT5-Indikatoren und EAs – mit Download (.mq4 / .ex4 / ZIP) oder Link zum MQL5 Market.', 'MT4/MT5 indicators and EAs are coming soon – with download (.mq4 / .ex4 / ZIP) or a link to the MQL5 Market.', 'مؤشرات وروبوتات MT4/MT5 قريباً – مع تنزيل (.mq4 / .ex4 / ZIP) أو رابط إلى سوق MQL5.'] },
+  // 15.12.2026: Expert Advisors mit Backtests – gleiche Karten wie „TradingView + Backtests“ (neuer EA = neues Objekt in MT_BACKTESTS)
+  { id: 'mtbacktest', title: ['MetaTrader + Backtests', 'MetaTrader + backtests', 'MetaTrader + اختبارات'], sub: ['Expert Advisors mit Versionen, Set-Dateien und Backtest-Ergebnissen', 'Expert advisors with versions, set files and backtest results', 'روبوتات تداول مع الإصدارات وملفات الإعدادات ونتائج الاختبار'], empty: '' },
   { id: 'tradingview', title: 'TradingView', sub: ['Pine-Script-Indikatoren und Strategien', 'Pine Script indicators and strategies', 'مؤشرات واستراتيجيات Pine Script'],
     empty: ['Die TradingView-Skripte werden hier nach und nach eingetragen – mit Vorschau und Link zur Veröffentlichung auf TradingView.', 'TradingView scripts are added here step by step – with preview and link to the publication on TradingView.', 'تُضاف سكربتات TradingView هنا تدريجياً – مع معاينة ورابط النشر على TradingView.'] },
+  // 13.12.2026: Strategien mit Backtests – Skript (Indikator + Strategie), Versionen, Einstellungen und alle Backtest-Ergebnisse an einer Stelle
+  { id: 'tvbacktest', title: ['TradingView + Backtests', 'TradingView + backtests', 'TradingView + اختبارات'], sub: ['Strategien mit Versionen, Einstellungen und Backtest-Ergebnissen', 'Strategies with versions, settings and backtest results', 'استراتيجيات مع الإصدارات والإعدادات ونتائج الاختبار'], empty: '' },
   { id: 'desktop', title: 'Desktop-Tools', sub: ['Programme für Windows', 'Programs for Windows', 'برامج لويندوز'], empty: ['Noch keine Programme.', 'No programs yet.', 'لا توجد برامج بعد.'] },
   // V21: Verknüpfungen zu Plattformen und Hilfsprogrammen (Wunsch: TradingView, MT4, NetTime)
   { id: 'links', title: ['Verknüpfungen', 'Shortcuts', 'روابط'], sub: ['TradingView, MetaTrader, Zeit-Synchronisation …', 'TradingView, MetaTrader, time sync …', 'TradingView و MetaTrader ومزامنة الوقت …'], empty: '' },
@@ -26,6 +30,81 @@ const SHORTCUTS = [
   ['NetTime', 'https://www.timesynctool.com/', ['Hält die Windows-Uhr per Zeitserver genau – wichtig für zeitgenaue Kerzen, EAs und Alarme', 'Keeps the Windows clock exact via time servers – important for exact candles, EAs and alerts', 'يضبط ساعة ويندوز بدقة عبر خوادم الوقت – مهم للشموع الدقيقة والروبوتات والتنبيهات']],
 ];
 const SHORT_HTML = () => `<div class="grid">${SHORTCUTS.slice().sort((a, b) => a[0].localeCompare(b[0])).map(([n, u, d]) => `<a class="card" href="${esc(u)}" target="_blank" rel="noopener"><div class="card-body"><h3>${esc(n)} ↗</h3><p>${esc(TL(d))}</p></div></a>`).join('')}</div>`;
+
+// 13.12.2026: Bereich „TradingView + Backtests“ – je Strategie eine Karte (neue Strategie = neues Objekt in BACKTESTS)
+const BACKTESTS = [{
+  id: 'wickbox', name: '📦 WickBox', page: 'wickbox/', img: 'wickbox/img/boxen-15min.jpg',
+  short: 'Docht-Boxen aus dem höheren Zeitrahmen – läuft der Kurs hinein und wieder heraus, kommt das Signal. Mit Stop an der Box und Ziel nach CRV.',
+  tags: ['Pine v6', 'Indikator + Strategie', 'BTC · ETH · SOL', '1 / 3 / 5 Min', 'Privat'],
+  text: 'Docht-Boxen aus dem höheren Zeitrahmen (15 Min, 1 Std oder 4 Std). Läuft der Kurs in eine Box und verlässt sie wieder, kommt das Signal auf dem 1-, 3- oder 5-Minuten-Chart – mit Stop-Loss an der Box und Ziel nach Chance/Risiko. Filter: Trend (EMA aus höherem Zeitrahmen), ADX, Volumen, Mindest-Stop.',
+  scripts: [
+    ['Indikator', 'WickBox 15m + 1m Entry', 'Boxen, Signale, Long/Short-Boxen mit SL/TP, Statistik-Tabelle, Alarme'],
+    ['Strategie', 'WickBox Strategie', 'gleiche Logik für den Strategietester – damit sind alle Backtests gemacht'],
+  ],
+  versions: [['v9', 'Mindest-Stop-Filter, Streng-Option'], ['v7', 'Filter Trend / ADX / Volumen, Box-Sperre'], ['v5', 'neue Standardwerte (CRV 2, Box ≥ 1,5 ATR)'], ['v2', 'Statistik-Tabelle, Long/Short-Boxen'], ['v1', 'erste Version']],
+  stats: [['205', 'Backtests'], ['13', 'Test-Serien'], ['131', 'Einstellungen als Test-Nr.']],
+  best: { nr: 'S11.2', cfg: 'Boxen 1 Std + Trend 4 Std + ADX 20 · BTC 5 Min', zeit: '12 Monate', n: 131, pf: '1,11', net: '+10,2 %', dd: '8,8 %', mon: '7 von 12' },
+}, {
+  id: 'fvg-ema8', name: '📐 FVG + EMA 8', page: 'fvg-ema8/', img: 'fvg-ema8/img/fvg-15min.jpg',
+  short: 'Das 15-Min-FVG aktiviert, der Einstieg kommt im 1-Min-Chart: Kurs und EMA 8 im FVG, 1-Min-Kerze schließt wieder über bzw. unter der EMA 8. Stop an der FVG-Kante, Ziel nach RR.',
+  tags: ['Pine v6', 'Indikator + Strategie', '15-Min-FVG', '1-Min-Einstieg', 'GitHub'],
+  text: 'Fair Value Gaps aus dem 15-Minuten-Chart auf jedem Zeitrahmen, dazu EMAs 8 bis 987 und VWAP. Signal im 1-Min-Chart, wenn Kurs und EMA 8 im FVG sind und eine 1-Min-Kerze wieder über (Long) bzw. unter (Short) der EMA 8 schließt.',
+  scripts: [
+    ['Indikator', '15m FVG + EMA 8 Signal', 'FVG-Boxen, EMAs, Signale, Dashboard mit Trades, R und Serien'],
+    ['Strategie', '15m FVG + EMA 8 Strategie', 'gleiche Logik für den Strategietester'],
+  ],
+  versions: [['v3', 'Mindest-Stop, Gebühr im Dashboard'], ['v2', 'Dashboard-Position, Strategie V1'], ['v1', 'erste Version']],
+  stats: [['5.328', 'Backtests'], ['888', 'Einstellungen'], ['6', 'Coins']],
+  best: { nr: 'Limit Mitte', cfg: 'Limit an der FVG-Mitte, Stop ≥ 1 %, RR 2', zeit: '2020–2026', n: 1539, pf: '', net: '+124,8 R', dd: '62,8 R', mon: '43 von 81' },
+}, {
+  id: 'bearish-wickbox', name: '🟪 Bearish upper Wick-BOX', page: 'bearish-wickbox/', img: 'bearish-wickbox/img/chart-15min.jpg',
+  short: 'Der obere Docht einer bärischen Kerze wird zur Box. Kurs über der Box, Berührung, Schluss wieder darüber → Long (Short gespiegelt). Stop an der Box, Ziel nach RR.',
+  tags: ['Pine v6', 'Strategie', 'BTC', '15 Min · 1 Std', 'V1–V7', 'Privat'],
+  text: 'Docht-Box aus dem oberen Docht einer bärischen Kerze (Open bis High) bzw. dem unteren Docht einer bullischen Kerze. Der Kurs muss erst jenseits der Box sein, sie berühren und dann wieder jenseits schließen. Trendfilter EMA 200, Docht- und Stop-Filter. V6: Stop-Puffer, starke Bestätigungskerze, ADX, Limit-Einstieg und Martingale-Modus.',
+  scripts: [
+    ['Strategie', 'Bearish upper Wick-BOX Strategy V7', 'Boxen, Trades mit Ziel- und Stopzone, Dashboard in R und $, Martingale-Modus; Standard = beste Einstellung für BTC 1 Std'],
+  ],
+  versions: [['v7', 'beste Werte als Standard (BTC 1 Std)'], ['v6', 'Stop-Puffer, Bestätigungskerze, ADX, Limit, Martingale'], ['v5', 'Max-Stop und Max-Docht'], ['v4', 'Dashboard als Leiste'], ['v3', 'Flip, Mindest-Stop'], ['v1', 'erste Version']],
+  stats: [['159', 'Backtests'], ['8', 'Test-Serien'], ['BTC', '5 Min – 4 Std']],
+  best: { nr: 'S6.7', cfg: 'Puffer 0,25 ATR + starke Kerze + ADX 20 + RR 4 · BTC 1 Std', zeit: '3 Jahre', n: 271, pf: '1,11', net: '+32,1 %', dd: '22,6 %', mon: '21 von 36' },
+}, {
+  id: 'realized-price', name: '📉 BTC Realized Price · Zyklus-Boden', page: 'realized-price/', img: 'realized-price/img/chart-1w.jpg?v=3',
+  short: 'Realized Price aus mehreren Quellen, 10 Zyklus-Indikatoren und eine Boden-Wahrscheinlichkeit in %. Buy/Sell bei Kreuzung des Realized Price, dazu eine Strategie-Version. Quellcode auf GitHub.',
+  tags: ['Pine v6', 'Indikator + Strategie', 'BTC', '1 Tag · 1 Woche', 'v1–v3', 'GitHub'],
+  stats: [['–', 'Backtests']],
+  best: null,
+}];
+// 15.12.2026: Bereich „MetaTrader + Backtests“
+const MT_BACKTESTS = [{
+  id: '8ematc', name: '🤖 8 EMA Trend Continuation EA', page: '8ematc/', img: '8ematc/img/gold-long.jpg',
+  short: 'Der Kurs läuft zurück an die EMA 8, eine Kerze wird dort abgewiesen, der EA steigt in Trendrichtung ein. Stop nach ATR, Ziel nach CRV. Für Gold und BTC, mit 474 nummerierten Set-Dateien.',
+  tags: ['MT4', 'Expert Advisor', 'Gold · BTC', 'M15', 'v1–v16', 'GitHub'],
+  stats: [['474', 'Backtests']],
+  best: { nr: 'Nr. 470', net: '+104 %', mon: '6 von 7' },
+}, {
+  id: 'wealthwarriors', name: '⚔️ WealthWarriors EA', page: 'wealthwarriors/', img: 'wealthwarriors/img/btc-long.jpg',
+  short: 'Expert Advisor mit Risiko-Leiter, 14 Filtern und Knöpfen im Chart. Am stabilsten lief er mit festem Einsatz: Richtung nach der EMA auf H1, enger Stop, Ziel beim Zwölffachen des Risikos.',
+  tags: ['MT4', 'Expert Advisor', 'BTC · Gold', 'M5', 'V.1–V.50'],
+  stats: [['607', 'Backtests']],
+  best: { nr: 'Nr. 596', net: '+235 %', mon: '13 von 22' },
+}, {
+  id: 'trendband', name: '🌊 Trend-Band EA', page: 'trendband/', img: 'trendband/img/trend-band-karte.jpg',
+  short: 'Der Kurs läuft im Trend an das Band aus EMA 20 und EMA 50 zurück und dreht dort wieder: Einstieg in Trendrichtung. Die höheren Zeitrahmen bis H4 müssen passen, der Stop liegt hinter dem Band.',
+  tags: ['MT5', 'Expert Advisor', 'Gold · BTC', 'M5 · M15', 'v1.04', 'GitHub'],
+  stats: [['562', 'Backtests']],
+  best: { nr: 'Nr. 4010', net: '+898 %', mon: '16 von 24' },
+}];
+const BT_DEMO = [];  // Platzhalter-Karten nur in der Vorschau
+const BT_HTML = (list = [...BACKTESTS, ...BT_DEMO]) => `<div class="grid btgrid">${list.map(b => `
+  <a class="card btc" href="${b.page}">
+    ${b.img ? `<div class="thumb" style="background-image:url('${esc(b.img)}')"></div>` : `<div class="thumb none">${esc(b.name.split(' ')[0])}</div>`}
+    <div class="card-body">
+      <h3>${esc(b.name)}</h3>
+      <div class="bt-tags">${b.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>
+      <p>${esc(b.short)}</p>
+      <div class="bt-mini">${b.best ? `<span><b>${b.stats[0][0]}</b> Backtests</span><span>Bester: <b>${b.best.nr}</b> <b class="${/^\+/.test(b.best.net) ? 'pos' : 'neg'}">${b.best.net}</b></span><span>${esc(b.best.mon)} Mon. im Plus</span>` : '<span>Backtests folgen</span>'}</div>
+      <div class="bt-go">Übersicht öffnen →</div>
+    </div></a>`).join('')}</div>`;
 // Platzhalter: Inhalte werden später verschlüsselt abgelegt (Passwort legt nur der Besitzer fest)
 const LOCKED = `<div class="locked">
   <div class="lock-ico">🔒</div>
@@ -68,7 +147,7 @@ function matches(it) {
 
 function overview() {
   document.title = 'Trading Tools · VrilyaSS';
-  const count = id => id === 'links' ? SHORTCUTS.length : id === 'tradingview' && window.TVV?.ready() ? TVV.count() : ITEMS.filter(i => i.category === id).length;
+  const count = id => id === 'tvbacktest' ? BACKTESTS.length : id === 'mtbacktest' ? MT_BACKTESTS.length : id === 'links' ? SHORTCUTS.length : id === 'tradingview' && window.TVV?.ready() ? TVV.count() : ITEMS.filter(i => i.category === id).length;
   $('#app').innerHTML = `
     <div class="page">
       <div class="hero">
@@ -111,7 +190,7 @@ const savePref = () => { try { localStorage.setItem('tt_optik', JSON.stringify(P
 const applyPref = () => { document.body.classList.toggle('tt-ul', !!PREF.ul); document.body.style.setProperty('--frame', PREF.frame); };
 
 function renderCats() {
-  const count = id => id === 'links' ? SHORTCUTS.length : id === 'tradingview' && window.TVV?.ready() ? TVV.count() : ITEMS.filter(i => i.category === id).length;
+  const count = id => id === 'tvbacktest' ? BACKTESTS.length : id === 'mtbacktest' ? MT_BACKTESTS.length : id === 'links' ? SHORTCUTS.length : id === 'tradingview' && window.TVV?.ready() ? TVV.count() : ITEMS.filter(i => i.category === id).length;
   $('#cats').innerHTML = `<div class="page">${CATS.map(c => {
     // bei einer Suche sind alle Bereiche offen, sonst nur die angeklickten
     const isOpen = OPEN_CATS.has(c.id) || !!QUERY;
@@ -124,6 +203,8 @@ function renderCats() {
     let body;
     // TradingView hat eine eigene Ansicht (Gruppen / Einzelliste / Versteckt) aus tradingview.json
     if (c.id === 'tradingview' && window.TVV?.ready()) body = `<div id="tvbox">${TVV.html(QUERY)}</div>`;
+    else if (c.id === 'tvbacktest') body = BT_HTML();
+    else if (c.id === 'mtbacktest') body = BT_HTML(MT_BACKTESTS);
     else if (c.id === 'geschuetzt') body = LOCKED;
     else if (c.id === 'links') body = SHORT_HTML();
     else if (!all.length) body = `<div class="empty">${esc(TL(c.empty))}</div>`;

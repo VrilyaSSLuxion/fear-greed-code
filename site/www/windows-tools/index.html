@@ -152,6 +152,41 @@ var TOOLS = [
     ]
   },
   {
+    id: 'argos-tracker',
+    name: 'ARGOS-Tracker',
+    title: ['ARGOS-Tracker – Frühwarnsystem für Investitions-Signale', 'ARGOS-Tracker – early warning for investment signals', 'ARGOS-Tracker – نظام إنذار مبكر'],
+    icon: '../img/projekte/argos.png',
+    full: 'Augur · Radar · Gold · Omen · Signal',
+    short: ['Prüft alle paar Minuten SEC-Pflichtmeldungen, deutsche Ad-hoc-Mitteilungen und News zu deiner Watchlist und meldet sich, bevor die großen Medien berichten.',
+            'Checks SEC filings, German ad hoc announcements and news for your watchlist every few minutes and alerts you before the big media report.',
+            'يفحص إفصاحات SEC والأخبار لقائمة المراقبة وينبّهك مبكرًا.'],
+    platform: ['Windows 10 / 11', 'Windows 10 / 11', 'ويندوز 10 / 11'],
+    badges: [['Kostenlos', 'Free', 'مجاني', 'ok'], ['Open Source', 'Open source', 'مفتوح المصدر', ''], ['Keine Anlageberatung', 'Not financial advice', 'ليست نصيحة استثمارية', '']],
+    description: [
+      ['Frühwarnsystem für öffentliche Investitions-Signale: prüft alle paar Minuten SEC-Pflichtmeldungen, deutsche Ad-hoc-Mitteilungen und News zu einer eigenen Watchlist und meldet sich, bevor die großen Medien berichten.',
+       'Mit Alarmton, Leiste über der Taskleiste und optional Telegram, ntfy oder E-Mail; jeder Hinweis einfach erklärt (Aktie, ISIN, wo kaufen, Chart). Keine Anlageberatung.'],
+      ['Early warning system for public investment signals: checks SEC filings, German ad hoc announcements and news for your own watchlist every few minutes and alerts you before the big media report.',
+       'With alarm sound, a bar above the taskbar and optional Telegram, ntfy or e-mail; every hint explained simply (stock, ISIN, where to buy, chart). Not financial advice.'],
+      ['نظام إنذار مبكر لإشارات الاستثمار العامة (SEC، الإفصاحات، الأخبار) مع تنبيه وشريط فوق شريط المهام.']
+    ],
+    features: [
+      ['SEC-Meldungen, Ad-hoc-Mitteilungen und News zu einer eigenen Watchlist', 'Alarmton und Leiste über der Taskleiste', 'Optional Telegram, ntfy oder E-Mail', 'Jeder Hinweis einfach erklärt: Aktie, ISIN, wo kaufen, Chart'],
+      ['SEC filings, ad hoc announcements and news for your own watchlist', 'Alarm sound and a bar above the taskbar', 'Optional Telegram, ntfy or e-mail', 'Every hint explained simply: stock, ISIN, where to buy, chart'],
+      ['إفصاحات SEC والأخبار لقائمة المراقبة', 'تنبيه صوتي وشريط فوق شريط المهام', 'تيليجرام أو ntfy أو بريد اختياريًا', 'شرح بسيط لكل تنبيه']
+    ],
+    images: [['../img/projekte/argos.png', 'ARGOS-Tracker', 'ARGOS-Tracker', 'ARGOS-Tracker']],
+    facts: [['Version', 'v13'], ['Datum|Date|التاريخ', '07.12.2026'], ['Größe|Size|الحجم', '77 MB'], ['Lizenz|License|الترخيص', 'Open Source (GitHub)']],
+    links: [
+      ['https://github.com/VrilyaSSLuxion/ARGOS-Tracker/releases/latest', 'Setup herunterladen (EXE)', 'Download setup (EXE)', 'تنزيل', 'v13 · Windows · 77 MB', 'v13 · Windows · 77 MB', 'v13', 'primary'],
+      ['https://vrilyassluxion.github.io/ARGOS-Tracker/', 'Projektseite öffnen', 'Open project page', 'افتح الصفحة', 'Browser', 'Browser', 'المتصفح', ''],
+      ['https://github.com/VrilyaSSLuxion/ARGOS-Tracker', 'Quellcode & alle Versionen', 'Source code & all versions', 'الكود وكل الإصدارات', 'GitHub · v1–v13', 'GitHub · v1–v13', 'GitHub', '']
+    ],
+    hint: ['Setup herunterladen und doppelklicken. Zeigt Windows „Der Computer wurde durch Windows geschützt“: „Weitere Informationen“ → „Trotzdem ausführen“.', 'Download the setup and double-click. If Windows shows “Windows protected your PC”: “More info” → “Run anyway”.', 'نزّل الإعداد وانقر مرتين.'],
+    versions: [
+      ['v13', '07.12.2026', ['Aktuelle Version – alle 13 Versionen unter Releases auf GitHub', 'Current version – all 13 versions under Releases on GitHub', 'الإصدار الحالي']]
+    ]
+  },
+  {
     id: 'aaachilm',
     name: 'AAACHILM',
     title: ['AAACHILM – Smartphone-App-Übersicht', 'AAACHILM – Smartphone app overview', 'AAACHILM – نظرة عامة على تطبيقات الهاتف'],
@@ -229,7 +264,8 @@ var TOOLS = [
     ],
     hint: ['EXE herunterladen und doppelklicken – keine Installation. Zeigt Windows „Der Computer wurde durch Windows geschützt“: „Weitere Informationen“ → „Trotzdem ausführen“. Keine Anlageberatung.', 'Download the EXE and double-click – no installation. If Windows shows “Windows protected your PC”: “More info” → “Run anyway”. Not financial advice.', 'نزّل الملف وانقر عليه مرتين – بدون تثبيت. ليست نصيحة استثمارية.'],
     versions: [['v1', '30.10.2026', ['Erste Version: Ticker als eigenes Windows-Programm, Spalten einstellbar, Set-Dateien, immer im Vordergrund', 'First version: ticker as its own Windows program, adjustable columns, set files, always on top', 'الإصدار الأول']]]
-  },
+  }
+,
   {
     id: 'wlan-passwoerter',
     name: 'WLAN-Passwörter',

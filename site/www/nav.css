@@ -59,3 +59,32 @@
 .apptabs.sitenav .navrow:first-child .navman{padding:5px 9px}
 /* aktiver Reiter wieder gold (die Rahmen-Regel oben hatte Vorrang vor .on) */
 .apptabs.sitenav .navrow>span.on:not(.navright){background:#f6c453;color:#160b1b;border-color:#f6c453}
+
+/* 13.12.2026: Leiste auf JEDER Seite gleich breit – fest 1200 px, mittig (vorher so breit wie die Kästen der Seite:
+   Link-Seiten 1100 px, Trading/Windows Tools 1200 px, Startseite 1180 px, Heatmap/Fear & Greed volle Breite → Leiste sprang).
+   Die Kästen der Link-Seiten und der Startseite sind dafür ebenfalls 1200 px breit. */
+.apptabs.sitenav{width:min(1200px,100%);margin-left:auto;margin-right:auto;box-sizing:border-box}
+/* Einige Seiten (Trading Tools, Windows Tools, Heatmap) haben eine alte Regel „.apptabs>*“ mit Innenabstand 7px 16px –
+   die traf die beiden Zeilen der Leiste und machte sie dort höher. Hier wieder für alle Seiten gleich: */
+.apptabs.sitenav>.navrow{padding:0;margin:0;color:inherit;border-radius:0;font-size:inherit;letter-spacing:normal;white-space:normal;overflow:visible}
+.apptabs.sitenav>.navrow.sub{padding:6px 0 0}
+.apptabs.sitenav{overflow:visible}
+/* Bildlaufleiste: Platz immer reservieren, sonst springt die Leiste um 8 px, je nachdem ob die Seite scrollt */
+html{scrollbar-gutter:stable}
+/* Abstand nach oben: auf jeder Seite 30 px vom oberen Rand (Wunsch 13.12.: Leiste nicht am Rand kleben) */
+body>.apptabs.sitenav{margin-top:30px}
+.page>.apptabs.sitenav{margin-top:12px}   /* Seiten mit 18 px Innenabstand oben + 12 px = 30 px */
+/* 13.12.2026: Bildlaufleiste der Seite deutlich sichtbar (wie in „TV-Sicherung Paper-Konten“): goldener Griff auf lila Schiene.
+   Chrome/Edge: eigene Form mit Pfeil-Knöpfen; Firefox kennt nur Farbe und Breite. */
+html::-webkit-scrollbar{width:18px}
+html::-webkit-scrollbar-track{background:#3a2344;border-left:3px solid #f6c453}
+html::-webkit-scrollbar-thumb{background:#f6c453;border:3px solid #3a2344;border-left-width:6px;border-radius:2px;min-height:48px}
+html::-webkit-scrollbar-thumb:hover{background:#ffd978}
+html::-webkit-scrollbar-button:vertical{display:block;height:18px;border-left:3px solid #f6c453;background:#9a5bb0 center/10px no-repeat}
+html::-webkit-scrollbar-button:vertical:decrement{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 2L9 8H1z' fill='white'/%3E%3C/svg%3E")}
+html::-webkit-scrollbar-button:vertical:increment{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 8L1 2h8z' fill='white'/%3E%3C/svg%3E")}
+html::-webkit-scrollbar-button:start:increment,html::-webkit-scrollbar-button:end:decrement{display:none}
+@supports not selector(::-webkit-scrollbar){html{scrollbar-width:auto;scrollbar-color:#f6c453 #3a2344}}
+
+/* gleiche Schriftglättung auf allen Seiten (Heatmap hatte eine andere) */
+.apptabs.sitenav{-webkit-font-smoothing:antialiased}

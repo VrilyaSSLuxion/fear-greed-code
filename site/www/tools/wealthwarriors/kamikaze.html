@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kamikaze-Test · WealthWarriors EA · VrilyaSS</title>
+<meta name="description" content="Kamikaze-Test des WealthWarriors EA: jeder Monat mit frischem Spielkapital, sehr hohes Risiko, nur Demo.">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../links.css">
+<link rel="stylesheet" href="../../nav.css">
+<style>
+/* 14.12.2026: dunkel, auch wenn links.css nicht geladen wird (z. B. Datei-Vorschau) */
+:root{color-scheme:dark;--bg:#0c0610;--panel:#160b1b;--panel2:#1c0f24;--line:#2a1b33;--line2:#3a2747;--text:#f4eef8;--muted:#a397ae;--dim:#6f6479;--pink:#d65ac9;--gold2:#f6c453}html{background:var(--bg);color:#f4eef8;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+/* ---- WealthWarriors EA – Übersicht ---- */
+.ov-backs{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+.ov-back{display:inline-block;border:2px solid var(--gold2);color:var(--gold2);font-weight:800;border-radius:10px;padding:6px 14px;text-decoration:none}
+.ov-back:hover{background:var(--gold2);color:#160b1b}
+.ov-head{display:grid;grid-template-columns:1.15fr 1fr;gap:22px;align-items:center;border:3px solid var(--frame,#fff);border-radius:18px;background:var(--panel);padding:20px 22px;margin-top:14px}
+@media (max-width:900px){.ov-head{grid-template-columns:1fr}}
+.ov-head h1{font-size:34px;margin:0 0 8px}.ov-head h1 span{color:var(--gold2)}
+.ov-tags{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.ov-tags span{border:2px solid var(--gold2);border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:800;color:var(--gold2);background:rgba(246,196,83,.07)}
+.ov-head p{color:#d9cfe2;font-size:15px;line-height:1.55}
+.ov-head img{width:100%;border:2px solid #fff;border-radius:12px;cursor:zoom-in;display:block}
+.ov-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ov-btn{display:inline-flex;flex-direction:column;padding:10px 16px;border-radius:12px;text-decoration:none;font-weight:800;border:2px solid var(--gold2);color:var(--gold2)}
+.ov-btn.primary{background:linear-gradient(135deg,#8a3fb8,#b34fae);border-color:#fff;color:#fff}
+.ov-btn small{font-weight:600;opacity:.85;font-size:12px}
+.ov-sec{margin-top:26px}
+.ov-sec>h2{font-size:22px;margin:0 0 12px;display:inline-block;border:2px solid var(--gold2);border-radius:10px;padding:3px 14px;color:var(--gold2)}
+.ov-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.ov-card{border:2px solid var(--frame,#fff);border-radius:14px;background:var(--panel);padding:14px 16px}
+.ov-card h3{font-size:16px;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.ov-card h3 b.n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold2);color:#1a0d14;font-weight:800;flex:none}
+.ov-card p,.ov-card li{color:#d9cfe2;font-size:13.5px;line-height:1.5}
+.ov-card ul{margin:6px 0 0 18px}
+.ov-card svg{width:100%;height:auto;display:block;margin-top:10px;border:1.5px solid var(--line2);border-radius:10px;background:#0d0710}
+table.ov-tf{width:100%;border-collapse:collapse;font-size:14px}
+table.ov-tf th,table.ov-tf td{border:1.5px solid var(--line2);padding:8px 10px;text-align:left}
+table.ov-tf th{background:var(--panel2);color:var(--gold2)}
+table.ov-tf td b{color:#fff}
+.ov-shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.ov-shots figure{margin:0;border:2px solid var(--frame,#fff);border-radius:14px;overflow:hidden;background:var(--panel)}
+.ov-shots img{width:100%;display:block;cursor:zoom-in;border-bottom:2px solid var(--frame,#fff)}
+.ov-shots figcaption{padding:10px 12px;color:#d9cfe2;font-size:13px}
+.ov-shots figcaption b{color:var(--gold2)}
+.ov-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:760px){.ov-stats{grid-template-columns:repeat(2,1fr)}}
+.ov-stats div{border:2px solid var(--line2);border-radius:12px;padding:10px;text-align:center;background:var(--panel)}
+.ov-stats b{display:block;font-size:24px;color:var(--gold2)}.ov-stats small{color:var(--muted)}
+.ov-best{margin-top:12px;border:2px solid var(--gold2);border-radius:12px;padding:12px 14px;background:rgba(246,196,83,.06);color:#d9cfe2}
+.ov-best b.nr{color:var(--gold2);font-size:18px;margin-right:6px}.pos{color:#33d39a}
+.ov-warn{margin-top:10px;font-size:13px;color:var(--muted)}
+.ov-vers{display:flex;flex-direction:column;gap:6px}
+.ov-vers div{display:flex;gap:12px;align-items:baseline;border-bottom:1px dashed var(--line2);padding-bottom:6px;color:#d9cfe2;font-size:13.5px}
+.ov-vers b{min-width:40px;text-align:center;border-radius:7px;background:var(--line2);color:#fff;padding:1px 8px;font-size:12.5px}
+.ov-vers div:first-child b{background:var(--gold2);color:#160b1b}
+#lb{position:fixed;inset:0;background:rgba(5,2,8,.92);display:none;align-items:center;justify-content:center;z-index:99;cursor:zoom-out;padding:20px}
+#lb img{max-width:100%;max-height:100%;border:2px solid #fff;border-radius:10px}
+#lb.on{display:flex}
+.ov-shots img.wide{grid-column:1/-1}
+.ov-note{border-left:4px solid var(--gold2);padding:8px 12px;background:rgba(246,196,83,.06);border-radius:8px;color:#d9cfe2;font-size:13.5px;margin-top:12px}
+.neg{color:#ff7b85}
+
+.kz{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}.kz span{border:1.5px solid var(--line2);border-radius:9px;padding:5px 10px;font-size:12px;color:var(--muted);background:#120916}.kz b{display:block;font-size:15px;color:#fff}.kz b.pos{color:#33d39a}.kz b.neg{color:#ff7b85}
+.mo{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.mo span{font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 7px;background:#120916;border:1px solid var(--line2)}
+.ov-card h3 b.nr{background:var(--gold2);color:#1a0d14;border-radius:8px;padding:2px 9px;flex:none}.ov-card .ov-btn small{word-break:break-all}.ov-card .kontr{margin-top:8px}.ov-card p b{color:#fff}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}.tw{overflow-x:auto}td.r,th.r{text-align:right!important;font-variant-numeric:tabular-nums}
+.ov-shots.dash{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}@media(max-width:900px){.ov-shots.dash{grid-template-columns:1fr}}
+.flt{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:14px 0}.flt select,.flt input[type=search]{background:var(--panel);color:#fff;border:1.5px solid var(--line2);border-radius:9px;padding:8px 10px;font:600 13.5px inherit;font-family:inherit}.flt input[type=search]{flex:1 1 200px;min-width:0}
+.flt label{display:flex;gap:6px;align-items:center;font-size:13.5px;font-weight:700;color:#d9cfe2;cursor:pointer}.flt input[type=checkbox]{width:17px;height:17px;accent-color:#f6c453}
+#big{border:2px solid var(--gold2);border-radius:14px;background:var(--panel);padding:14px 16px;margin-bottom:14px}#big h2{font-size:18px;margin:0 0 4px}#big h2 b{background:var(--gold2);color:#1a0d14;border-radius:8px;padding:1px 9px;margin-right:8px}#big svg{width:100%;height:auto;display:block;margin:8px 0}
+table.ls{width:100%;border-collapse:collapse;font-size:13px}.ls th,.ls td{border-bottom:1px solid var(--line2);padding:6px 8px;text-align:left;white-space:nowrap}.ls td.l{white-space:normal;min-width:250px;color:#fff;font-weight:600}.ls th{position:sticky;top:0;background:var(--panel2);color:var(--gold2);cursor:pointer;user-select:none;z-index:1}.ls th:hover{color:#fff}.ls .r{text-align:right;font-variant-numeric:tabular-nums}
+.ls tbody tr{cursor:pointer}.ls tbody tr:hover{background:rgba(246,196,83,.07)}.ls tbody tr.on{background:rgba(246,196,83,.16)}.ls .nr{font-weight:800;color:var(--gold2)}.ls small{color:var(--muted);font-weight:600}.ls .mk{color:#ffb27a;font-size:11px;border:1px solid #ffb27a;border-radius:5px;padding:0 5px;margin-left:4px;white-space:nowrap}.pos{color:#33d39a}.ls svg{display:block}
+
+.warn{border:2px solid #ff7b85;border-radius:12px;background:rgba(255,123,133,.08);padding:10px 14px;color:#f4eef8;font-size:13.5px;line-height:1.5;margin:12px 0}
+.warn b{color:#ff7b85}.kc{border:2px solid var(--gold2);border-radius:14px;background:var(--panel);padding:12px 14px;margin:12px 0}
+.kc .lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;margin:4px 0 8px}.kc .lg span{cursor:pointer;opacity:.55}.kc .lg span.sel{opacity:1;font-weight:800}
+.kc .lg i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}.kc svg{width:100%;height:auto;display:block;cursor:crosshair}
+.ls tbody tr.hl{background:rgba(246,196,83,.16)}.ls th.r,.ls td.r{text-align:right}.ls td.mb{min-width:250px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
+.tabs a{border:2px solid var(--line2);border-radius:10px;padding:6px 14px;color:#f4eef8;text-decoration:none;font-weight:800;font-size:14px}.tabs a.an{border-color:#ff7b85;background:rgba(255,123,133,.12)}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:12px}.mini .ov-card p{font-size:13px}
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="apptabs" id="siteNav" data-page="tools"></nav>
+  <div class="ov-backs"><a class="ov-back" href="index.html">← WealthWarriors EA · Übersicht</a><a class="ov-back" href="../?bereich=mtbacktest#cat-mtbacktest">Trading Tools</a></div>
+  <div class="tabs"><a href="liste.html">📈 Normale Backtests</a><a class="an" href="kamikaze.html">🔥 Kamikaze</a></div>
+  <h1 style="margin:10px 0 4px;font-size:28px">🔥 Kamikaze-Test</h1>
+  <p style="color:#d9cfe2;font-size:14px;line-height:1.55;max-width:900px">Jeder Monat beginnt mit <b>10.000 Spielkapital</b>. Was darüber liegt, gilt am Monatsende als abgehoben und wird nicht wieder riskiert. Das Lot rechnet mit Spielkapital plus Ergebnis des laufenden Monats. Fällt das Monatskapital <b>unter 2.000 (20 %)</b>, gibt es bis zum nächsten Monat keine neuen Trades. Ein Monat kostet also höchstens ungefähr das Spielkapital. Alle Zahlen sind <b>Prozent vom Spielkapital, aufsummiert</b>, ohne Zinseszins.</p>
+  <div class="warn"><b>Nur für Demo und Tests, nie für ein echtes Konto.</b> Kamikaze-Tests stehen nicht in der normalen Liste und sind keine Empfehlung.<br><b>Testmethode:</b> MT4-Strategietester, „Jeder Tick“ aus M1-Daten (Modellierungsqualität 90 %, keine echten Ticks), im Tester gehandelt mit EA V.51. BTCUSD M5, Spread fest 16,18 $, Margin wie im Tester (gut 0,2 % je Lot), höchstens 50 Lots. Startkapital im Tester 10 Millionen, damit jeder Monat seine 10.000 bekommt.</div>
+  <div id="kopf"></div>
+  <div class="kc"><div class="lg" id="lg"></div><div id="ch"></div><p style="color:var(--muted);font-size:12px;margin:4px 0 0">Aufsummierte Monatsergebnisse in % vom Spielkapital, November 2022 bis Oktober 2026. Klick auf eine Zeile oder die Legende hebt die Kurve hervor.</p></div>
+  <div class="tw" style="border:2px solid var(--line2);border-radius:12px"><table class="ls"><thead><tr id="hd"></tr></thead><tbody id="bd"></tbody></table></div>
+  <div id="fuss"></div>
+  <div style="height:40px"></div>
+</div>
+<script src="../../nav.js"></script>
+<script src="kamikaze-daten.js"></script>
+<script>
+(function(){
+var D=window.KA,L=D.v,COL=['#ff7b85','#f6c453','#33d39a','#5aa9ff','#c58cff','#ff9f43','#2fd4d4','#e0e0e0'],MON=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'],SEL=L.length?L[0].id:'',SK='id',DIR=1,$=function(i){return document.getElementById(i)};
+function f(v,n){return Number(v).toLocaleString('de-DE',{minimumFractionDigits:n||0,maximumFractionDigits:n||0})}
+function pc(v){return (v>0?'+':v<0?'−':'')+f(Math.abs(v))+' %'}
+function c(v,t){return '<b class="'+(v>0?'pos':v<0?'neg':'')+'">'+(t||pc(v))+'</b>'}
+function e(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function urteil(t){return Math.min(t.z1,t.z2)<=0?['neg','ein Zeitraum im Minus']:Math.min(t.ob1,t.ob2)<=0?['','nur dank bestem Monat']:['pos','beide Zeiträume im Plus']}
+function balken(t){var W=t.m.length*5+4,o='<svg width="'+W+'" height="36" viewBox="0 0 '+W+' 36"><line x1="0" x2="'+W+'" y1="18" y2="18" stroke="#6f6479" stroke-width=".6"/><line x1="'+(2+24*5-1)+'" x2="'+(2+24*5-1)+'" y1="0" y2="36" stroke="#f6c453" stroke-width=".8" stroke-dasharray="2 2"/>';
+ t.m.forEach(function(v,i){var h=Math.max(.6,Math.min(17,Math.abs(v)/100*17)),m=(10+i)%12,j=2022+Math.floor((10+i)/12);o+='<rect x="'+(2+i*5)+'" width="4" y="'+(v>0?18-h:18).toFixed(1)+'" height="'+h.toFixed(1)+'" fill="'+(v>0?'#33d39a':'#ff7b85')+'"><title>'+MON[m]+' '+j+': '+pc(v)+'</title></rect>'});return o+'</svg>'}
+var SP=[['id','Nr.',0,function(t){return '<span class="nr">'+t.id+'</span>'}],['l','Variante',0,function(t){return '<b style="color:#fff">'+e(t.l)+'</b><br><small>Grundlage Nr. '+t.basis+'</small>'}],
+ [0,'Einschätzung',0,function(t){var u=urteil(t);return '<b class="'+u[0]+'">'+u[1]+'</b>'}],
+ ['z1','2022–24',1,function(t){return c(t.z1)}],['z2','2024–26',1,function(t){return c(t.z2)}],['g','Summe',1,function(t){return c(t.g)}],['ob','ohne besten<br>Monat',1,function(t){return c(t.ob)}],
+ ['w','nachlegen<br><small>größter Rückgang</small>',1,function(t){return f(t.w)+' %'}],['gm','Ø Gewinn-<br>monat',1,function(t){return c(t.gm)}],['vm','Ø Verlust-<br>monat',1,function(t){return c(t.vm)}],
+ ['bm','bester<br>Monat',1,function(t){return pc(t.bm)}],['sm','schlechtester<br>Monat',1,function(t){return pc(t.sm)}],['mp','Monate<br>+ / − / 0',1,function(t){return t.mp+' / '+t.mn+' / '+t.m0}],
+ ['cr','Crash-<br>Monate',1,function(t){return t.cr}],['cl','Minus-<br>monate<br>in Folge',1,function(t){return t.cl}],['x','Trades',1,function(t){return f(t.x)}],['h','Treffer',1,function(t){return f(t.h,1)+' %'}],
+ ['ku','Lot<br>gekürzt',1,function(t){return f(t.ku)}],[0,'Monat für Monat<br><small>−100 bis +100 %</small>',0,function(t){return balken(t)}]];
+function kurve(){
+ var W=innerWidth<700?460:1100,H=innerWidth<700?280:330,Lr=58,R=10,T=12,B=28,X=35064,lo=0,hi=0;L.forEach(function(t){t.c.forEach(function(p){lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1])})});var pad=(hi-lo)*.05||10;lo-=pad;hi+=pad;
+ function x(h){return Lr+h/X*(W-Lr-R)}function y(v){return T+(hi-v)/(hi-lo)*(H-T-B)}
+ var st=Math.pow(10,Math.floor(Math.log10((hi-lo)/4)));[1,2,5,10].some(function(q){if((hi-lo)/(st*q)<=6){st*=q;return true}});
+ var o='<svg viewBox="0 0 '+W+' '+H+'">';for(var g=Math.ceil(lo/st)*st;g<=hi;g+=st)o+='<line x1="'+Lr+'" x2="'+(W-R)+'" y1="'+y(g)+'" y2="'+y(g)+'" stroke="#2a1b33"/><text x="'+(Lr-6)+'" y="'+(y(g)+4)+'" font-size="11" fill="#a397ae" text-anchor="end">'+pc(g)+'</text>';
+ o+='<line x1="'+Lr+'" x2="'+(W-R)+'" y1="'+y(0)+'" y2="'+y(0)+'" stroke="#a397ae"/>';
+ for(var i=0;i<=48;i+=6){var h=(Date.UTC(2022,10+i,1)-Date.UTC(2022,10,1))/36e5;o+='<text x="'+x(h)+'" y="'+(H-8)+'" font-size="11" fill="#d9cfe2" text-anchor="middle">'+MON[(10+i)%12]+' '+(2022+Math.floor((10+i)/12))+'</text>'}
+ var g2=x((Date.UTC(2024,10,1)-Date.UTC(2022,10,1))/36e5);o+='<line x1="'+g2+'" x2="'+g2+'" y1="'+T+'" y2="'+(H-B)+'" stroke="#f6c453" stroke-dasharray="5 4"/><text x="'+(g2-6)+'" y="'+(T+12)+'" font-size="11" fill="#f6c453" text-anchor="end">◂ 2022–2024</text><text x="'+(g2+6)+'" y="'+(T+12)+'" font-size="11" fill="#f6c453">2024–2026 ▸</text>';
+ L.map(function(t,i){return [t,i]}).sort(function(a,b){return (a[0].id==SEL)-(b[0].id==SEL)}).forEach(function(a){var t=a[0],on=t.id==SEL;o+='<polyline data-k="'+t.id+'" points="'+t.c.map(function(p){return x(p[0]).toFixed(1)+','+y(p[1]).toFixed(1)}).join(' ')+'" fill="none" stroke="'+COL[a[1]%COL.length]+'" stroke-width="'+(on?3.2:1.4)+'" stroke-opacity="'+(on?1:.35)+'" style="cursor:pointer"><title>'+t.id+': '+e(t.l)+'</title></polyline>'});
+ $('ch').innerHTML=o+'</svg>';$('lg').innerHTML=L.map(function(t,i){return '<span data-k="'+t.id+'" class="'+(t.id==SEL?'sel':'')+'"><i style="background:'+COL[i%COL.length]+'"></i>'+t.id+' ('+pc(t.g)+')</span>'}).join('')}
+function tab(){var l=L.slice().sort(function(a,b){var p=a[SK],q=b[SK];return (typeof p=='string'?p.localeCompare(q,'de',{numeric:true}):p-q)*DIR});
+ $('hd').innerHTML=SP.map(function(s){return '<th class="'+(s[2]?'r':'')+'" data-c="'+(s[0]||'')+'">'+s[1]+(SK==s[0]?(DIR>0?' ▲':' ▼'):'')+'</th>'}).join('');
+ $('bd').innerHTML=l.map(function(t){return '<tr data-k="'+t.id+'" class="'+(t.id==SEL?'hl':'')+'">'+SP.map(function(s){return '<td class="'+(s[2]?'r':'')+(s[0]=='l'?' l':'')+(s[3]==balken?' mb':'')+'">'+s[3](t)+'</td>'}).join('')+'</tr>'}).join('')}
+function zeig(){kurve();tab()}
+document.addEventListener('click',function(ev){var th=ev.target.closest('th[data-c]');if(th){var k=th.dataset.c;if(!k)return;DIR=SK==k?-DIR:(k=='id'||k=='l'||k=='w'||k=='cr'||k=='cl'?1:-1);SK=k;tab();return}
+ var el=ev.target.closest('[data-k]');if(el){SEL=el.dataset.k;zeig()}});
+var bw=innerWidth;addEventListener('resize',function(){if((bw<700)!=(innerWidth<700))kurve();bw=innerWidth});
+$('kopf').innerHTML='<p class="ov-note" style="margin:0">'+L.length+' Varianten · '+L.filter(function(t){return Math.min(t.z1,t.z2)>0}).length+' davon in beiden Zeiträumen im Plus · Stand '+D.stand+' · Klick auf eine Spaltenüberschrift sortiert.</p>';
+zeig();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trend-Band EA · MT5 · VrilyaSS</title>
+<meta name="description" content="Trend-Band EA – Expert Advisor für MetaTrader 5: Erklärung und 562 nummerierte Backtests auf Gold und Bitcoin mit Set-Dateien.">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../links.css">
+<link rel="stylesheet" href="../../nav.css">
+<style>
+/* 14.12.2026: dunkel, auch wenn links.css nicht geladen wird (z. B. Datei-Vorschau) */
+:root{color-scheme:dark;--bg:#0c0610;--panel:#160b1b;--panel2:#1c0f24;--line:#2a1b33;--line2:#3a2747;--text:#f4eef8;--muted:#a397ae;--dim:#6f6479;--pink:#d65ac9;--gold2:#f6c453}html{background:var(--bg);color:#f4eef8;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+/* ---- Trend-Band EA – Übersicht ---- */
+.ov-backs{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+.ov-back{display:inline-block;border:2px solid var(--gold2);color:var(--gold2);font-weight:800;border-radius:10px;padding:6px 14px;text-decoration:none}
+.ov-back:hover{background:var(--gold2);color:#160b1b}
+.ov-head{display:grid;grid-template-columns:1.15fr 1fr;gap:22px;align-items:center;border:3px solid var(--frame,#fff);border-radius:18px;background:var(--panel);padding:20px 22px;margin-top:14px}
+@media (max-width:900px){.ov-head{grid-template-columns:1fr}}
+.ov-head h1{font-size:34px;margin:0 0 8px}.ov-head h1 span{color:var(--gold2)}
+.ov-tags{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.ov-tags span{border:2px solid var(--gold2);border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:800;color:var(--gold2);background:rgba(246,196,83,.07)}
+.ov-head p{color:#d9cfe2;font-size:15px;line-height:1.55}
+.ov-head img{width:100%;border:2px solid #fff;border-radius:12px;cursor:zoom-in;display:block}
+.ov-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ov-btn{display:inline-flex;flex-direction:column;padding:10px 16px;border-radius:12px;text-decoration:none;font-weight:800;border:2px solid var(--gold2);color:var(--gold2)}
+.ov-btn.primary{background:linear-gradient(135deg,#8a3fb8,#b34fae);border-color:#fff;color:#fff}
+.ov-btn small{font-weight:600;opacity:.85;font-size:12px}
+.ov-sec{margin-top:26px}
+.ov-sec>h2{font-size:22px;margin:0 0 12px;display:inline-block;border:2px solid var(--gold2);border-radius:10px;padding:3px 14px;color:var(--gold2)}
+.ov-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.ov-card{border:2px solid var(--frame,#fff);border-radius:14px;background:var(--panel);padding:14px 16px}
+.ov-card h3{font-size:16px;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.ov-card h3 b.n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold2);color:#1a0d14;font-weight:800;flex:none}
+.ov-card p,.ov-card li{color:#d9cfe2;font-size:13.5px;line-height:1.5}
+.ov-card ul{margin:6px 0 0 18px}
+.ov-card svg{width:100%;height:auto;display:block;margin-top:10px;border:1.5px solid var(--line2);border-radius:10px;background:#0d0710}
+table.ov-tf{width:100%;border-collapse:collapse;font-size:14px}
+table.ov-tf th,table.ov-tf td{border:1.5px solid var(--line2);padding:8px 10px;text-align:left}
+table.ov-tf th{background:var(--panel2);color:var(--gold2)}
+table.ov-tf td b{color:#fff}
+.ov-shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.ov-shots figure{margin:0;border:2px solid var(--frame,#fff);border-radius:14px;overflow:hidden;background:var(--panel)}
+.ov-shots img{width:100%;display:block;cursor:zoom-in;border-bottom:2px solid var(--frame,#fff)}
+.ov-shots figcaption{padding:10px 12px;color:#d9cfe2;font-size:13px}
+.ov-shots figcaption b{color:var(--gold2)}
+.ov-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:760px){.ov-stats{grid-template-columns:repeat(2,1fr)}}
+.ov-stats div{border:2px solid var(--line2);border-radius:12px;padding:10px;text-align:center;background:var(--panel)}
+.ov-stats b{display:block;font-size:24px;color:var(--gold2)}.ov-stats small{color:var(--muted)}
+.ov-best{margin-top:12px;border:2px solid var(--gold2);border-radius:12px;padding:12px 14px;background:rgba(246,196,83,.06);color:#d9cfe2}
+.ov-best b.nr{color:var(--gold2);font-size:18px;margin-right:6px}.pos{color:#33d39a}
+.ov-warn{margin-top:10px;font-size:13px;color:var(--muted)}
+.ov-vers{display:flex;flex-direction:column;gap:6px}
+.ov-vers div{display:flex;gap:12px;align-items:baseline;border-bottom:1px dashed var(--line2);padding-bottom:6px;color:#d9cfe2;font-size:13.5px}
+.ov-vers b{min-width:40px;text-align:center;border-radius:7px;background:var(--line2);color:#fff;padding:1px 8px;font-size:12.5px}
+.ov-vers div:first-child b{background:var(--gold2);color:#160b1b}
+#lb{position:fixed;inset:0;background:rgba(5,2,8,.92);display:none;align-items:center;justify-content:center;z-index:99;cursor:zoom-out;padding:20px}
+#lb img{max-width:100%;max-height:100%;border:2px solid #fff;border-radius:10px}
+#lb.on{display:flex}
+.ov-shots img.wide{grid-column:1/-1}
+.ov-note{border-left:4px solid var(--gold2);padding:8px 12px;background:rgba(246,196,83,.06);border-radius:8px;color:#d9cfe2;font-size:13.5px;margin-top:12px}
+.neg{color:#ff7b85}
+
+.kz{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}.kz span{border:1.5px solid var(--line2);border-radius:9px;padding:5px 10px;font-size:12px;color:var(--muted);background:#120916}.kz b{display:block;font-size:15px;color:#fff}.kz b.pos{color:#33d39a}.kz b.neg{color:#ff7b85}
+.mo{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.mo span{font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 7px;background:#120916;border:1px solid var(--line2)}
+.ov-card h3 b.nr{background:var(--gold2);color:#1a0d14;border-radius:8px;padding:2px 9px;flex:none}.ov-card .ov-btn small{word-break:break-all}.ov-card .kontr{margin-top:8px}.ov-card p b{color:#fff}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}.tw{overflow-x:auto}td.r,th.r{text-align:right!important;font-variant-numeric:tabular-nums}
+.ov-shots.dash{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}@media(max-width:900px){.ov-shots.dash{grid-template-columns:1fr}}
+.flt{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:14px 0}.flt select,.flt input[type=search]{background:var(--panel);color:#fff;border:1.5px solid var(--line2);border-radius:9px;padding:8px 10px;font:600 13.5px inherit;font-family:inherit}.flt input[type=search]{flex:1 1 200px;min-width:0}
+.flt label{display:flex;gap:6px;align-items:center;font-size:13.5px;font-weight:700;color:#d9cfe2;cursor:pointer}.flt input[type=checkbox]{width:17px;height:17px;accent-color:#f6c453}
+#big{border:2px solid var(--gold2);border-radius:14px;background:var(--panel);padding:14px 16px;margin-bottom:14px}#big h2{font-size:18px;margin:0 0 4px}#big h2 b{background:var(--gold2);color:#1a0d14;border-radius:8px;padding:1px 9px;margin-right:8px}#big svg{width:100%;height:auto;display:block;margin:8px 0}
+table.ls{width:100%;border-collapse:collapse;font-size:13px}.ls th,.ls td{border-bottom:1px solid var(--line2);padding:6px 8px;text-align:left;white-space:nowrap}.ls td.l{white-space:normal;min-width:250px;color:#fff;font-weight:600}.ls th{position:sticky;top:0;background:var(--panel2);color:var(--gold2);cursor:pointer;user-select:none;z-index:1}.ls th:hover{color:#fff}.ls .r{text-align:right;font-variant-numeric:tabular-nums}
+.ls tbody tr{cursor:pointer}.ls tbody tr:hover{background:rgba(246,196,83,.07)}.ls tbody tr.on{background:rgba(246,196,83,.16)}.ls .nr{font-weight:800;color:var(--gold2)}.ls small{color:var(--muted);font-weight:600}.ls .mk{color:#ffb27a;font-size:11px;border:1px solid #ffb27a;border-radius:5px;padding:0 5px;margin-left:4px;white-space:nowrap}.pos{color:#33d39a}.ls svg{display:block}
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="apptabs" id="siteNav" data-page="tools"></nav>
+  <div class="ov-backs"><a class="ov-back" href="../?bereich=mtbacktest#cat-mtbacktest">← Trading Tools · MetaTrader + Backtests</a></div>
+  <section class="ov-head">
+    <div>
+      <h1>🌊 Trend-Band <span>EA</span></h1>
+      <div class="ov-tags"><span>MetaTrader 5</span><span>Expert Advisor</span><span>Gold + BTC</span><span>Version 1.04</span><span>562 Backtests</span></div>
+      <p>Zwei Linien bilden ein <b>Trend-Band</b> (EMA 20 und EMA 50). Läuft der Kurs im Trend an das Band zurück und dreht dort wieder, steigt der EA in Trendrichtung ein. Vorher prüft er, ob auch die höheren Zeitrahmen in dieselbe Richtung zeigen.</p>
+      <figure><img src="img/trend-band-karte.jpg" alt="Trend-Band: Original im Stream und Nachbau" data-big><figcaption><b>Links das Original</b> im <a href="https://www.youtube.com/watch?v=2IxRKxHPDLo" target="_blank" rel="noopener">YouTube-Livestream von Funded Maik</a> (18.12.2026, Gold M15), rechts unser Nachbau.</figcaption></figure>
+      <p>Von 2024 bis 2026 lief er auf <b>Gold im 5-Minuten-Chart</b> am besten. Über beide geprüften Zeiträume (2022–2026) ist <b>Gold M15</b> bisher stabiler, siehe Bestenliste.</p>
+      <div class="ov-btns"><a class="ov-btn primary" href="bestenliste.html">🔴 Live-Bestenliste mit Kontokurven<small>alle Einstellungen, beide Zeiträume</small></a><a class="ov-btn" href="liste.html">📈 Alle 562 Backtests<small>sortieren, filtern, Kurven</small></a><a class="ov-btn" href="#sets">Empfohlene Sets<small>Gold und BTC</small></a><a class="ov-btn" href="https://github.com/VrilyaSSLuxion/TrendBandEA-MT5">GitHub<small>Code und Set-Dateien</small></a></div>
+    </div>
+    <img src="img/trend-band.jpg" alt="Trend-Band aus EMA 20 und EMA 50 mit FLIP- und Folgesignalen auf Gold M15" data-big>
+  </section>
+
+  <section class="ov-sec" id="so"><h2>So funktioniert's</h2><div class="ov-grid">
+    <div class="ov-card"><h3><b class="n">1</b>Das Band zeigt den Trend</h3><p>EMA 20 <b>über</b> der EMA 50: nur Long. EMA 20 <b>darunter</b>: nur Short.</p><svg viewBox="0 0 260 130" aria-label="Skizze: Band aus EMA 20 und EMA 50"><polygon points="8,100 70,84 130,62 190,42 250,22 250,52 190,70 130,86 70,102 8,112" fill="rgba(51,211,154,.25)"/><polyline points="8,100 70,84 130,62 190,42 250,22" fill="none" stroke="#33d39a" stroke-width="3"/><polyline points="8,112 70,102 130,86 190,70 250,52" fill="none" stroke="#f6c453" stroke-width="3"/><text x="150" y="30" fill="#33d39a" font-size="12" font-weight="800">EMA 20</text><text x="180" y="92" fill="#f6c453" font-size="12" font-weight="800">EMA 50</text></svg></div>
+    <div class="ov-card"><h3><b class="n">2</b>Höhere Zeitrahmen passen</h3><p>Auf allen Zeitrahmen vom Chart <b>bis H4</b> muss die SMA 50 auf der richtigen Seite der SMA 100 liegen.</p><svg viewBox="0 0 260 130" aria-label="Skizze: fünf Zeitrahmen zeigen Long"><g font-size="13" font-weight="800" fill="#e6e0ea"><text x="60" y="24">M5</text><text x="60" y="47">M15</text><text x="60" y="70">M30</text><text x="60" y="93">H1</text><text x="60" y="116">H4</text></g><g font-size="13" font-weight="800" fill="#33d39a"><text x="140" y="24">▲ Long</text><text x="140" y="47">▲ Long</text><text x="140" y="70">▲ Long</text><text x="140" y="93">▲ Long</text><text x="140" y="116">▲ Long</text></g></svg></div>
+    <div class="ov-card"><h3><b class="n">3</b>Rücklauf und Einstieg</h3><p>Der Kurs berührt die EMA 20. Schließt danach eine Kerze wieder <b>in Trendrichtung</b>, kommt der Einstieg.</p><svg viewBox="0 0 260 130" aria-label="Skizze: Rücklauf an die EMA 20"><polyline points="8,104 250,44" fill="none" stroke="#33d39a" stroke-width="3"/><polyline points="8,86 50,50 90,62 130,76 160,46 200,30 250,10" fill="none" stroke="#e6e0ea" stroke-width="2"/><circle cx="130" cy="75" r="7" fill="none" stroke="#f6c453" stroke-width="3"/><text x="110" y="106" fill="#f6c453" font-size="12" font-weight="800">Berührung</text><text x="172" y="60" fill="#33d39a" font-size="12" font-weight="800">▲ Long</text></svg></div>
+    <div class="ov-card"><h3><b class="n">4</b>Stop und Ziel</h3><p>Der Stop liegt <b>hinter dem Band</b> (EMA 50). Das Ziel ist <b>4 × Risiko</b> bei Gold und 5 × bei BTC. Das Lot wird so berechnet, dass ein Stop immer gleich viel Prozent kostet.</p><svg viewBox="0 0 260 130" aria-label="Skizze: Ziel viermal so weit wie der Stop"><rect x="60" y="8" width="180" height="88" fill="rgba(38,166,154,.35)" stroke="#26a69a"/><rect x="60" y="96" width="180" height="22" fill="rgba(239,77,90,.5)" stroke="#ef4d5a"/><text x="70" y="28" fill="#33d39a" font-size="12" font-weight="800">Ziel: 4 × Risiko</text><text x="70" y="91" fill="#e6e0ea" font-size="12">Einstieg</text><text x="14" y="112" fill="#ff7b85" font-size="12" font-weight="800">Stop</text></svg></div>
+  </div></section>
+
+  <section class="ov-sec" id="sets"><h2>Empfohlene Sets</h2>
+    <p class="ov-note" style="margin:0 0 12px">Die Einstellungen wurden auf denselben zwei Jahren <b>ausgesucht</b>, auf denen sie hier gezeigt werden. Solche Ergebnisse sehen fast immer besser aus als die Zukunft. Nur im Demo-Konto testen.</p>
+    <div class="g2"><div class="ov-card"><h3><b class="nr">Nr. 4010</b>Gold · M5 · nur im neuen Zeitraum stark</h3><p>Nur Folgesignale · Statusfilter bis H4 · Stop hinter dem Band · Ziel 4 × Risiko · ATR- und ADX-Filter · 2 % Risiko</p>
+      <div class="kz"><span><b class="pos">+898 %</b>in 24 Monaten</span><span><b>2,02</b>Profitfaktor</span><span><b>13,7 %</b>größter Rückgang</span><span><b>10,1</b>Trades/Monat</span><span><b>37,4 %</b>Trefferquote</span><span><b>6</b>Verluste in Folge</span><span><b>16 von 24</b>Monate im Plus</span></div>
+      <p>1. Jahr <b>+152 %</b> · 2. Jahr <b>+297 %</b></p><div class="mo"><span class="pos">Nov 24 +12 %</span><span class="pos">Dez 24 +4 %</span><span class="neg">Jan 25 −7 %</span><span class="pos">Feb 25 +1 %</span><span class="pos">Mär 25 +15 %</span><span class="pos">Apr 25 +19 %</span><span class="pos">Mai 25 +7 %</span><span class="pos">Jun 25 +6 %</span><span class="neg">Jul 25 0 %</span><span class="">Aug 25 0 %</span><span class="pos">Sep 25 +14 %</span><span class="pos">Okt 25 +30 %</span><span class="neg">Nov 25 0 %</span><span class="pos">Dez 25 +2 %</span><span class="pos">Jan 26 +67 %</span><span class="neg">Feb 26 −2 %</span><span class="pos">Mär 26 +29 %</span><span class="neg">Apr 26 −3 %</span><span class="pos">Mai 26 0 %</span><span class="pos">Jun 26 +28 %</span><span class="neg">Jul 26 −6 %</span><span class="neg">Aug 26 0 %</span><span class="pos">Sep 26 +19 %</span><span class="pos">Okt 26 +32 %</span></div><p class="kontr"><b>Gegentest 11/2022 bis 10/2024:</b> −16 % bei 33 % Rückgang. Gold M5 fiel dort mit allen 20 Einstellungen durch, der Gewinn hängt also an der starken Phase seit 2024. Mit echten Ticks nachgeprüft (2024–2026): +919 %.</p>
+      <div class="ov-btns"><a class="ov-btn" href="liste.html#4010">In der Liste ansehen<small>Kurve und Werte</small></a><a class="ov-btn" href="https://github.com/VrilyaSSLuxion/TrendBandEA-MT5/blob/main/Backtests/2026-11-14_Lauf4_XAUUSD_M5_Zusatzfilter/Set-Dateien/4010_TrendBandEA_XAUUSD_M5_ATR_ADX.set">Set-Datei<small>Nr. 4010</small></a></div></div>
+    <div class="ov-card"><h3><b class="nr">Nr. 8001</b>BTC · M15 · zweite Wahl</h3><p>Nur Folgesignale · Statusfilter bis H4 · Stop hinter dem Band · Ziel 5 × Risiko · ADX-Filter · 2 % Risiko</p>
+      <div class="kz"><span><b class="pos">+187 %</b>in 24 Monaten</span><span><b>1,76</b>Profitfaktor</span><span><b>18,7 %</b>größter Rückgang</span><span><b>6,0</b>Trades/Monat</span><span><b>31,9 %</b>Trefferquote</span><span><b>8</b>Verluste in Folge</span><span><b>15 von 24</b>Monate im Plus</span></div>
+      <p>1. Jahr <b>+17 %</b> · 2. Jahr <b>+145 %</b></p><div class="mo"><span class="pos">Nov 24 +7 %</span><span class="pos">Dez 24 +5 %</span><span class="neg">Jan 25 −6 %</span><span class="pos">Feb 25 +21 %</span><span class="neg">Mär 25 −5 %</span><span class="pos">Apr 25 +3 %</span><span class="pos">Mai 25 +5 %</span><span class="neg">Jun 25 −7 %</span><span class="pos">Jul 25 +7 %</span><span class="neg">Aug 25 −4 %</span><span class="neg">Sep 25 −4 %</span><span class="neg">Okt 25 −2 %</span><span class="pos">Nov 25 +4 %</span><span class="neg">Dez 25 −3 %</span><span class="neg">Jan 26 −4 %</span><span class="pos">Feb 26 +18 %</span><span class="neg">Mär 26 −3 %</span><span class="pos">Apr 26 +7 %</span><span class="pos">Mai 26 +14 %</span><span class="pos">Jun 26 +28 %</span><span class="pos">Jul 26 +4 %</span><span class="pos">Aug 26 +6 %</span><span class="pos">Sep 26 +14 %</span><span class="pos">Okt 26 +13 %</span></div><p class="kontr"><b>Gegentest 11/2022 bis 10/2024:</b> nur +9,9 % bei 26 % Rückgang (Nr. 9002). Deutlich schwächer als hier.</p>
+      <div class="ov-btns"><a class="ov-btn" href="liste.html#8001">In der Liste ansehen<small>Kurve und Werte</small></a><a class="ov-btn" href="https://github.com/VrilyaSSLuxion/TrendBandEA-MT5/blob/main/Backtests/2026-11-15_Lauf8_BTCUSD_M15_Risiko/Set-Dateien/8001_TrendBandEA_BTCUSD_M15_R2.set">Set-Datei<small>Nr. 8001</small></a></div></div></div></section>
+
+  <section class="ov-sec" id="bilder"><h2>Bilder</h2><div class="ov-shots">
+    <figure><img src="img/gold-monate.jpg" alt="Monatsergebnisse Nr. 4010" data-big><figcaption><b>Gold, Monat für Monat:</b> Wenige starke Monate bringen den größten Teil, dazwischen liegen kleine Verluste.</figcaption></figure>
+    <figure><img src="img/gold-kurve.jpg" alt="Kontokurve Nr. 4010" data-big><figcaption><b>Gold, Kontokurve:</b> aus 10.000 wurden im Test 99.830, mit Zinseszins.</figcaption></figure>
+    <figure><img src="img/btc-kurve.jpg" alt="Kontokurve Nr. 8001" data-big><figcaption><b>BTC, Kontokurve:</b> längste Zeit ohne neuen Höchststand 272 Tage.</figcaption></figure>
+  </div></section>
+
+  <section class="ov-sec" id="backtests"><h2>Backtests</h2>
+    <div class="ov-stats"><div><b>562</b><small>nummerierte Tests</small></div><div><b>336.482</b><small>Trades zusammen</small></div><div><b>189</b><small>im Plus (34 %)</small></div><div><b>10</b><small>Läufe</small></div></div>
+    <p class="ov-warn">MT5-Strategietester mit RoboForex-Kursen, Startkapital 10.000. <b>Testmethode: „1 Minute OHLC“, also keine echten Ticks.</b> Der Nachtest mit echten Ticks steht noch aus. Er kann schlechter ausfallen, vor allem auf kleinen Zeitrahmen. Gold ist im Testzeitraum außerdem stark gestiegen, das hilft einem Trendfolger.</p>
+    <div class="tw"><table class="ov-tf"><tr><th>Lauf</th><th>Markt</th><th>Zeitraum</th><th class="r">Tests</th><th class="r">im Plus</th><th class="r">höchster Gewinn</th><th class="r">Rückgang dabei</th><th>Details</th></tr><tr><td><b>Lauf 1</b></td><td>Gold M5</td><td>01.11.2024 – 30.10.2026</td><td class="r">24</td><td class="r">12</td><td class="r"><a href="liste.html#1021" style="color:#f6c453">Nr. 1021</a> <b class="pos">+2.183 %</b></td><td class="r">27,6 %</td><td><a href="https://vrilyassluxion.github.io/TrendBandEA-MT5/Backtests/2026-11-14_Lauf1_XAUUSD_M5_2Jahre/Bericht_TrendBandEA_Lauf1.html" style="color:#f6c453">Bericht öffnen</a></td></tr><tr><td><b>Lauf 2</b></td><td>Gold M5</td><td>01.11.2024 – 30.10.2026</td><td class="r">12</td><td class="r">12</td><td class="r"><a href="liste.html#2012" style="color:#f6c453">Nr. 2012</a> <b class="pos">+1.467 %</b></td><td class="r">19,9 %</td><td><a href="https://vrilyassluxion.github.io/TrendBandEA-MT5/Backtests/2026-11-14_Lauf2_XAUUSD_M5_ChanceRisiko/Bericht_TrendBandEA_Lauf2.html" style="color:#f6c453">Bericht öffnen</a></td></tr><tr><td><b>Lauf 3</b></td><td>Gold M5</td><td>01.11.2024 – 30.10.2026</td><td class="r">21</td><td class="r">21</td><td class="r"><a href="liste.html#3004" style="color:#f6c453">Nr. 3004</a> <b class="pos">+1.467 %</b></td><td class="r">19,9 %</td><td><a href="https://vrilyassluxion.github.io/TrendBandEA-MT5/Backtests/2026-11-14_Lauf3_XAUUSD_M5_StopUndZiel/Bericht_TrendBandEA_Lauf3.html" style="color:#f6c453">Bericht öffnen</a></td></tr><tr><td><b>Lauf 4</b></td><td>Gold M5</td><td>01.11.2024 – 30.10.2026</td><td class="r">16</td><td class="r">16</td><td class="r"><a href="liste.html#4002" style="color:#f6c453">Nr. 4002</a> <b class="pos">+937 %</b></td><td class="r">16,6 %</td><td><a href="https://vrilyassluxion.github.io/TrendBandEA-MT5/Backtests/2026-11-14_Lauf4_XAUUSD_M5_Zusatzfilter/Bericht_TrendBandEA_Lauf4.html" style="color:#f6c453">Bericht öffnen</a></td></tr><tr><td><b>Lauf 5</b></td><td>BTC M15</td><td>01.11.2024 – 31.10.2026</td><td class="r">120</td><td class="r">42</td><td class="r"><a href="liste.html#5108" style="color:#f6c453">Nr. 5108</a> <b class="pos">+187 %</b></td><td class="r">18,7 %</td><td><a href="https://vrilyassluxion.github.io/TrendBandEA-MT5/Backtests/2026-11-15_Lauf5_BTCUSD_M15/Bericht_TrendBandEA_Lauf5_BTCUSD_M15.html" style="color:#f6c453">Bericht öffnen</a></td></tr><tr><td><b>Lauf 6</b></td><td>BTC M5</td><td>01.11.2024 – 31.10.2026</td><td class="r">120</td><td class="r">17</td><td class="r"><a href="liste.html#6059" style="color:#f6c453">Nr. 6059</a> <b class="pos">+88 %</b></td><td class="r">24,3 %</td><td><a href="https://vrilyassluxion.github.io/TrendBandEA-MT5/Backtests/2026-11-15_Lauf6_BTCUSD_M5/Bericht_TrendBandEA_Lauf6_BTCUSD_M5.html" style="color:#f6c453">Bericht öffnen</a></td></tr><tr><td><b>Lauf 7</b></td><td>BTC H1</td><td>01.11.2024 – 31.10.2026</td><td class="r">120</td><td class="r">24</td><td class="r"><a href="liste.html#7066" style="color:#f6c453">Nr. 7066</a> <b class="pos">+23 %</b></td><td class="r">20,8 %</td><td><a href="https://vrilyassluxion.github.io/TrendBandEA-MT5/Backtests/2026-11-15_Lauf7_BTCUSD_H1/Bericht_TrendBandEA_Lauf7_BTCUSD_H1.html" style="color:#f6c453">Bericht öffnen</a></td></tr><tr><td><b>Lauf 8</b></td><td>BTC M15</td><td>01.11.2024 – 31.10.2026</td><td class="r">3</td><td class="r">3</td><td class="r"><a href="liste.html#8003" style="color:#f6c453">Nr. 8003</a> <b class="pos">+551 %</b></td><td class="r">35,1 %</td><td><a href="https://vrilyassluxion.github.io/TrendBandEA-MT5/Backtests/2026-11-15_Lauf8_BTCUSD_M15_Risiko/Bericht_TrendBandEA_Lauf8_BTCUSD_M15_Risiko.html" style="color:#f6c453">Bericht öffnen</a></td></tr><tr><td><b>Lauf 9</b></td><td>BTC M15</td><td>01.11.2022 – 31.10.2024</td><td class="r">6</td><td class="r">4</td><td class="r"><a href="liste.html#9005" style="color:#f6c453">Nr. 9005</a> <b class="pos">+15 %</b></td><td class="r">23,8 %</td><td><a href="https://vrilyassluxion.github.io/TrendBandEA-MT5/Backtests/2026-11-15_Lauf9_BTCUSD_M15_Gegentest_2022-2024/Bericht_TrendBandEA_Lauf9_BTCUSD_M15_Gegentest.html" style="color:#f6c453">Bericht öffnen</a></td></tr><tr><td><b>Lauf 10</b></td><td>BTC M1</td><td>01.11.2024 – 31.10.2026</td><td class="r">120</td><td class="r">39</td><td class="r"><a href="liste.html#10050" style="color:#f6c453">Nr. 10050</a> <b class="pos">+252 %</b></td><td class="r">48,7 %</td><td><a href="https://vrilyassluxion.github.io/TrendBandEA-MT5/Backtests/2026-11-15_Lauf10_BTCUSD_M1/Bericht_TrendBandEA_Lauf10_BTCUSD_M1.html" style="color:#f6c453">Bericht öffnen</a></td></tr></table></div>
+    <p class="ov-warn">Dazu kommen fünf Versuche mit dem riskanten „Kamikaze“-Modus. Sie liegen nur auf GitHub und sind nicht empfohlen.</p>
+    <div class="ov-btns"><a class="ov-btn primary" href="bestenliste.html">🔴 Live-Bestenliste mit Kontokurven<small>alle Einstellungen, beide Zeiträume</small></a><a class="ov-btn" href="liste.html">📈 Alle 562 Backtests ansehen<small>mit Kontokurve und Monaten</small></a></div>
+    <p class="ov-note">Backtests zeigen die Vergangenheit und sind keine Zusage für die Zukunft. Keine Anlageberatung.</p></section>
+
+  <section class="ov-sec"><h2>Versionen</h2><div class="ov-card ov-vers">
+    <div><b>1.04</b>Kamikaze-Modus: Spielkapital je Monat oder Tag, Stopp je Periode (standardmäßig aus)</div>
+    <div><b>1.03</b>Zusatzfilter: ATR, Kaufman, Tick-Volumen und ADX</div>
+    <div><b>1.01</b>Risiko 2 % als Vorgabe</div></div>
+    <p class="ov-warn">Eigener Nachbau nach der Idee aus einem Trading-Livestream, kein Originalcode.</p></section>
+  <div style="height:40px"></div>
+</div>
+<script src="../../nav.js"></script>
+<script src="zoom.js"></script>
+</body>
+</html>

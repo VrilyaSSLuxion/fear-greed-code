@@ -4,7 +4,7 @@
 body{background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:14px;line-height:1.5;padding:18px 16px 80px;-webkit-font-smoothing:antialiased;min-height:100vh;
   background-image:radial-gradient(ellipse 80% 50% at 30% 0%,rgba(120,40,110,.18),transparent 70%)}
 a{color:inherit}
-.page{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.page{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
 h1{font-size:30px;font-weight:800;line-height:1.15}
 h1 span{color:var(--gold2)}
 h2{font-size:17px;font-weight:800;color:var(--gold2);margin:4px 0 10px;letter-spacing:.02em}
