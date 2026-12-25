@@ -1,4 +1,4 @@
-// Fear & Greed V27 – Hintergrund-Programm
+// Fear & Greed V28 – Hintergrund-Programm
 // V21: eine zentrale Website – www/ = Startseite, www/fear-greed/ = Fear & Greed (mit data/), www/heatmap/, www/tools/ … (Quelle: site/ und site/www/)
 // Läuft unsichtbar, sammelt jede Minute (einstellbar) alle Daten (inkl. dauerhaftem Liquidations-Mitschnitt),
 // speichert den Verlauf, liefert die Seite unter http://localhost:8797 aus und verschickt Telegram-Alarme.
@@ -9,6 +9,7 @@ import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { TvBridge } from './collector/tvbridge.mjs';
 import { HmLevels, SIG_DEF, BT, tvText, sigText } from './collector/hmlevels.mjs';
+import { CandleStore } from './collector/candles.mjs';
 import { collect, vkey, BASE_VARIANTS, SRCS, WINS, longHistData, longHistLoad } from './collector/engine.mjs';
 import { heatBacktest } from './collector/heatbt.mjs';
 import { domRecord, domBacktest, domTrack } from './collector/btcdom.mjs';
@@ -413,6 +414,7 @@ function recOut() {
   for (const [k, o] of Object.entries(REC.h)) v[k] = Array.from({ length: 168 }, (_, i) => o[h0 + i * 3600e3] ?? null);
   return { h0, v };
 }
+const CANDLES = new CandleStore({ dir: path.join(DATA, 'candles'), log });
 function buildSite() {
   // gemeinsame Rechenlogik in die Seite einsetzen (Signale, Divergenz, Cluster, Alarm-Texte)
   const shared = fs.readFileSync(path.join(ROOT, 'collector', 'shared.mjs'), 'utf8').replace(/^export /gm, '');
@@ -421,6 +423,7 @@ function buildSite() {
   // V21: übrige Seiten der Website (Startseite, Reiter, gemeinsame Leiste nav.js/nav.css) und die Heatmap unter /heatmap/
   try { fs.cpSync(path.join(ROOT, 'site', 'www'), WWW, { recursive: true }); } catch (e) { log('Website-Seiten nicht kopiert:', e.message); }
   try { fs.cpSync(path.join(ROOT, 'site', 'heatmap'), path.join(WWW, 'heatmap'), { recursive: true }); } catch (e) { log('Heatmap nicht kopiert:', e.message); }
+  CANDLES.copy(path.join(FGW, 'data', 'candles'));   // V28: gespeicherte Kerzen für das Backtest-Labor
   // V21b: lange Historie für die Heatmap-Seite (bis 1 Jahr Stundenwerte: Binance-Kerzen mit Volumen/Käufer-Volumen + Open Interest von Bybit in Dollar)
   try { const L = longHistData();
     if (L.kl.length && L.oi.length) { const oiM = new Map(L.oi);
@@ -462,7 +465,7 @@ function buildSite() {
 // Nach jedem Lauf wird der Ordner www als einzelner Commit auf den Zweig gh-pages geschoben (ohne Verlauf,
 // das Repository wächst also nicht). GitHub Pages zeigt diesen Zweig unter https://<name>.github.io/<repo>/.
 const PUB = path.join(DATA, 'publish');
-let lastPublish = null, publishError = null;
+let lastPublish = null, publishError = null, pubRuns = 0;
 const git = (args, cwd) => new Promise((res, rej) => execFile('git', args, { cwd, timeout: 180000, windowsHide: true },
   (e, so, se) => e ? rej(new Error(String(se || e.message).trim().split('\n').pop())) : res(so)));
 async function publish() {
@@ -470,16 +473,19 @@ async function publish() {
   if (c.publish === false || process.env.FG_NOPUBLISH) return;
   const repo = c.publishRepo || 'https://github.com/VrilyaSSLuxion/fear-greed.git';
   try {
-    fs.rmSync(PUB, { recursive: true, force: true });
+    // V28: Git-Ordner behalten – GitHub kennt den letzten Stand schon, es gehen nur geänderte Dateien über die Leitung
+    const keep = pubRuns > 0 && pubRuns % 40 !== 0 && fs.existsSync(path.join(PUB, '.git')); pubRuns++;
+    if (keep) { for (const e of fs.readdirSync(PUB)) if (e !== '.git') fs.rmSync(path.join(PUB, e), { recursive: true, force: true }); } else fs.rmSync(PUB, { recursive: true, force: true });
     fs.cpSync(WWW, PUB, { recursive: true });
     fs.writeFileSync(path.join(PUB, '.nojekyll'), '');
-    await git(['init', '-q', '-b', 'gh-pages'], PUB);
+    if (!keep) await git(['init', '-q', '-b', 'gh-pages'], PUB);
+    const has = keep && await git(['rev-parse', '-q', '--verify', 'HEAD'], PUB).then(() => true, () => false);
     await git(['add', '-A'], PUB);
-    await git(['-c', 'user.name=VrilyaSSLuxion', '-c', 'user.email=VrilyaSSLuxion@users.noreply.github.com', 'commit', '-q', '-m', 'Daten ' + new Date().toISOString()], PUB);
-    await git(['push', '-q', '-f', repo, 'gh-pages'], PUB);
+    await git(['-c', 'user.name=VrilyaSSLuxion', '-c', 'user.email=VrilyaSSLuxion@users.noreply.github.com', 'commit', '-q', ...(has ? ['--amend'] : []), '-m', 'Daten ' + new Date().toISOString()], PUB);
+    await git(['-c', 'http.postBuffer=157286400', '-c', 'http.version=HTTP/1.1', 'push', '-q', '-f', repo, 'gh-pages'], PUB);
     lastPublish = Date.now(); publishError = null;
     log('Online veröffentlicht');
-  } catch (e) { publishError = e.message; log('Veröffentlichen fehlgeschlagen:', e.message); }
+  } catch (e) { publishError = e.message; pubRuns = 0; log('Veröffentlichen fehlgeschlagen:', e.message); }
 }
 
 /* ---------- Selbstprüfung (05.12.2026): vergleicht jede Minute die Daten mit der Uhrzeit, repariert sich selbst
@@ -669,7 +675,7 @@ const server = http.createServer(async (req, res) => {
     if (b.rep && typeof b.rep === 'object') { c.rep = {}; for (const [k, v] of Object.entries(b.rep)) c.rep[k] = { iv: Math.min(1440, Math.max(0, +v.iv || 0)), max: Math.min(20, Math.max(1, +v.max || 1)) }; }
     saveCfg(c); send(res, 200, { ok: true }); if (b.recollect) run(); return;
   }
-  if (p === '/api/telegram/test' && req.method === 'POST') { try { await telegram('✅ Testnachricht vom Fear & Greed V27 – Alarme kommen hier an.'); return send(res, 200, { ok: true }); } catch (e) { return send(res, 400, { error: e.message }); } }
+  if (p === '/api/telegram/test' && req.method === 'POST') { try { await telegram('✅ Testnachricht vom Fear & Greed V28 – Alarme kommen hier an.'); return send(res, 200, { ok: true }); } catch (e) { return send(res, 400, { error: e.message }); } }
   if (p === '/api/telegram/chatid' && req.method === 'POST') {
     // Chat-ID automatisch finden: Nutzer schreibt dem Bot vorher eine Nachricht
     try {
@@ -691,11 +697,12 @@ const server = http.createServer(async (req, res) => {
 });
 server.on('error', e => { if (e.code === 'EADDRINUSE') { log(`Port ${PORT} belegt – das Programm läuft schon (http://localhost:${PORT}).`); process.exit(0); } throw e; });
 server.listen(PORT, '127.0.0.1', () => {
-  log(`Fear & Greed V27 läuft: http://localhost:${PORT}/fear-greed/`);
+  log(`Fear & Greed V28 läuft: http://localhost:${PORT}/fear-greed/`);
   buildSite();
   const loop = async () => { if (HT === 'hang' && !globalThis.__hung) { globalThis.__hung = 1; running = true; runStart = Date.now(); return; } await run(); lastLoopEnd = Date.now(); setTimeout(loop, iv().data * 60e3); };
   loop();
   setInterval(saveState, 60e3);
+  CANDLES.start();   // V28
   setTimeout(() => { let st = {}; try { st = JSON.parse(fs.readFileSync(HMSIG_PATH, 'utf8')); } catch { } HL.start(st); }, 20e3);   // erst nach dem Start der Hauptdaten
   setInterval(() => { try { healthCheck(); } catch (e) { log('Selbstprüfung:', e.message); } }, 60e3 * HS); setTimeout(onlineCheck, 4 * 60e3 * HS); setInterval(onlineCheck, 10 * 60e3);
 });
