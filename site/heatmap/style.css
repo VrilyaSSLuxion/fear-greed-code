@@ -204,3 +204,13 @@ html:has(body.chartmax) { overflow: hidden; }
 .toolbar { position: static; padding: 8px 10px; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
 .hmleg { margin-left: auto; }
 @media (max-width: 600px) { .toolbar { gap: 5px; padding: 6px; } .toolbar .seg button { padding: 5px 7px; font-size: 12px; } .tb { padding: 4px 10px; } .hmleg { display: none; } .chart-card { height: 78vh; } }
+
+/* V27: nächste Level und Signal */
+.lvsig { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 13px; line-height: 1.5; margin-bottom: 8px; } .lvsig.u { border-color: #2f9e6b; background: #12281f; } .lvsig.d { border-color: #b5404a; background: #2b1218; }
+.lvtp { display: grid; grid-template-columns: 52px 1fr auto; gap: 8px; } .lvtp.hit { opacity: .6; }
+.lvr { display: flex; align-items: center; gap: 8px; justify-content: space-between; font-size: 13px; padding: 3px 0; flex-wrap: wrap; } .lvr > span:first-child { white-space: nowrap; } .lvr .muted { margin-left: auto; font-size: 12px; } .lvr.u b { color: var(--gold); } .lvr.d b { color: #b79bff; }
+.lvr.p { border-block: 1px dashed var(--line); margin: 4px 0; padding: 5px 0; } .lvbell { background: none; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; padding: 2px 6px; font-size: 12px; }
+.lvset { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12.5px; margin: 6px 0; } .lvset input { width: 56px; background: #0e0817; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 3px 5px; } .lvdet { font-size: 12.5px; margin: 6px 0; } .lvdet summary { cursor: pointer; color: var(--gold); }
+#lvBox a { color: var(--gold); }
+/* V27: untere Leiste passt aufs Handy (vorher ragte sie rechts über den Rand) */
+@media (max-width: 600px) { .b-liq { flex: 1 1 100%; min-width: 0; max-width: 100%; } .b-liq-row { gap: 4px; white-space: nowrap; } .b-liq-row .longs, .b-liq-row .shorts { font-size: clamp(13px, 4.4vw, 18px); } .b-liq-row .unit, .b-liq-row .lbl { font-size: 9px; letter-spacing: 0; } .b-liq-row .vs { margin: 0 2px; } .toasts { max-width: calc(100vw - 20px); } }

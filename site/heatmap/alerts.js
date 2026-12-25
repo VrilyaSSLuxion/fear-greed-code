@@ -42,7 +42,7 @@ const Alerts = (() => {
       if (!Local.COINS.includes(a.coin)) throw new Error("Unbekannter Coin"); const v = +a.trigger.value; if (!(v > 0)) throw new Error("Bitte einen Preis eingeben.");
       const al = { id: Math.random().toString(16).slice(2, 12), simple: true, coin: a.coin, direction: null, trigger: { type: "price", op: "cross", value: v }, repeat: !!a.repeat, entry: null, sl: null, tps: [], note: a.note || "",
         status: "armed", from: sideOf(a.coin, v), created: Date.now(), hits: [], result_r: null, history: [] };
-      alerts.unshift(al); save(); return al;
+      alerts.unshift(al); save(); if (window.lvSync) lvSync(al); return al;
     }
     const err = validate(a); if (err) throw new Error(err);
     const tps = a.tps.filter((x) => x).map(Number).sort((x, y) => (a.direction === "sell" ? y - x : x - y)).slice(0, 3);
@@ -54,8 +54,8 @@ const Alerts = (() => {
   }
   // Seite, auf der der Kurs gerade steht: Der Alarm löst aus, sobald der Kurs die Linie von dort aus erreicht
   const sideOf = (coin, v) => { const p = Local.model(coin).price; return !(p > 0) ? 0 : p < v ? -1 : 1; };
-  function move(id, v) { const a = alerts.find((x) => x.id === id); if (a) { a.trigger.value = +v; a.from = sideOf(a.coin, +v); save(); } }
-  function rearm(id) { const a = alerts.find((x) => x.id === id); if (a) { a.status = "armed"; a.from = sideOf(a.coin, a.trigger.value); save(); } }
+  function move(id, v) { const a = alerts.find((x) => x.id === id); if (a) { a.trigger.value = +v; a.from = sideOf(a.coin, +v); save(); if (window.lvSync) lvSync(a); } }
+  function rearm(id) { const a = alerts.find((x) => x.id === id); if (a) { a.status = "armed"; a.from = sideOf(a.coin, a.trigger.value); save(); if (window.lvSync) lvSync(a); } }
   function simpleHit(a, price) {
     const v = a.trigger.value; if (!a.from) { a.from = price < v ? -1 : 1; save(); return; }
     if (a.from < 0 ? price < v : price > v) return;
@@ -63,7 +63,7 @@ const Alerts = (() => {
     const up = a.from < 0; a.triggered_at = Date.now(); a.from = -a.from; if (!a.repeat) a.status = "closed"; a.history.push({ t: a.triggered_at, text: "Preis erreicht" }); save();
     notify(`🔔 ${a.coin} ${fmt(v)} erreicht`, `Kurs ${up ? "steigt" : "fällt"} auf ${fmt(price)}${a.note ? "\n" + a.note : ""}`, a.id);
   }
-  function remove(id) { alerts = alerts.filter((a) => a.id !== id); save(); return { ok: true }; }
+  function remove(id) { alerts = alerts.filter((a) => a.id !== id); save(); if (window.lvSync) lvSync(null, id); return { ok: true }; }
 
   function suggest(coin, direction) {
     const m = Local.model(coin), p = m.price;
@@ -130,5 +130,9 @@ const Alerts = (() => {
     for (const a of alerts) if (a.coin === coin && a.status === "armed" && a.trigger.type === "big_order" && b.side === a.direction && b.usd >= +(a.trigger.min_usd || 0))
       trigger(a, b.price, `Große ${a.direction === "buy" ? "Kauf" : "Verkaufs"}order ${fmtUsd(b.usd)}`);
   }
-  return { list: () => alerts, create, remove, move, rearm, suggest, onPrice, onMinute, onLiquidation, onBubble, telegram, setTelegram, test: () => notify("Test-Alarm", "Telegram und Browser-Meldungen funktionieren.") };
+  // V27: Abgleich mit dem Programm auf dem PC (dort laufen die BTC-Preis-Alarme weiter, auch wenn die Seite zu ist)
+  function merge(srv) { const M = new Map(srv.map((x) => [x.id, x])); alerts = alerts.filter((a) => !a.srv || M.has(a.id));
+    for (const a of alerts) { const x = M.get(a.id); if (x && x.fired && a.status === "armed") { a.status = "closed"; a.triggered_at = x.fired; a.history.push({ t: x.fired, text: "Preis erreicht" }); } }
+    for (const x of srv) if (!alerts.some((a) => a.id === x.id)) alerts.unshift({ id: x.id, simple: true, srv: true, coin: "BTC", direction: null, trigger: { type: "price", op: "cross", value: x.v }, repeat: x.repeat, entry: null, sl: null, tps: [], note: "", status: x.fired ? "closed" : "armed", triggered_at: x.fired, from: x.from, created: x.t, hits: [], result_r: null, history: [] }); save(); }
+  return { merge, save, list: () => alerts, create, remove, move, rearm, suggest, onPrice, onMinute, onLiquidation, onBubble, telegram, setTelegram, test: () => notify("Test-Alarm", "Telegram und Browser-Meldungen funktionieren.") };
 })();

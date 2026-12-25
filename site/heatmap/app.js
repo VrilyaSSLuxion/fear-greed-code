@@ -232,6 +232,7 @@ function drawLevelLines(r) {
     a.tps.forEach((t, k) => lines.push({ p: t, col: COLORS.green, alpha: 0.9, dash: [6, 3], kind: "tp", a,
       tag: `TP${k + 1}` + (a.hits.includes(`TP${k + 1}`) ? " ✓" : "") }));
   }
+  lines.push(...lvLines());
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, S.W, r.h); ctx.clip();
   for (const L of lines) {
     const y = Math.round(yOf(L.p)) + 0.5; if (y < 0 || y > r.h) continue;
@@ -547,7 +548,7 @@ function setup() {
   $("layerChips").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return;
     b.classList.toggle("on"); S.layers[b.dataset.layer] = b.classList.contains("on"); draw(); });
   const sel = $("coinSelect"); sel.innerHTML = S.meta.coins.map((c) => `<option>${c}</option>`).join("");
-  sel.addEventListener("change", () => { S.coin = sel.value; S.data = null; $("loading").style.display = "grid"; loadState(); loadChart(true); });
+  sel.addEventListener("change", () => { S.coin = sel.value; S.data = null; $("loading").style.display = "grid"; loadState(); loadChart(true); renderLv(); });
   $("zoomIn").onclick = () => { gxZoomX(0.75, plotRect().w * 0.85); gxDone(); };
   $("zoomOut").onclick = () => { gxZoomX(1.33, plotRect().w * 0.85); gxDone(); };
   $("autoBtn").onclick = () => { gxAuto(!S.autoY); gxDone(); };
@@ -661,7 +662,7 @@ function connectWs() {
   await loadState();
   await loadChart(true);
   loadAlerts();
-  connectWs();
+  connectWs(); setupLevels();
   setInterval(loadState, 10000);
   setInterval(draw, 1000); // Kerzen-Countdown
   setInterval(() => loadChart(), 60000);

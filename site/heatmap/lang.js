@@ -24,7 +24,7 @@
     'Aktueller Kurs (Binance Futures)': ['Current price (Binance futures)', 'السعر الحالي (Binance)'],
     'Liquidationen der letzten 24 Stunden (Binance, vom PC-Programm gezählt)': ['Liquidations of the last 24 hours (Binance, counted by the PC program)', 'تصفيات آخر 24 ساعة'],
     'alle Börsen': ['all exchanges', 'كل البورصات'], '24 Std.': ['24 h', '24 ساعة'], '3 Tage': ['3 days', '3 أيام'], '7 Tage': ['7 days', '7 أيام'], '30 Tage': ['30 days', '30 يوماً'], '6 Monate': ['6 months', '6 أشهر'],
-    'Ganze Ansicht': ['Full view', 'العرض الكامل'], 'Lade Daten …': ['Loading data …', 'جارٍ تحميل البيانات …'], 'Stärkste Zonen jetzt': ['Strongest zones now', 'أقوى المناطق الآن'],
+    'Ganze Ansicht': ['Full view', 'العرض الكامل'], 'Lade Daten …': ['Loading data …', 'جارٍ تحميل البيانات …'], 'Nächste Level und Signal': ['Next levels and signal', 'المستويات التالية والإشارة'], 'Lade Level …': ['Loading levels …', 'جارٍ تحميل المستويات …'], 'Stärkste Zonen jetzt': ['Strongest zones now', 'أقوى المناطق الآن'],
     'Einstellungen': ['Settings', 'الإعدادات'], 'Hebel': ['Leverage', 'الرافعة'], 'Seite': ['Side', 'الجانب'], 'Nur neu eröffnete Positionen': ['Newly opened positions only', 'المراكز المفتوحة حديثاً فقط'],
     'Alle': ['All', 'الكل'], 'Echte Positionen Hyperliquid': ['Real Hyperliquid positions', 'مراكز Hyperliquid الحقيقية'], 'Aus': ['Off', 'إيقاف'], 'An': ['On', 'تشغيل'], 'Einblenden': ['Show', 'إظهار'],
     'Ebenen': ['Layers', 'الطبقات'], 'Volumenprofil': ['Volume profile', 'ملف الحجم'], 'Orderbuch-Wände': ['Order book walls', 'جدران دفتر الأوامر'], 'Raster im Chart': ['Grid in chart', 'الشبكة في الرسم'],
