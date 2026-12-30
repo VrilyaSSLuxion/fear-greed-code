@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spiele · VrilyaSS</title>
+<meta name="description" content="Eigene Spiele direkt im Browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='9' width='28' height='15' rx='7' fill='%23f6c453'/%3E%3Cpath d='M9 13v7M5.5 16.5h7' stroke='%23160b1b' stroke-width='2.5'/%3E%3Ccircle cx='22' cy='16.5' r='2.5' fill='%23160b1b'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../links.css">
+<link rel="stylesheet" href="../nav.css">
+<style>
+.game{border:2px solid var(--frame,#fff);border-radius:16px;background:var(--panel);overflow:hidden}
+.hero{display:block;aspect-ratio:21/9;background:center/cover}
+.gb{padding:18px 20px 20px;display:grid;gap:14px}
+.gb h2{font-size:26px;margin:0}
+.gb p{color:#d9cfe2;max-width:780px;font-size:15px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btns a{border:2px solid var(--frame,#fff);border-radius:10px;padding:10px 18px;font-weight:800;text-decoration:none}
+.btns a.go{background:var(--gold2);color:#160b1b;border-color:var(--gold2)}
+.btns a:hover{border-color:var(--gold2)}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.shots img{width:100%;border-radius:10px;border:1.5px solid var(--line2);display:block}
+.shots span{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+@media(max-width:640px){.shots{grid-template-columns:1fr}.hero{aspect-ratio:16/9}}
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="apptabs" id="siteNav" data-page="spiele"></nav>
+  <header><h1 id="h"></h1><p class="lead" id="lead"></p></header>
+  <section class="game"><a class="hero" id="heroA" href="https://vrilyassluxion.github.io/snowboard/" aria-label="Snowboard" style="background-image:url(img/dorf.jpg)"></a>
+    <div class="gb"><h2>🏂 Snowboard</h2><p id="d"></p><div class="btns" id="b"></div><div class="shots" id="s"></div></div></section>
+  <footer id="lpFoot"></footer>
+</div>
+<!-- 27.12.2026: Bereich „Spiele“ (EN Games). Texte je Sprache in T. -->
+<script>
+const U = 'https://vrilyassluxion.github.io/snowboard/', R = 'https://github.com/VrilyaSSLuxion/snowboard';
+const T = {
+  de: { h: 'Meine <span>Spiele</span>', lead: 'Selbst gebaute Spiele, die direkt im Browser laufen. Ohne Anmeldung, kostenlos.', d: 'Neun Strecken vom Gipfel bis in die Großstadt: Tricks, Rails, Boost, Wingsuit, eine Lawine im Nacken und versteckte Tunnel. Mit Tastatur, PS4-Controller oder Touch, dazu Grafikstufen für schwache bis starke PCs.', b: ['▶ Jetzt spielen', '⬇ Für den PC herunterladen', 'GitHub ↗'], s: ['Großstadt bei Nacht', 'Abendwald', 'Große Schlucht'], f: '© VrilyaSS' },
+  en: { h: 'My <span>games</span>', lead: 'Home-made games that run right in the browser. No sign-up, free.', d: 'Nine tracks from the summit down to the city: tricks, rails, boost, wingsuit, an avalanche on your heels and hidden tunnels. Keyboard, PS4 controller or touch, with graphics presets for slow to fast PCs.', b: ['▶ Play now', '⬇ Download for PC', 'GitHub ↗'], s: ['City at night', 'Evening forest', 'Great canyon'], f: '© VrilyaSS' },
+  ar: { h: '<span>ألعابي</span>', lead: 'ألعاب من صنعي تعمل مباشرة في المتصفح، مجاناً وبدون تسجيل.', d: 'تسعة مسارات من القمة إلى المدينة: حركات وقضبان وبدلة طيران وانهيار ثلجي وأنفاق سرية.', b: ['▶ العب الآن', '⬇ تنزيل للكمبيوتر', 'GitHub ↗'], s: ['المدينة ليلاً', 'غابة المساء', 'الوادي الكبير'], f: '© VrilyaSS' }
+};
+const $ = i => document.getElementById(i);
+function draw() {
+  const l = window.SITE_LANG || 'de', t = T[l]; document.documentElement.lang = l; document.body.dir = l === 'ar' ? 'rtl' : 'ltr';
+  $('h').innerHTML = t.h; $('lead').textContent = t.lead; $('d').textContent = t.d; $('lpFoot').textContent = t.f;
+  $('b').innerHTML = `<a class="go" href="${U}">${t.b[0]}</a><a href="${U}download/Snowboard-v2.html" download>${t.b[1]}</a><a href="${R}" target="_blank" rel="noopener">${t.b[2]}</a>`;
+  $('s').innerHTML = ['stadt', 'wald', 'schlucht'].map((n, i) => `<div><img src="img/${n}.jpg" alt="${t.s[i]}"><span>${t.s[i]}</span></div>`).join('');
+}
+window.addEventListener('sitelang', draw); addEventListener('DOMContentLoaded', draw);
+</script>
+<script src="../nav.js"></script>
+</body>
+</html>

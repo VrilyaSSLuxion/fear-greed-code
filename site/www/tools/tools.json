@@ -2,6 +2,375 @@
  "info": "Einträge der Seite Trading Tools. category: metatrader | tradingview | desktop. status: download | invite | market | free | soon | private. Neueste Version zuerst.",
  "items": [
   {
+   "id": "vumanchu-cipher-b-mt5",
+   "category": "metatrader",
+   "name": "VuManChu Cipher B",
+   "platform": "MT5",
+   "requires": "MetaTrader 5",
+   "status": "download",
+   "short": "BUY- und SELL-Signale, Divergenzen, Positions-Boxen und Backtest direkt im MT5-Chart. Neu in V14: Trend-Filter, zum Beispiel mit der EMA 200 vom 4h-Chart, und Fenster zum Minimieren.",
+   "created": "2026-12-29",
+   "updated": "2026-12-30",
+   "tags": [
+    "vumanchu",
+    "cipher b",
+    "mt5",
+    "metatrader",
+    "indikator",
+    "wavetrend",
+    "divergenz",
+    "ema",
+    "filter",
+    "backtest"
+   ],
+   "description": [
+    "VuManChu Cipher B als eigene Fassung für MetaTrader 5. Die Welle mit Money Flow, RSI und Stochastik läuft im unteren Fenster, die Signale stehen als Labels im Preis-Chart.",
+    "Zu jedem Signal zeichnet der Indikator eine Positions-Box mit Einstieg, Stop-Loss und Ziel. Das Dashboard rechnet für viele Chance-Risiko-Stufen aus, wie die Signale auf deinem Chart gelaufen wären, auch nach Gebühren.",
+    "Seit V14 lassen sich Signale filtern: nur in Richtung der EMA 200 vom 4h-Chart, dazu eine zweite EMA, Volumen-Spitzen, Absorptions-Muster, ADX und der Abstand zum Stop. Alle Filter sind am Anfang aus.",
+    "Ein verlässlicher Vorteil ist nicht nachgewiesen. Auf BTC im 15-Minuten-Chart stieg die Trefferquote beim Ziel 1:2 in einem Jahr mit beiden EMAs von 34,1 auf 37,7 %. Nach 0,05 % Gebühr je Seite blieb trotzdem ein Minus."
+   ],
+   "features": [
+    "Jede Signal-Art für Long und Short einzeln wählbar: Punkt klein, Punkt groß, Divergenz, Gold, Sommi",
+    "Trend-EMA einer höheren Zeitebene, voreingestellt EMA 200 vom 4h-Chart, dazu eine zweite EMA auf dem Chart",
+    "Filter für Volumen-Spitzen, Absorption (Näherung), ADX und zu nahe Stops, auf Wunsch als Punkte-Modus „X von 5“",
+    "Graues ✕ zeigt aussortierte Signale, der Grund steht im Tooltip",
+    "Dashboard und Backtest-Tabelle minimieren wie ein Windows-Fenster, die Welle unten mit einem Klick ausblenden",
+    "Fünf Stop-Loss-Arten, Positions-Boxen, Dashboard und Backtest-Tabelle je Signal",
+    "Alarme als Fenster, Push aufs Handy oder E-Mail",
+    "Alle Werte als Puffer für eigene Expert Advisors"
+   ],
+   "images": [
+    {
+     "src": "img/mt5/cipher-b-v14-karte.jpg",
+     "caption": "Infokarte V14"
+    },
+    {
+     "src": "img/mt5/cipher-b-v14-dashboard.jpg",
+     "caption": "Mit beiden EMA-Filtern: Dashboard mit Filter-Zeile, graue ✕ sind aussortierte BUY-Signale"
+    },
+    {
+     "src": "img/mt5/cipher-b-v14-ema-filter.jpg",
+     "caption": "Dashboard und Backtest-Tabelle minimiert, BTC 15 Minuten (ausgesuchtes Beispiel)"
+    }
+   ],
+   "downloads": [
+    {
+     "label": "VuManChu Cipher B V14 (EX5)",
+     "url": "https://github.com/VrilyaSSLuxion/VuManChu-Cipher-B-MT5/releases/download/v14/VuManChu-Cipher-B-V14.ex5",
+     "size": "295 KB"
+    },
+    {
+     "label": "Quellcode V14 (MQ5)",
+     "url": "https://github.com/VrilyaSSLuxion/VuManChu-Cipher-B-MT5/releases/download/v14/VuManChu-Cipher-B-V14.mq5",
+     "size": "179 KB"
+    }
+   ],
+   "links": [
+    {
+     "label": "Alle Versionen auf GitHub",
+     "url": "https://github.com/VrilyaSSLuxion/VuManChu-Cipher-B-MT5/releases",
+     "note": "Versionsverlauf"
+    },
+    {
+     "label": "Eigenes GitHub-Projekt",
+     "url": "https://github.com/VrilyaSSLuxion/VuManChu-Cipher-B-MT5",
+     "note": "Code + jede Version"
+    },
+    {
+     "label": "Original bei TradingView",
+     "url": "https://www.tradingview.com/script/Msm4SjwI-VuManChu-Cipher-B-Divergences/",
+     "note": "von VuManChu"
+    }
+   ],
+   "hints": [
+    "Einrichten: In MT5 auf Datei → Dateiordner öffnen klicken, die EX5-Datei nach MQL5\\Indicators legen, im Navigator „Indikatoren“ aktualisieren und in den Chart ziehen.",
+    "EMA 200 vom 4h-Chart einschalten: in den Einstellungen bei „Filter 1“ die Auswahl „Kurs über EMA: nur Long, darunter: nur Short“ nehmen. Für die zweite EMA dasselbe bei „Filter 2“.",
+    "MT5 baut 4h-Kerzen nach der Serverzeit des Brokers. Die EMA kann deshalb etwas anders liegen als bei TradingView.",
+    "Lizenz: Mozilla Public License 2.0. Vorlage von VuManChu, QQE-Filter nach Mihkel00. Keine Anlageberatung."
+   ],
+   "versions": [
+    {
+     "v": "14",
+     "date": "2026-12-30",
+     "notes": [
+      "Sechs Filter: Trend-EMA, zweite EMA, Volumen, Absorption, ADX, Stop-Abstand",
+      "Punkte-Modus und graue ✕ für aussortierte Signale",
+      "Knöpfe zum Minimieren der Tabellen und zum Ausblenden der Welle",
+      "Ohne Filter rechnet V14 genau wie V13"
+     ],
+     "downloads": [
+      {
+       "label": "EX5",
+       "url": "https://github.com/VrilyaSSLuxion/VuManChu-Cipher-B-MT5/releases/download/v14/VuManChu-Cipher-B-V14.ex5",
+       "size": "295 KB"
+      },
+      {
+       "label": "MQ5",
+       "url": "https://github.com/VrilyaSSLuxion/VuManChu-Cipher-B-MT5/releases/download/v14/VuManChu-Cipher-B-V14.mq5",
+       "size": "179 KB"
+      }
+     ]
+    },
+    {
+     "v": "13",
+     "date": "2026-12-29",
+     "notes": [
+      "Übertragung der TradingView-Fassung V13 nach MetaTrader 5",
+      "Welle, Divergenzen, Labels, Boxen, Dashboard, Backtest-Tabelle, Alarme"
+     ],
+     "downloads": [
+      {
+       "label": "EX5",
+       "url": "https://github.com/VrilyaSSLuxion/VuManChu-Cipher-B-MT5/releases/download/v13/VuManChu-Cipher-B-V13.ex5",
+       "size": "231 KB"
+      },
+      {
+       "label": "MQ5",
+       "url": "https://github.com/VrilyaSSLuxion/VuManChu-Cipher-B-MT5/releases/download/v13/VuManChu-Cipher-B-V13.mq5",
+       "size": "134 KB"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vumanchu-smc-kombi-mt5",
+   "category": "metatrader",
+   "name": "VuManChu + SMC Kombi",
+   "platform": "MT5",
+   "requires": "MetaTrader 5",
+   "status": "download",
+   "short": "Ein Signal gibt es nur, wenn VuManChu Cipher B und SMC Lite übereinstimmen. Neu in v2: erst muss der Kurs eine Supply- oder Demand-Zone anlaufen und sie muss halten, dann zählt das Signal.",
+   "created": "2026-12-29",
+   "updated": "2026-12-30",
+   "tags": [
+    "vumanchu",
+    "cipher b",
+    "smc",
+    "smart money",
+    "supply",
+    "demand",
+    "zone",
+    "bos",
+    "mt5",
+    "metatrader",
+    "indikator",
+    "ema",
+    "filter"
+   ],
+   "description": [
+    "Zwei Indikatoren in einem: VuManChu Cipher B löst aus, SMC Lite muss zustimmen. Zonen, Signale, Positions-Boxen und Tabellen stehen zusammen im Chart.",
+    "Voreingestellt ist „Standard“: Long nur, wenn in den letzten 5 Kerzen eine Demand-Zone berührt wurde, Short nur an einer Supply-Zone. Alternativ entscheiden der letzte BOS, die Struktur (HH + HL oder LH + LL) oder Mischungen daraus.",
+    "Neu ist das Preset „Erst Zone, dann Signal“: SMC Lite zeichnet eine Zone, der Kurs läuft sie von außen an, sie hält, und erst danach zählt ein BUY an der Demand-Zone oder ein SELL an der Supply-Zone.",
+    "Ein verlässlicher Vorteil ist nicht nachgewiesen. Die Zonen allein haben die Ergebnisse in unseren Rückrechnungen nicht verbessert, zusammen mit den beiden EMA-Filtern war es besser, dafür bleiben nur wenige Signale übrig."
+   ],
+   "features": [
+    "Preset oben in den Einstellungen: Standard, Erst Zone dann Signal, BOS, Struktur und Mischungen",
+    "Auf Wunsch nur beim ersten Anlaufen einer Zone",
+    "Angelaufene Zonen sind im Chart beschriftet: „DEMAND angelaufen, wartet auf Long“",
+    "Alle Filter aus VuManChu Cipher B V14, zum Beispiel die EMA 200 vom 4h-Chart",
+    "Dashboard und Backtest-Tabelle minimieren wie ein Windows-Fenster, die Welle unten mit einem Klick ausblenden",
+    "Tooltip an jedem Signal: warum SMC Lite zugestimmt hat",
+    "Positions-Boxen, Dashboard, Backtest-Tabelle und Alarme rechnen nur mit den gemeinsamen Signalen",
+    "Alle Werte als Puffer für eigene Expert Advisors"
+   ],
+   "images": [
+    {
+     "src": "img/mt5/kombi-v2-karte.jpg",
+     "caption": "Infokarte v2: die vier Schritte des neuen Presets"
+    },
+    {
+     "src": "img/mt5/kombi-v2-erst-zone.jpg",
+     "caption": "Erst Zone, dann Signal – Tabellen minimiert, Welle ausgeblendet (ausgesuchtes Beispiel, BTC 15 Minuten)"
+    },
+    {
+     "src": "img/mt5/kombi-v2-offen.jpg",
+     "caption": "Derselbe Chart mit offenem Dashboard, Backtest-Tabelle und Welle"
+    },
+    {
+     "src": "img/mt5/kombi-v2-einstellungen.jpg",
+     "caption": "Das Preset steht ganz oben in den Einstellungen"
+    }
+   ],
+   "downloads": [
+    {
+     "label": "VuManChu + SMC Kombi v2 (EX5)",
+     "url": "https://github.com/VrilyaSSLuxion/VuManChu-Cipher-B-MT5/releases/download/kombi-v2/VuManChu-SMC-Kombi-v2.ex5",
+     "size": "330 KB"
+    },
+    {
+     "label": "Quellcode v2 (MQ5)",
+     "url": "https://github.com/VrilyaSSLuxion/VuManChu-Cipher-B-MT5/releases/download/kombi-v2/VuManChu-SMC-Kombi-v2.mq5",
+     "size": "203 KB"
+    }
+   ],
+   "links": [
+    {
+     "label": "Alle Versionen auf GitHub",
+     "url": "https://github.com/VrilyaSSLuxion/VuManChu-Cipher-B-MT5/releases",
+     "note": "Versionsverlauf"
+    },
+    {
+     "label": "Eigenes GitHub-Projekt",
+     "url": "https://github.com/VrilyaSSLuxion/VuManChu-Cipher-B-MT5",
+     "note": "Code + jede Version"
+    }
+   ],
+   "hints": [
+    "Einrichten: In MT5 auf Datei → Dateiordner öffnen klicken, die EX5-Datei nach MQL5\\Indicators legen, im Navigator „Indikatoren“ aktualisieren und in den Chart ziehen.",
+    "VuManChu Cipher B und SMC Lite müssen nicht extra geladen sein, beide stecken schon drin.",
+    "Neues Preset einschalten: in den Einstellungen ganz oben „Erst Zone, dann Signal“ wählen.",
+    "Lizenz: Mozilla Public License 2.0. Vorlagen von VuManChu und Pmgjiv (FluidTrades - SMC Lite). Keine Anlageberatung."
+   ],
+   "versions": [
+    {
+     "v": "2",
+     "date": "2026-12-30",
+     "notes": [
+      "Preset „Erst Zone, dann Signal“",
+      "Alle Filter aus Cipher B V14",
+      "Knöpfe zum Minimieren der Tabellen und zum Ausblenden der Welle",
+      "Mit „Standard“ und ohne Filter rechnet v2 genau wie v1"
+     ],
+     "downloads": [
+      {
+       "label": "EX5",
+       "url": "https://github.com/VrilyaSSLuxion/VuManChu-Cipher-B-MT5/releases/download/kombi-v2/VuManChu-SMC-Kombi-v2.ex5",
+       "size": "330 KB"
+      },
+      {
+       "label": "MQ5",
+       "url": "https://github.com/VrilyaSSLuxion/VuManChu-Cipher-B-MT5/releases/download/kombi-v2/VuManChu-SMC-Kombi-v2.mq5",
+       "size": "203 KB"
+      }
+     ]
+    },
+    {
+     "v": "1",
+     "date": "2026-12-29",
+     "notes": [
+      "Signal nur, wenn beide übereinstimmen: Zone, BOS oder Struktur"
+     ],
+     "downloads": [
+      {
+       "label": "EX5",
+       "url": "https://github.com/VrilyaSSLuxion/VuManChu-Cipher-B-MT5/releases/download/kombi-v1/VuManChu-SMC-Kombi-v1.ex5",
+       "size": "263 KB"
+      },
+      {
+       "label": "MQ5",
+       "url": "https://github.com/VrilyaSSLuxion/VuManChu-Cipher-B-MT5/releases/download/kombi-v1/VuManChu-SMC-Kombi-v1.mq5",
+       "size": "155 KB"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "btc-realized-price-mt5",
+   "category": "metatrader",
+   "name": "BTC Realized Price",
+   "platform": "MT5",
+   "requires": "MetaTrader 5, Symbol BTCUSD",
+   "status": "download",
+   "short": "Wo liegt der Einstandspreis des ganzen Bitcoin-Marktes? Indikator mit BUY und SELL, 10 Zyklus-Indikatoren und Boden-Wahrscheinlichkeit, dazu ein Expert Advisor. Die Historie ab 2010 ist eingebaut.",
+   "created": "2026-12-30",
+   "updated": "2026-12-30",
+   "tags": [
+    "realized price",
+    "bitcoin",
+    "btc",
+    "mt5",
+    "metatrader",
+    "indikator",
+    "expert advisor",
+    "ea",
+    "on-chain",
+    "mvrv",
+    "zyklus",
+    "boden",
+    "200 wochen"
+   ],
+   "description": [
+    "Der Realized Price ist der Durchschnittspreis, zu dem alle Bitcoin zuletzt bewegt wurden. Fiel der Kurs darunter, waren das bisher die großen Zyklus-Böden.",
+    "Der Indikator zeichnet den Realized Price in den Tages-, Wochen- oder Monatschart, markiert jede Kreuzung mit Datum und Preis und zeigt im Dashboard, wie viele von 10 Zyklus-Indikatoren gerade für einen Boden sprechen.",
+    "Der Expert Advisor handelt genau diese Kreuzungen. Dazu kommt ein kleiner Dienst, der jeden Tag den neuen Wert aus dem Internet holt, denn MT5 selbst hat keine On-Chain-Daten.",
+    "Ehrlich zum Backtest: Von 2015 bis 2026 wurden im Tageschart aus 10.000 $ rund 512.000 $. Einfaches Halten hätte mit denselben Kosten rund 988.000 $ gebracht."
+   ],
+   "features": [
+    "Realized Price ab 2010 fest eingebaut, neue Tage kommen automatisch dazu",
+    "BUY und SELL bei jeder Kreuzung, mit Datum und Preis direkt am Signal",
+    "Dashboard mit 10 Zyklus-Indikatoren und Boden-Wahrscheinlichkeit in %, per Klick einklappbar",
+    "Rote Kapitulationszone, 200-Wochen-MA und grüner Hintergrund bei hoher Boden-Wahrscheinlichkeit",
+    "Backtest der Kreuzungen: kurze Dips, nachhaltige Brüche, tiefster Stand je Zyklus",
+    "Expert Advisor mit 3 Einstiegs-Modi, Stop-Loss, Take-Profit nach MVRV und 3 Arten der Positionsgröße",
+    "Alarme als Fenster, Push aufs Handy, E-Mail oder Ton"
+   ],
+   "images": [
+    {
+     "src": "realized-price/img/mt5-1w.jpg",
+     "caption": "Wochenchart: Dashboard oben, Tafel des Expert Advisors unten links"
+    },
+    {
+     "src": "realized-price/img/mt5-1d-2022.jpg",
+     "caption": "Tageschart 2022: Datum und Preis stehen an jedem Signal"
+    },
+    {
+     "src": "realized-price/img/mt5-1m.jpg",
+     "caption": "Monatschart: alle Zyklen seit 2013"
+    }
+   ],
+   "downloads": [
+    {
+     "label": "Indikator, EA und Dienst (ZIP)",
+     "url": "https://github.com/VrilyaSSLuxion/BTC-RealizedPrice-CycleBottom-TradingView/releases/download/v4/BTC_RealizedPrice_MT5_v1.zip",
+     "size": "702 KB"
+    }
+   ],
+   "links": [
+    {
+     "label": "Ausführliche Seite",
+     "url": "realized-price/#mt5",
+     "note": "Bilder, Backtests, Signale"
+    },
+    {
+     "label": "Anleitung auf GitHub",
+     "url": "https://github.com/VrilyaSSLuxion/BTC-RealizedPrice-CycleBottom-TradingView/blob/main/MT5/README.md",
+     "note": "Installation und Einstellungen"
+    },
+    {
+     "label": "Alle Versionen auf GitHub",
+     "url": "https://github.com/VrilyaSSLuxion/BTC-RealizedPrice-CycleBottom-TradingView/releases",
+     "note": "auch für TradingView"
+    }
+   ],
+   "hints": [
+    "Einrichten: ZIP entpacken, in MT5 auf Datei → Dateiordner öffnen klicken, den Ordner MQL5 dort hineinkopieren und MT5 neu starten. Dann den Indikator auf einen BTCUSD-Chart ziehen.",
+    "Täglich neue Werte: unter Extras → Optionen → Experten die Adresse https://community-api.coinmetrics.io erlauben, danach im Navigator unter Dienste den Update-Dienst starten.",
+    "MT5-Wochenkerzen laufen von Sonntag bis Samstag, bei TradingView von Montag bis Sonntag. Wochen-Signale können deshalb abweichen.",
+    "Der Expert Advisor ist im Strategietester geprüft, aber noch nicht mit echten Orders. Bitte zuerst im Demokonto laufen lassen.",
+    "Daten: Coin Metrics Community Data (CC BY-NC 4.0, nicht kommerziell). Keine Anlageberatung."
+   ],
+   "versions": [
+    {
+     "v": "1",
+     "date": "2026-12-30",
+     "notes": [
+      "Erste Version für MetaTrader 5, gleiche Rechenlogik wie in TradingView",
+      "Indikator, Expert Advisor und Update-Dienst",
+      "Jeder Wert und jeder Tester-Trade gegen eine unabhängige Rechnung geprüft"
+     ],
+     "downloads": [
+      {
+       "label": "ZIP",
+       "url": "https://github.com/VrilyaSSLuxion/BTC-RealizedPrice-CycleBottom-TradingView/releases/download/v4/BTC_RealizedPrice_MT5_v1.zip",
+       "size": "702 KB"
+      }
+     ]
+    }
+   ]
+  },
+  {
    "id": "ticker",
    "category": "desktop",
    "name": "VrilyaSS Ticker",
