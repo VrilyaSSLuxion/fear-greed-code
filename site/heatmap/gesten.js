@@ -59,6 +59,8 @@ function gxOpenMenu(cx, cy, y) {
     if (a === "alarm") addPriceAlarm(p); else if (a === "reset") gxReset(); else if (a === "del") { Alerts.remove(hit.a.id); loadAlerts(); } else { if (document.body.classList.contains("chartmax")) gxMax(false); openAlertAt(a, p); } };
 }
 
+// V29: nächsten Klick nach dem Doppeltippen schlucken
+function gxEatClick() { const f = (e) => { e.preventDefault(); e.stopPropagation(); }; window.addEventListener("click", f, { capture: true, once: true }); setTimeout(() => window.removeEventListener("click", f, true), 450); }
 function gxMax(on) { const c = document.querySelector(".chart-card"), v = on == null ? !c.classList.contains("max") : on; c.classList.toggle("max", v); document.body.classList.toggle("chartmax", v); $("maxBtn").classList.toggle("on", v); size(); if (S.data && S.autoY) autoFitY(); draw(); }
 
 function setupGestures() {
@@ -110,7 +112,7 @@ function setupGestures() {
     if (D.zone === "alarm") { if (D.moved) { Alerts.move(D.al.id, D.al.trigger.value); loadAlerts(); } else if (S.mouse) draw(); return; }
     if (!D.moved && e.type === "pointerup") {
       if (D.zone === "plot" && S.activeInput) { const v = gxSnap(D.sy).p; S.activeInput.value = String(gxRound(v)).replace(".", ","); S.activeInput.dispatchEvent(new Event("input")); S.activeInput.focus(); return; }
-      if (touch) { const t = Date.now(), L = GX.lastTap; if (L && t - L.t < 320 && Math.hypot(L.x - D.sx, L.y - D.sy) < 30) { GX.lastTap = null; dbl(D.sx, D.sy); return; } GX.lastTap = { t, x: D.sx, y: D.sy }; S.mouse = S.mouse || D.zone !== "plot" ? null : { x: D.sx, y: D.sy }; draw(); }
+      if (touch) { const t = Date.now(), L = GX.lastTap; if (L && t - L.t < 320 && Math.hypot(L.x - D.sx, L.y - D.sy) < 30) { GX.lastTap = null; gxEatClick(); dbl(D.sx, D.sy); return; } GX.lastTap = { t, x: D.sx, y: D.sy }; S.mouse = S.mouse || D.zone !== "plot" ? null : { x: D.sx, y: D.sy }; draw(); }
       return; }
     // Schwung nach dem Loslassen (nur Finger)
     if (touch && D.zone === "plot" && D.tr.length > 2) { const T = D.tr, dt = Math.max(16, T[T.length - 1][0] - T[0][0]); let vx = T.reduce((s, q) => s + q[1], 0) / dt, vy = T.reduce((s, q) => s + q[2], 0) / dt, last = performance.now();
