@@ -17,6 +17,10 @@ S.grid = LS("hm_grid", "0") === "1"; S.inten = +LS("hm_inten", "1") || 1; S.prof
 // V21b: Farben und Linien des Volumenprofils (Kauf, Verkauf, POC, VAH/VAL, Deckkraft in/außerhalb der Value Area)
 const VPC = Object.assign({ up: "#2de0c8", dn: "#ff4d6d", poc: "#ffd36b", va: "#7aa7ff", vaL: true, ext: false, vaO: 0.4, oO: 0.18 }, (() => { try { return JSON.parse(LS("hm_vpc", "{}")) || {}; } catch (e) { return {}; } })());
 const BOTTOM_H = 28; let AXIS_W = 70, PROF_W = 150;   // V27: am Handy schmaler (siehe size)
+// V30: Auswahl bleibt im Browser; lm = Hebel zusammen ('sum') oder einzeln ('each'), ln = Level je Seite, le = Level je Hebel und Seite
+S.lm = LS("hm_lm", "sum") === "each" ? "each" : "sum"; S.ln = Math.min(8, Math.max(1, +LS("hm_ln", "5") || 5)); S.le = Math.min(4, Math.max(1, +LS("hm_le", "2") || 2));
+{ const a = LS("hm_levs", "").split(",").map(Number).filter((l) => S.levs.includes(l)); if (a.length) S.levs = a; const q = +LS("hm_since", "0"); if ([0, 240, 1440, 4320, 10080, 43200].includes(q)) S.since = q; }
+const LEVC = { 5: "#ff5fd2", 10: "#ffb23f", 25: "#ffe45c", 50: "#4fd8ff", 100: "#22d3a6" };
 // V22: alles, was im Chart gezeichnet wird, merkt sich seine Stelle – für die Erklärungen beim Drüberfahren
 const HIT = [];
 const TL = (de, en, ar) => { const l = window.SITE_LANG || "de"; return l === "en" ? en : l === "ar" ? (ar || en) : de; };
@@ -29,6 +33,7 @@ function fmtPrice(p) {
   const d = p >= 1000 ? 0 : p >= 1 ? 2 : 5;
   return p.toLocaleString("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d });
 }
+function fmtUsd1(v) { return v >= 1e6 && v < 1e7 ? (v / 1e6).toFixed(1).replace(".", ",") + " Mio. $" : fmtUsd(v); }
 function fmtUsd(v) {
   if (v == null || isNaN(v)) return "–";
   if (v >= 1e9) return (v / 1e9).toLocaleString("de-DE", { maximumFractionDigits: 2 }) + " Mrd. $";
@@ -99,7 +104,7 @@ async function loadChart(resetView) {
       const a = prev.candles.t, b = d.candles.t; let sh = 0; if (S.follow) sh = n - prevN; else if (b.length && a.length) { const k = b.indexOf(a[0]); sh = k >= 0 ? k : -Math.max(0, a.indexOf(b[0])); }
       S.view.x0 += sh; S.view.x1 += sh; }
     if (S.autoY) autoFitY(); gxLatestBtn();
-    renderZones(); renderNear(); renderLegend(); draw();
+    renderZones(); renderLv(); renderNear(); renderLegend(); draw();
   } catch (e) {
     $("loading").style.display = "grid"; $("loading").textContent = "Fehler: " + e.message;
     setTimeout(() => loadChart(resetView), 5000);
@@ -218,8 +223,9 @@ function drawNow() {
 // mit farbigem Preis-Label auf der Achse und Kerzen-Countdown unter dem aktuellen Preis.
 function drawLevelLines(r) {
   const d = S.data, right = r.w + PROF_W, lines = [];
-  for (const z of d.zones || []) lines.push({ p: z.price, col: z.side === "short" ? COLORS.gold : COLORS.violet, alpha: 0.7,
-    box: `${fmtPrice(z.price)} $ · ${fmtUsd(z.usd)}`, kind: "zone", z });
+  // V30: dieselben Level und Nummern wie in der Tabelle; ★ und durchgezogene Linie = stärkstes
+  const LVW = lvView(), lvBoxes = [];
+  for (const z of LVW.list) { const L = { p: z.p, col: z.lev ? LEVC[z.lev] : z.up ? COLORS.gold : COLORS.violet, alpha: z.top ? 0.95 : 0.6, w: z.top ? 2 : 1, dash: z.top ? null : [7, 5], kind: "zone", z, lbox: `${lvTag(z)} ${fmtPrice(z.p)} $ · ${fmtUsd1(z.usd)}` }; lines.push(L); lvBoxes.push(L); }
   if (S.hl) for (const z of d.hl_levels || []) lines.push({ p: z.price, col: COLORS.teal, alpha: 0.7, dash: [3, 4],
     box: `HL ${fmtPrice(z.price)} $ · ${fmtUsd(z.usd)}`, kind: "hl", z });
   for (const a of S.alerts) {
@@ -236,7 +242,7 @@ function drawLevelLines(r) {
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, S.W, r.h); ctx.clip();
   for (const L of lines) {
     const y = Math.round(yOf(L.p)) + 0.5; if (y < 0 || y > r.h) continue;
-    ctx.globalAlpha = L.alpha; ctx.strokeStyle = L.col; ctx.lineWidth = 1; ctx.setLineDash(L.dash || []);
+    ctx.globalAlpha = L.alpha; ctx.strokeStyle = L.col; ctx.lineWidth = L.w || 1; ctx.setLineDash(L.dash || []);
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(right, y); ctx.stroke();
   }
   ctx.globalAlpha = 1; ctx.setLineDash([]);
@@ -244,7 +250,7 @@ function drawLevelLines(r) {
   const py = Math.round(yOf(d.price)) + 0.5;
   ctx.setLineDash([4, 4]); ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(right, py); ctx.stroke(); ctx.setLineDash([]);
   // Boxen im Chart und Markierungen der Alarme
-  const placed = [];
+  const placed = lvPlace(r, lvBoxes, d.price);
   for (const L of lines) {
     const y = yOf(L.p); if (y < 10 || y > r.h - 10) continue;
     if (L.kind) HIT.push({ k: L.kind === "sal" ? "al" : "lvl", y, L, a: L.a });
@@ -259,6 +265,18 @@ function drawLevelLines(r) {
     label(right + 4, y, fmtPrice(L.p), L.col, L.col === "#ffffff" || L.col === COLORS.gold || L.col === COLORS.gold2 || L.col === COLORS.teal || L.col === COLORS.green ? "#0d0716" : "#fff"); }
   ctx.restore();
   priceLabel(right + 4, py, d.price);
+}
+// V30: Beschriftungen der Level so stapeln, dass sich nichts überdeckt (vom Kurs weg nach außen), mit Verbindungsstrich zur Linie; Level außerhalb des Bildes stehen klein am Rand
+function lvPlace(r, B, price) {
+  const py = yOf(price), used = [py], H = 23, out = { up: [], dn: [] };
+  for (const up of [true, false]) { const A = B.filter((L) => L.z.up === up).sort((a, b) => up ? a.p - b.p : b.p - a.p); let last = up ? py + 1 : py - 1; const V = [];
+    for (const L of A) { const y = yOf(L.p); if (y < 0 || y > r.h) { out[up ? "up" : "dn"].push(L); continue; } last = up ? Math.min(y, last - H) : Math.max(y, last + H); V.push([L, y, last]); }
+    // reicht der Platz nicht, wird von außen her zurückgeschoben
+    let lim = up ? (out.up.length ? 34 : 12) : r.h - (out.dn.length ? 34 : 12); for (let i = V.length - 1; i >= 0; i--) { V[i][2] = up ? Math.max(V[i][2], lim) : Math.min(V[i][2], lim); lim = V[i][2] + (up ? H : -H); }
+    for (const [L, y, yy] of V) { ctx.font = "bold 12px Inter, Segoe UI, sans-serif"; const w = ctx.measureText(L.lbox).width + 16, xR = r.w - 8; if (Math.abs(yy - y) > 1) { ctx.strokeStyle = L.col; ctx.globalAlpha = 0.8; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(xR - w - 14, y); ctx.lineTo(xR - w, yy); ctx.stroke(); ctx.globalAlpha = 1; }
+      ctx.fillStyle = "rgba(14,8,22,.92)"; roundRect(xR - w, yy - 11, w, 22, 6); ctx.fill(); ctx.strokeStyle = L.col; ctx.lineWidth = L.z.top ? 1.8 : 1; ctx.stroke(); ctx.fillStyle = L.col; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(L.lbox, xR - w + 8, yy + 0.5); used.push(yy); } }
+  for (const [k, y] of [["up", 13], ["dn", r.h - 13]]) if (out[k].length) { const n = r.w < 560 ? 2 : 4, t = (k === "up" ? "↑ " : "↓ ") + out[k].slice(0, n).map((L) => `${lvTag(L.z)} ${fmtPrice(L.p)}`).join("  ·  ") + (out[k].length > n ? "  …" : ""); ctx.font = "bold 11.5px Inter, Segoe UI, sans-serif"; const w = ctx.measureText(t).width + 16; ctx.fillStyle = "rgba(14,8,22,.92)"; roundRect(r.w - 8 - w, y - 10, w, 20, 6); ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = k === "up" ? COLORS.gold : COLORS.violet; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(t, r.w - w, y + 0.5); used.push(y); }
+  return used;
 }
 function countdown() {
   const sec = S.tf * 60, now = Date.now() / 1000;
@@ -423,7 +441,7 @@ function hoverInfo(r, m) {
       else box(b.side === "buy" ? TL("🟢 Große Market-Käufe", "🟢 Large market buys", "🟢 مشتريات سوقية كبيرة") : TL("🔴 Große Market-Verkäufe", "🔴 Large market sells", "🔴 مبيعات سوقية كبيرة"),
         `${fmtUsd(b.usd)} · Ø ${fmtPrice(b.price)} $<br>` + TL("Aggressive Trades in dieser Kerze (Binance, Trades ab der Bubble-Schwelle in den Einstellungen).", "Aggressive trades in this candle (Binance, trades above the bubble threshold in the settings).", "صفقات قوية في هذه الشمعة (Binance)."), b.side === "buy" ? COLORS.green : COLORS.red); }
     else if (h.k === "lvl" && h === lvl) { const L = h.L, z = L.z;
-      if (L.kind === "zone") box(TL(`🔥 Stärkste ${side(z.side)}-Liquidations-Zone`, `🔥 Strongest ${side(z.side)} liquidation zone`, "🔥 أقوى منطقة تصفية"), `≈ ${fmtUsd(z.usd)} @ ${fmtPrice(z.price)} $ (${z.dist_pct >= 0 ? "+" : ""}${z.dist_pct.toFixed(1).replace(".", ",")} %)<br>` + TL("Geschätzte offene Positionen, die hier liquidiert würden (Modell aus Open Interest und Hebel). Der Kurs läuft oft zu solchen Zonen – keine Garantie.", "Estimated open positions that would be liquidated here (model from open interest and leverage). Price often moves towards such zones – no guarantee.", "مراكز مفتوحة تقديرية ستُصفّى هنا (نموذج). لا ضمان."), L.col);
+      if (L.kind === "zone") box((z.top ? "★ " : "🔥 ") + TL(`Level ${lvTag(z)}`, `Level ${lvTag(z)}`, `المستوى ${lvTag(z)}`) + (z.top ? TL(z.lev ? ` (stärkstes bei ${z.lev}x)` : " (stärkstes dieser Seite)", z.lev ? ` (strongest at ${z.lev}x)` : " (strongest of this side)", " (الأقوى)") : ""), `≈ ${fmtUsd1(z.usd)} @ ${fmtPrice(z.p)} $ (${z.pct >= 0 ? "+" : ""}${z.pct.toFixed(1).replace(".", ",")} %)<br>` + TL(`Geschätzte offene ${z.up ? "Short" : "Long"}-Positionen, die hier liquidiert würden (Modell aus Open Interest und Hebel). Der Kurs läuft oft zu solchen Zonen – keine Garantie.`, `Estimated open ${z.up ? "short" : "long"} positions that would be liquidated here (model from open interest and leverage). Price often moves towards such zones – no guarantee.`, "مراكز مفتوحة تقديرية ستُصفّى هنا (نموذج). لا ضمان."), L.col);
       else if (L.kind === "hl") box(TL("🐋 Hyperliquid – echte Liquidationspreise", "🐋 Hyperliquid – real liquidation prices", "🐋 Hyperliquid – أسعار تصفية حقيقية"), `≈ ${fmtUsd(z.usd)} @ ${fmtPrice(z.price)} $<br>` + TL("Liquidationspreise der Positionen der größten Wallets auf Hyperliquid (öffentlich einsehbar).", "Liquidation prices of the positions of the largest wallets on Hyperliquid (public data).", "أسعار تصفية أكبر المحافظ على Hyperliquid."), L.col);
       else box(TL("🔔 Dein Alarm", "🔔 Your alert", "🔔 تنبيهك") + ` · ${L.tag}`, `${fmtPrice(L.p)} $` + (L.a ? ` · ${L.a.direction === "buy" ? TL("Kauf", "Buy", "شراء") : TL("Verkauf", "Sell", "بيع")} ${L.a.coin}` : ""), L.col); }
     else if (h.k === "plabel" && m.x >= h.x0 && m.x <= h.x1 && m.y >= h.y0 && m.y <= h.y1) box(TL("Aktueller Preis", "Current price", "السعر الحالي"), TL("Darunter: Zeit bis zum Schluss der laufenden Kerze.", "Below: time until the current candle closes.", "تحته: الوقت حتى إغلاق الشمعة."), "#fff");
@@ -469,17 +487,14 @@ function renderNear() {
     N.map((x) => { const tot = x.L + x.S || 1, pl = Math.round(x.L / tot * 100); return `<tr><td>±${x.k} %</td><td class="l">${fmtUsd(x.L)}</td><td class="s">${fmtUsd(x.S)}</td></tr><tr class="nbar"><td></td><td colspan="2"><div class="b-bar"><div class="b-bar-l" style="width:${pl}%"></div><div class="b-bar-s" style="width:${100 - pl}%"></div></div></td></tr>`; }).join("") + `</table>`;
 }
 // ---------------------------------------------------------------- Seitenleiste & Kopf
+// V30: die stärksten Level aus derselben Liste wie Chart und Tabelle (mit denselben Nummern)
 function renderZones() {
-  const el = $("zones"); const zs = S.data && S.data.zones || [];
-  if (!zs.length) { el.innerHTML = '<div class="muted small">Noch keine Zonen.</div>'; return; }
-  const p = S.data.price; let html = ""; let nowDone = false;
-  for (const z of zs) {
-    if (!nowDone && z.price < p) { html += `<div class="now">Preis ${fmtPrice(p)} $</div>`; nowDone = true; }
-    const sign = z.dist_pct >= 0 ? "+" : "";
-    html += `<div class="z"><div><div class="zp ${z.side}">${fmtPrice(z.price)} $</div><div class="zs">${z.side === "short" ? "Short" : "Long"}-Liquidationen · ${sign}${z.dist_pct.toFixed(1).replace(".", ",")} %</div></div><div class="zu">${fmtUsd(z.usd)} <button class="zal" data-zal="${z.price}" title="Alarm an dieser Zone">🔔</button></div></div>`;
-  }
-  if (!nowDone) html += `<div class="now">Preis ${fmtPrice(p)} $</div>`;
-  el.innerHTML = html;
+  const el = $("zones"), V = lvView(), pick = (up) => V.all.filter((z) => z.up === up).sort((a, b) => b.usd - a.usd).slice(0, 2), zs = [...pick(true), ...pick(false)].sort((a, b) => b.p - a.p);
+  if (!zs.length) { el.innerHTML = `<div class="muted small">${TL("Noch keine Zonen.", "No zones yet.", "لا مناطق بعد.")}</div>`; return; }
+  const p = S.data.price, now = `<div class="now">${TL("Preis", "Price", "السعر")} ${fmtPrice(p)} $</div>`; let html = "", done = false;
+  for (const z of zs) { if (!done && !z.up) { html += now; done = true; }
+    html += `<div class="z"><div><div class="zp ${z.up ? "short" : "long"}">${lvTag(z)} ${fmtPrice(z.p)} $</div><div class="zs">${z.up ? "Short" : "Long"}-${TL("Liquidationen", "liquidations", "تصفيات")} · ${z.pct >= 0 ? "+" : ""}${z.pct.toFixed(1).replace(".", ",")} %</div></div><div class="zu">${fmtUsd1(z.usd)} <button class="zal" data-zal="${z.p}" title="${TL("Alarm an dieser Zone", "Alert at this zone", "تنبيه")}">🔔</button></div></div>`; }
+  el.innerHTML = html + (done ? "" : now);
 }
 function renderState() {
   const s = S.state; if (!s) return;
@@ -536,15 +551,20 @@ function setup() {
   segHandler("tfSeg", "tf", (v) => { S.tf = +v; S.range = Math.min(S.tf * 3000, Math.max(S.range, S.tf * 200)); gxRangeBtn(); S.keepW = S.data ? S.view.x1 - S.view.x0 : 0; loadChart(true); });
   // V21b: lange Zeiträume brauchen größere Kerzen (höchstens ~2500 Kerzen) – Kerzengröße passt sich an
   segHandler("rangeSeg", "range", (v) => { S.range = +v; if (S.range / S.tf > 2500) { const ok = TFS.find((x) => S.range / x <= 2500) || 10080; S.tf = ok; document.querySelectorAll("#tfSeg button").forEach((b) => b.classList.toggle("on", +b.dataset.tf === ok)); } loadChart(true); });
-  segHandler("sinceChips", "since", (v) => { S.since = +v; loadChart(); });
+  segHandler("sinceChips", "since", (v) => { S.since = +v; LSset("hm_since", v); loadChart(); renderLv(); });
+  document.querySelectorAll("#sinceChips button").forEach((b) => b.classList.toggle("on", +b.dataset.since === S.since));
+  const lmShow = () => { document.querySelectorAll("#lmChips button").forEach((b) => b.classList.toggle("on", b.dataset.lm === S.lm)); $("lnSum").style.display = S.lm === "sum" ? "" : "none"; $("lnEach").style.display = S.lm === "each" ? "" : "none"; };
+  const lvAll = () => { renderZones(); renderLv(); draw(); };
+  $("lmChips").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.lm = b.dataset.lm; LSset("hm_lm", S.lm); lmShow(); lvAll(); }); lmShow();
+  for (const [id, k, key, mx] of [["lnIn", "ln", "hm_ln", 8], ["leIn", "le", "hm_le", 4]]) { const el = $(id); el.value = S[k]; el.addEventListener("change", () => { S[k] = Math.min(mx, Math.max(1, Math.round(+el.value) || S[k])); el.value = S[k]; LSset(key, String(S[k])); lvAll(); }); }
   segHandler("hlChips", "hl", (v) => { S.hl = v === "1"; draw(); });
-  $("levChips").innerHTML = S.meta.leverages.map((l) => `<button class="chip on" data-lev="${l}">${l}x</button>`).join("");
+  $("levChips").innerHTML = S.meta.leverages.map((l) => `<button class="chip${S.levs.includes(l) ? " on" : ""}" data-lev="${l}">${l}x</button>`).join("");
   $("levChips").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return;
     b.classList.toggle("on"); S.levs = [...$("levChips").querySelectorAll(".on")].map((x) => +x.dataset.lev);
-    if (!S.levs.length) { b.classList.add("on"); S.levs = [+b.dataset.lev]; } loadChart(); });
+    if (!S.levs.length) { b.classList.add("on"); S.levs = [+b.dataset.lev]; } LSset("hm_levs", S.levs.join(",")); loadChart(); renderLv(); });
   $("sideChips").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return;
     b.classList.toggle("on"); S.sides = [...$("sideChips").querySelectorAll(".on")].map((x) => x.dataset.side);
-    if (!S.sides.length) { b.classList.add("on"); S.sides = [b.dataset.side]; } loadChart(); });
+    if (!S.sides.length) { b.classList.add("on"); S.sides = [b.dataset.side]; } loadChart(); renderLv(); });
   $("layerChips").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return;
     b.classList.toggle("on"); S.layers[b.dataset.layer] = b.classList.contains("on"); draw(); });
   const sel = $("coinSelect"); sel.innerHTML = S.meta.coins.map((c) => `<option>${c}</option>`).join("");

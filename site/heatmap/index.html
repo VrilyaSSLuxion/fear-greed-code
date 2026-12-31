@@ -94,6 +94,12 @@
       <div class="card-title">Einstellungen</div>
       <div class="label">Hebel</div>
       <div class="chips" id="levChips" title="Welche Hebel ins Modell eingehen (5x … 100x)"></div>
+      <div class="label">Mehrere Hebel</div>
+      <div class="chips" id="lmChips">
+        <button class="chip2" data-lm="sum" title="Alle gewählten Hebel werden zusammengezählt – die großen Mengen (5x, 10x) gewinnen">Zusammen</button>
+        <button class="chip2" data-lm="each" title="Jeder gewählte Hebel behält seine eigenen Level – 100x verschwindet nicht, wenn 50x dazukommt">Einzeln</button>
+      </div>
+      <div class="lnums"><label id="lnSum"><span>Level je Seite</span> <input type="number" id="lnIn" min="1" max="8" step="1"></label><label id="lnEach"><span>Level je Hebel und Seite</span> <input type="number" id="leIn" min="1" max="4" step="1"></label></div>
       <div class="label">Seite</div>
       <div class="chips" id="sideChips">
         <button class="chip on" data-side="short" title="Liquidationspreise von Short-Positionen (liegen über dem Kurs)">Shorts</button>
@@ -102,9 +108,11 @@
       <div class="label">Nur neu eröffnete Positionen</div>
       <div class="chips" id="sinceChips" title="Nur Positionen zählen, die in diesem Zeitraum eröffnet wurden">
         <button class="chip2 on" data-since="0">Alle</button>
+        <button class="chip2" data-since="240">4 Std.</button>
         <button class="chip2" data-since="1440">24 Std.</button>
         <button class="chip2" data-since="4320">3 Tage</button>
         <button class="chip2" data-since="10080">7 Tage</button>
+        <button class="chip2" data-since="43200">30 Tage</button>
       </div>
       <div class="label">Echte Positionen Hyperliquid</div>
       <div class="chips" id="hlChips" title="Echte Liquidationspreise der größten Wallets auf Hyperliquid (türkis)">
@@ -228,6 +236,7 @@
 
 <div class="toasts" id="toasts"></div>
 <script src="engine.js"></script>
+<script src="kern.js"></script>
 <script src="alerts.js"></script>
 <script src="local.js"></script>
 <script src="gesten.js"></script>
