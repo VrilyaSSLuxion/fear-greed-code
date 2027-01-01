@@ -2,6 +2,689 @@
  "info": "Einträge der Seite Trading Tools. category: metatrader | tradingview | desktop. status: download | invite | market | free | soon | private. Neueste Version zuerst.",
  "items": [
   {
+   "id": "liquidation-levels-mt5",
+   "category": "metatrader",
+   "name": "Liquidation Levels",
+   "platform": "MT5",
+   "requires": "MetaTrader 5",
+   "status": "download",
+   "short": "Geschätzte Liquidations-Level für Bitcoin im MT5-Chart, mit Signalen, Stop und bis zu vier Zielen. Die MT5-Fassung des TradingView-Indikators V4.",
+   "created": "2027-01-01",
+   "updated": "2027-01-01",
+   "tags": [
+    "liquidation",
+    "level",
+    "heatmap",
+    "open interest",
+    "bitcoin",
+    "btc",
+    "hebel",
+    "mt5",
+    "metatrader",
+    "indikator",
+    "signale"
+   ],
+   "description": [
+    "Der Indikator schätzt aus dem Open Interest von Binance, bei welchen Kursen gehebelte Bitcoin-Positionen liquidiert würden. Die Level stehen als Boxen rechts von der aktuellen Kerze, orange über dem Kurs und lila darunter.",
+    "Berührt der Kurs ein Level und dreht dann um 1 %, zeigt der Indikator ein Signal mit Stop und bis zu vier Zielen. Er handelt nicht.",
+    "Läuft das Fear-&-Greed-Programm ab Version 30 auf demselben PC, zeigt er dessen Level. Sonst rechnet er selbst, dafür gibt es einen kleinen Dienst.",
+    "Ein Vorteil ist nicht nachgewiesen. In der Rückrechnung von August 2020 bis Dezember 2026 brachte die Regel nach Kosten im Schnitt −0,05 R je Trade, zufällige Level genauso."
+   ],
+   "features": [
+    "Hebel 5x bis 100x zusammen oder jeder einzeln, Zeitraum wählbar",
+    "▲1 und ▼1 sind die nächsten Level, ★ ist das stärkste",
+    "Positions-Box für das laufende Signal",
+    "Alte Signale bleiben sichtbar: Haken, X oder Boxen",
+    "Tabelle mit Quelle, Uhrzeit der Level und Statistik",
+    "Gleiche Level auf jeder Zeiteinheit",
+    "Alarme als Fenster, aufs Handy oder als Ton, ab Werk aus"
+   ],
+   "images": [
+    {
+     "src": "img/mt5/liquidation-levels-v1-programm.jpg",
+     "caption": "Alle Hebel zusammen, mit laufendem Signal"
+    },
+    {
+     "src": "img/mt5/liquidation-levels-v1-hebel.jpg",
+     "caption": "Jeder Hebel einzeln"
+    },
+    {
+     "src": "img/mt5/liquidation-levels-v1-hell.jpg",
+     "caption": "Helles Chart, alte Signale als Boxen"
+    }
+   ],
+   "downloads": [
+    {
+     "label": "Liquidation Levels V1 (EX5)",
+     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v1/VrilyaSS-Liquidation-Levels-MT5-V1.ex5",
+     "size": "108 KB"
+    },
+    {
+     "label": "Dienst für die Daten (EX5)",
+     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v1/VrilyaSS-Liq-Dienst.ex5",
+     "size": "15 KB"
+    },
+    {
+     "label": "Startdatei mit 190 Tagen Verlauf (CSV)",
+     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v1/VLL-BTC-H1.csv",
+     "size": "201 KB"
+    },
+    {
+     "label": "Quellcode Indikator (MQ5)",
+     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v1/VrilyaSS-Liquidation-Levels-MT5-V1.mq5",
+     "size": "46 KB"
+    },
+    {
+     "label": "Quellcode Dienst (MQ5)",
+     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v1/VrilyaSS-Liq-Dienst.mq5",
+     "size": "5 KB"
+    }
+   ],
+   "links": [
+    {
+     "label": "Alle Versionen auf GitHub",
+     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases",
+     "note": "Versionsverlauf"
+    },
+    {
+     "label": "Eigenes GitHub-Projekt",
+     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5",
+     "note": "Code + Anleitung"
+    },
+    {
+     "label": "V4 auf TradingView",
+     "url": "https://www.tradingview.com/script/7CIHjJG0/",
+     "note": "derselbe Indikator für TradingView"
+    }
+   ],
+   "hints": [
+    "Einrichten: In MT5 auf Datei → Dateiordner öffnen klicken. Der Indikator kommt nach MQL5\\Indicators, der Dienst nach MQL5\\Services, die Startdatei in den gemeinsamen Ordner Common\\Files (genauer Pfad in der Anleitung auf GitHub).",
+    "Für den Dienst unter Extras → Optionen → Expert Advisors WebRequest für https://fapi.binance.com erlauben, dann im Navigator starten. Der Internet-Abruf in MetaTrader selbst ist noch nicht getestet.",
+    "Nur für Bitcoin in Dollar, zum Beispiel BTCUSD.",
+    "Lizenz: Mozilla Public License 2.0. Die Level sind Schätzungen. Keine Anlageberatung."
+   ],
+   "versions": [
+    {
+     "v": "1",
+     "date": "2027-01-01",
+     "notes": [
+      "Erste Fassung für MetaTrader 5, entspricht V4 auf TradingView"
+     ],
+     "downloads": [
+      {
+       "label": "EX5",
+       "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v1/VrilyaSS-Liquidation-Levels-MT5-V1.ex5",
+       "size": "108 KB"
+      },
+      {
+       "label": "MQ5",
+       "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v1/VrilyaSS-Liquidation-Levels-MT5-V1.mq5",
+       "size": "46 KB"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gaussian-channel-mt5",
+   "category": "metatrader",
+   "name": "Gaussian Channel",
+   "platform": "MT5",
+   "requires": "MetaTrader 5",
+   "status": "download",
+   "short": "Trendkanal: Grün heißt aufwärts, rot heißt abwärts. BUY und SELL beim Farbwechsel, mit Positions-Boxen, Dashboard und Kerzen-Countdown. Neu in V2: vier weitere Signalarten, Filter und mehr Ausstiege. Dazu ein EA nur für Demo-Konten.",
+   "created": "2027-01-01",
+   "updated": "2027-01-01",
+   "tags": [
+    "gaussian channel",
+    "donovanwall",
+    "trendkanal",
+    "trendfolge",
+    "kanal",
+    "mt5",
+    "metatrader",
+    "indikator",
+    "ea",
+    "expert advisor",
+    "backtest"
+   ],
+   "description": [
+    "Umsetzung von „Gaussian Channel [DW]“ von DonovanWall für MetaTrader 5: geglättete Mittellinie mit zwei Bändern, Farben und Einstellungen wie im Original.",
+    "BUY kommt, wenn die Mittellinie nach oben dreht, SELL, wenn sie nach unten dreht. Ein Signal steht bei Kerzenschluss fest und verschwindet nicht mehr. Einstieg ist die Eröffnung der nächsten Kerze.",
+    "V2 bringt weitere Signalarten, Filter und Ausstiege mit. Alles ist ab Werk aus, dann sind die Signale gleich wie in V1.",
+    "Ein verlässlicher Vorteil ist nicht nachgewiesen. In der Rückrechnung ab August 2022 (Gold und BTC) waren mit festem Ziel 1:2 nur die beiden 4h-Charts im Plus. Mit Ausstieg beim nächsten Farbwechsel lief es besser, aber etwa drei von vier Trades verloren und das Plus kam aus wenigen großen Trends."
+   ],
+   "features": [
+    "BUY/SELL mit Stop und Ziel, alte Signale anklicken öffnet die Box",
+    "Dashboard mit Trend, Bändern und fünf weiteren Zeitebenen (V2)",
+    "Backtest-Tabelle im Chart vergleicht die Ausstiege",
+    "Knopfleiste: Kanal, Signale, Box und Zeit einzeln ausblenden",
+    "Countdown bis Kerzenschluss neben der laufenden Kerze",
+    "Filter für höhere Zeitebene, ADX, EMA und Volumen (V2)",
+    "Nachziehender Stop, drei Teilziele und Presets für Trendfolge (V2)",
+    "EA mit Stop bei jedem Trade, 0,5 % Risiko voreingestellt, handelt fest eingebaut nur auf Demo-Konten",
+    "Signale und Kanal als Puffer für eigene Expert Advisors"
+   ],
+   "images": [
+    {
+     "src": "img/mt5/gaussian-channel-v2-karte.jpg",
+     "caption": "Infokarte V2"
+    },
+    {
+     "src": "img/mt5/gaussian-channel-v2-btc.jpg",
+     "caption": "Bitcoin, 1 Stunde (Beispiel)"
+    }
+   ],
+   "downloads": [
+    {
+     "label": "Gaussian Channel V2 (EX5)",
+     "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/v2/Gaussian-Channel-V2.ex5",
+     "size": "144 KB"
+    },
+    {
+     "label": "Quellcode V2 (MQ5)",
+     "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/v2/Gaussian-Channel-V2.mq5",
+     "size": "83 KB"
+    },
+    {
+     "label": "EA V1, nur Demo-Konten (EX5)",
+     "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/ea-v1/Gaussian-Channel-EA-V1.ex5",
+     "size": "202 KB"
+    },
+    {
+     "label": "Quellcode EA V1 (MQ5)",
+     "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/ea-v1/Gaussian-Channel-EA-V1.mq5",
+     "size": "24 KB"
+    }
+   ],
+   "links": [
+    {
+     "label": "Alle Versionen auf GitHub",
+     "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases",
+     "note": "Versionsverlauf"
+    },
+    {
+     "label": "Eigenes GitHub-Projekt",
+     "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5",
+     "note": "Code + jede Version"
+    },
+    {
+     "label": "Original bei TradingView",
+     "url": "https://www.tradingview.com/script/WpVY7GKW/",
+     "note": "von DonovanWall"
+    }
+   ],
+   "hints": [
+    "Einrichten: In MT5 auf Datei → Dateiordner öffnen klicken, die EX5-Datei nach MQL5\\Indicators legen, im Navigator „Indikatoren“ aktualisieren und in den Chart ziehen.",
+    "Der EA kommt nach MQL5\\Experts. Der Indikator V2 steckt schon in seiner EX5-Datei.",
+    "Lizenz: Mozilla Public License 2.0. Vorlage von DonovanWall. Keine Anlageberatung."
+   ],
+   "versions": [
+    {
+     "v": "2",
+     "date": "2027-01-01",
+     "notes": [
+      "Vier weitere Signalarten, vier Filter",
+      "Nachziehender Stop, TP1 bis TP3, Presets",
+      "Mit Werkseinstellung gleiche Signale wie V1"
+     ],
+     "downloads": [
+      {
+       "label": "EX5",
+       "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/v2/Gaussian-Channel-V2.ex5",
+       "size": "144 KB"
+      },
+      {
+       "label": "MQ5",
+       "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/v2/Gaussian-Channel-V2.mq5",
+       "size": "83 KB"
+      }
+     ]
+    },
+    {
+     "v": "1",
+     "date": "2027-01-01",
+     "notes": [
+      "Kanal wie im Original",
+      "Dazu Signale, Boxen, Dashboard, Backtest-Tabelle, Countdown, Alarme"
+     ],
+     "downloads": [
+      {
+       "label": "EX5",
+       "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/v1/Gaussian-Channel-V1.ex5",
+       "size": "124 KB"
+      },
+      {
+       "label": "MQ5",
+       "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/v1/Gaussian-Channel-V1.mq5",
+       "size": "79 KB"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "slhtgh-macd-adx-mt5",
+   "category": "metatrader",
+   "name": "SlhTgh MACD ADX",
+   "platform": "MT5",
+   "requires": "MetaTrader 5",
+   "status": "download",
+   "short": "BUY und SELL aus einer MACD-Kreuzung, die der ADX bestätigt. Mit Stop, Ziel, Positions-Boxen, Dashboard und Kerzen-Countdown. Neu in V2: Trendfolge, Filter und MACD/ADX-Fenster. Dazu ein EA nur für Demo-Konten.",
+   "created": "2027-01-01",
+   "updated": "2027-01-01",
+   "tags": [
+    "slhtgh",
+    "macd",
+    "adx",
+    "trendfolge",
+    "ema",
+    "mt5",
+    "metatrader",
+    "indikator",
+    "ea",
+    "expert advisor",
+    "backtest"
+   ],
+   "description": [
+    "Umsetzung von „SlhTgh MACD ADX“ von slhtgh für MetaTrader 5, der Code der Vorlage stammt von Sascha Sambale.",
+    "BUY: Der MACD kreuzt die Signallinie nach oben, liegt unter null, und der ADX ist über 25. SELL gilt umgekehrt. Ein Signal steht bei Kerzenschluss fest und verschwindet nicht mehr.",
+    "V2 bringt Trendfolge, Filter und weitere Ausstiege mit. Alles ist ab Werk aus, dann sind die Signale gleich wie in V1.",
+    "Ein verlässlicher Vorteil ist nicht nachgewiesen. In der Rückrechnung ab August 2022 (Gold und BTC, Ziel 1:2) war die Werkseinstellung auf fünf von sechs Charts im Minus. Trendfolge war überall besser, das kleine Plus liegt aber im Bereich der normalen Schwankung."
+   ],
+   "features": [
+    "BUY/SELL mit Stop und Ziel, Klick auf ein altes Signal öffnet seine Box",
+    "Dashboard und Backtest-Tabelle im Chart, beide zum Minimieren",
+    "Knöpfe blenden BUY/SELL, Box und Countdown aus",
+    "MACD/ADX-Fenster unter dem Chart (V2)",
+    "Filter für höhere Zeitebene, EMA 200 und ADX-Richtung (V2)",
+    "Drei Stop-Arten, drei Teilziele oder Gegensignal als Ausstieg (V2)",
+    "Countdown bis Kerzenschluss neben der laufenden Kerze",
+    "EA mit Stop bei jedem Trade, 0,5 % Risiko voreingestellt, handelt fest eingebaut nur auf Demo-Konten",
+    "Signale als Puffer für eigene Expert Advisors"
+   ],
+   "images": [
+    {
+     "src": "img/mt5/slhtgh-macd-adx-v2-karte.jpg",
+     "caption": "Infokarte V2"
+    },
+    {
+     "src": "img/mt5/slhtgh-macd-adx-v2-btc.jpg",
+     "caption": "Bitcoin, 1 Stunde (Beispiel)"
+    },
+    {
+     "src": "img/mt5/slhtgh-macd-adx-v2-gold.jpg",
+     "caption": "Gold, 1 Stunde, mit MACD/ADX-Fenster (Beispiel)"
+    }
+   ],
+   "downloads": [
+    {
+     "label": "SlhTgh MACD ADX V2 (EX5)",
+     "url": "https://github.com/VrilyaSSLuxion/SlhTgh-MACD-ADX-MT5/releases/download/v2/SlhTgh-MACD-ADX-V2.ex5",
+     "size": "135 KB"
+    },
+    {
+     "label": "Quellcode V2 (MQ5)",
+     "url": "https://github.com/VrilyaSSLuxion/SlhTgh-MACD-ADX-MT5/releases/download/v2/SlhTgh-MACD-ADX-V2.mq5",
+     "size": "68 KB"
+    },
+    {
+     "label": "EA V1, nur Demo-Konten (EX5)",
+     "url": "https://github.com/VrilyaSSLuxion/SlhTgh-MACD-ADX-MT5/releases/download/ea-v1/SlhTgh-MACD-ADX-EA-V1.ex5",
+     "size": "191 KB"
+    },
+    {
+     "label": "Quellcode EA V1 (MQ5)",
+     "url": "https://github.com/VrilyaSSLuxion/SlhTgh-MACD-ADX-MT5/releases/download/ea-v1/SlhTgh-MACD-ADX-EA-V1.mq5",
+     "size": "22 KB"
+    }
+   ],
+   "links": [
+    {
+     "label": "Alle Versionen auf GitHub",
+     "url": "https://github.com/VrilyaSSLuxion/SlhTgh-MACD-ADX-MT5/releases",
+     "note": "Versionsverlauf"
+    },
+    {
+     "label": "Eigenes GitHub-Projekt",
+     "url": "https://github.com/VrilyaSSLuxion/SlhTgh-MACD-ADX-MT5",
+     "note": "Code + jede Version"
+    },
+    {
+     "label": "Original bei TradingView",
+     "url": "https://de.tradingview.com/script/6wmOjIVG-SlhTgh-MACD-ADX/",
+     "note": "von slhtgh"
+    }
+   ],
+   "hints": [
+    "Einrichten: In MT5 auf Datei → Dateiordner öffnen klicken, die EX5-Datei nach MQL5\\Indicators legen, im Navigator „Indikatoren“ aktualisieren und in den Chart ziehen.",
+    "Der EA kommt nach MQL5\\Experts. Der Indikator V2 steckt schon in seiner EX5-Datei.",
+    "Lizenz: Mozilla Public License 2.0. Vorlage von slhtgh, Code © Sascha Sambale. Keine Anlageberatung."
+   ],
+   "versions": [
+    {
+     "v": "2",
+     "date": "2027-01-01",
+     "notes": [
+      "Trendfolge, Filter, drei Stop-Arten",
+      "TP1 bis TP3, Gegensignal, MACD/ADX-Fenster",
+      "Mit Werkseinstellung gleiche Signale wie V1"
+     ],
+     "downloads": [
+      {
+       "label": "EX5",
+       "url": "https://github.com/VrilyaSSLuxion/SlhTgh-MACD-ADX-MT5/releases/download/v2/SlhTgh-MACD-ADX-V2.ex5",
+       "size": "135 KB"
+      },
+      {
+       "label": "MQ5",
+       "url": "https://github.com/VrilyaSSLuxion/SlhTgh-MACD-ADX-MT5/releases/download/v2/SlhTgh-MACD-ADX-V2.mq5",
+       "size": "68 KB"
+      }
+     ]
+    },
+    {
+     "v": "1",
+     "date": "2027-01-01",
+     "notes": [
+      "Signale der Vorlage",
+      "Dazu Boxen, Dashboard, Backtest-Tabelle, Countdown, Alarme"
+     ],
+     "downloads": [
+      {
+       "label": "EX5",
+       "url": "https://github.com/VrilyaSSLuxion/SlhTgh-MACD-ADX-MT5/releases/download/v1/SlhTgh-MACD-ADX-V1.ex5",
+       "size": "97 KB"
+      },
+      {
+       "label": "MQ5",
+       "url": "https://github.com/VrilyaSSLuxion/SlhTgh-MACD-ADX-MT5/releases/download/v1/SlhTgh-MACD-ADX-V1.mq5",
+       "size": "63 KB"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "trendlines-support-resistance-mt5",
+   "category": "metatrader",
+   "name": "Trendlines, Support & Resistance",
+   "platform": "MT5",
+   "requires": "MetaTrader 5",
+   "status": "download",
+   "short": "Zeichnet Trendlinien und Support/Resistance-Zonen von selbst und gibt BUY und SELL, wenn der Kurs sie bricht. Mit Positions-Boxen, Dashboard und Kerzen-Countdown. Neu in V2: drei weitere Signalarten und fünf Filter. Dazu ein EA nur für Demo-Konten.",
+   "created": "2026-12-31",
+   "updated": "2026-12-31",
+   "tags": [
+    "tsr",
+    "trendlinien",
+    "trendlines",
+    "support",
+    "resistance",
+    "zonen",
+    "ausbruch",
+    "retest",
+    "mt5",
+    "metatrader",
+    "indikator",
+    "ea",
+    "expert advisor",
+    "backtest"
+   ],
+   "description": [
+    "Umsetzung von „Trend Lines, Supports and Resistances“ von ismailcarlik für MetaTrader 5. Trendlinien verbinden die letzten drei Hochs oder Tiefs, Zonen liegen an markanten Hochs und Tiefs.",
+    "SELL kommt, wenn eine Kerze unter einem Support oder einer Aufwärtslinie schließt, BUY umgekehrt. Linien und Zonen zeigen den Stand von jetzt und verschwinden nach einem Bruch, Signale bleiben stehen.",
+    "V2 bringt Abprall, Fehlausbruch und Bruch mit Retest sowie Filter mit. Alles ist ab Werk aus, dann sind die Signale gleich wie in V1.",
+    "Ein verlässlicher Vorteil ist nicht nachgewiesen. In der Rückrechnung ab August 2022 (Gold und BTC, Ziel 1:2) war der Bruch von Support/Resistance mit dem Filter für die höhere Zeitebene am besten, aber nur knapp im Plus. Abprall und Fehlausbruch waren klar im Minus."
+   ],
+   "features": [
+    "BUY/SELL mit Stop und Ziel, Klick auf ein altes Signal öffnet seine Box",
+    "Knopfleiste: Linien, Signale, Box und Zeit einzeln ausblenden",
+    "Backtest-Tabelle vergleicht die Ausstiege und zeigt das Ergebnis je Signalart",
+    "Dashboard mit dem Trend von fünf weiteren Zeitebenen (V2)",
+    "Filter für höhere Zeitebene, ADX, EMA, Volumen und Berührungen (V2)",
+    "Stop hinter der Zone, Ziel an der nächsten Zone, drei Teilziele (V2)",
+    "Countdown bis Kerzenschluss neben der laufenden Kerze",
+    "EA mit Stop bei jedem Trade, 0,5 % Risiko voreingestellt, handelt fest eingebaut nur auf Demo-Konten",
+    "Signale als Puffer für eigene Expert Advisors"
+   ],
+   "images": [
+    {
+     "src": "img/mt5/tsr-v2-karte.jpg",
+     "caption": "Infokarte V2"
+    },
+    {
+     "src": "img/mt5/tsr-v2-btc.jpg",
+     "caption": "Bitcoin, 1 Stunde (Beispiel)"
+    }
+   ],
+   "downloads": [
+    {
+     "label": "Trendlines, Support & Resistance V2 (EX5)",
+     "url": "https://github.com/VrilyaSSLuxion/Trendlines-Support-Resistance-MT5/releases/download/v2/TSR-V2.ex5",
+     "size": "158 KB"
+    },
+    {
+     "label": "Quellcode V2 (MQ5)",
+     "url": "https://github.com/VrilyaSSLuxion/Trendlines-Support-Resistance-MT5/releases/download/v2/TSR-V2.mq5",
+     "size": "90 KB"
+    },
+    {
+     "label": "EA V1, nur Demo-Konten (EX5)",
+     "url": "https://github.com/VrilyaSSLuxion/Trendlines-Support-Resistance-MT5/releases/download/ea-v1/TSR-EA-V1.ex5",
+     "size": "214 KB"
+    },
+    {
+     "label": "Quellcode EA V1 (MQ5)",
+     "url": "https://github.com/VrilyaSSLuxion/Trendlines-Support-Resistance-MT5/releases/download/ea-v1/TSR-EA-V1.mq5",
+     "size": "22 KB"
+    }
+   ],
+   "links": [
+    {
+     "label": "Alle Versionen auf GitHub",
+     "url": "https://github.com/VrilyaSSLuxion/Trendlines-Support-Resistance-MT5/releases",
+     "note": "Versionsverlauf"
+    },
+    {
+     "label": "Eigenes GitHub-Projekt",
+     "url": "https://github.com/VrilyaSSLuxion/Trendlines-Support-Resistance-MT5",
+     "note": "Code + jede Version"
+    },
+    {
+     "label": "Original bei TradingView",
+     "url": "https://de.tradingview.com/v/47hbpISG/",
+     "note": "von ismailcarlik"
+    }
+   ],
+   "hints": [
+    "Einrichten: In MT5 auf Datei → Dateiordner öffnen klicken, die EX5-Datei nach MQL5\\Indicators legen, im Navigator „Indikatoren“ aktualisieren und in den Chart ziehen.",
+    "Der EA kommt nach MQL5\\Experts. Der Indikator V2 steckt schon in seiner EX5-Datei.",
+    "Lizenz: Mozilla Public License 2.0. Vorlage von ismailcarlik. Keine Anlageberatung."
+   ],
+   "versions": [
+    {
+     "v": "2",
+     "date": "2026-12-31",
+     "notes": [
+      "Drei weitere Signalarten, fünf Filter",
+      "Stop hinter der Zone, Ziel an der nächsten Zone, TP1 bis TP3",
+      "Mit Werkseinstellung gleiche Signale wie V1"
+     ],
+     "downloads": [
+      {
+       "label": "EX5",
+       "url": "https://github.com/VrilyaSSLuxion/Trendlines-Support-Resistance-MT5/releases/download/v2/TSR-V2.ex5",
+       "size": "158 KB"
+      },
+      {
+       "label": "MQ5",
+       "url": "https://github.com/VrilyaSSLuxion/Trendlines-Support-Resistance-MT5/releases/download/v2/TSR-V2.mq5",
+       "size": "90 KB"
+      }
+     ]
+    },
+    {
+     "v": "1",
+     "date": "2026-12-31",
+     "notes": [
+      "Trendlinien und Zonen wie im Original, Signale beim Bruch",
+      "Dazu Boxen, Knopfleiste, Dashboard, Backtest-Tabelle, Countdown, Alarme"
+     ],
+     "downloads": [
+      {
+       "label": "EX5",
+       "url": "https://github.com/VrilyaSSLuxion/Trendlines-Support-Resistance-MT5/releases/download/v1/TSR-V1.ex5",
+       "size": "132 KB"
+      },
+      {
+       "label": "MQ5",
+       "url": "https://github.com/VrilyaSSLuxion/Trendlines-Support-Resistance-MT5/releases/download/v1/TSR-V1.mq5",
+       "size": "76 KB"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "optimized-trend-tracker-mt5",
+   "category": "metatrader",
+   "name": "Optimized Trend Tracker (OTT)",
+   "platform": "MT5",
+   "requires": "MetaTrader 5",
+   "status": "download",
+   "short": "Eine Trendlinie, die dem Kurs folgt und erst dreht, wenn der Trend bricht. BUY und SELL mit Positions-Boxen, Dashboard und Kerzen-Countdown. Neu in V2: vier Filter und mehr Ausstiege. Dazu ein EA nur für Demo-Konten.",
+   "created": "2026-12-31",
+   "updated": "2026-12-31",
+   "tags": [
+    "ott",
+    "optimized trend tracker",
+    "kivancozbilgic",
+    "trendfolge",
+    "trendlinie",
+    "mt5",
+    "metatrader",
+    "indikator",
+    "ea",
+    "expert advisor",
+    "backtest"
+   ],
+   "description": [
+    "Umsetzung von „Optimized Trend Tracker“ von KivancOzbilgic für MetaTrader 5, die Idee stammt von Anıl Özekşi.",
+    "Drei Signalarten wie im Original: Support Line kreuzt OTT (voreingestellt), Kurs kreuzt OTT oder OTT wechselt die Farbe. Ein Signal steht bei Kerzenschluss fest und verschwindet nicht mehr. Ausstieg ab Werk ist das nächste Gegensignal, dazu ein Not-Stop.",
+    "V2 bringt Filter und weitere Ausstiege mit. Alles ist ab Werk aus, dann sind die Signale gleich wie in V1.",
+    "Ein verlässlicher Vorteil ist nicht nachgewiesen. In der Rückrechnung ab August 2022 (Gold und BTC) gewann nur etwa jeder vierte bis dritte Trade, und der Gewinn kam aus Long-Trades. Short war auf fünf von sechs Charts im Minus."
+   ],
+   "features": [
+    "Acht Durchschnitts-Arten und sechs Darstellungen der Boxen",
+    "Dashboard mit dem Trend von fünf weiteren Zeitebenen (V2)",
+    "Backtest-Tabelle im Chart vergleicht alle Ausstiege",
+    "Filter für höhere Zeitebene, ADX, Abstand und EMA (V2)",
+    "Nur Long oder nur Short wählbar (V2)",
+    "OTT-Linie als Nachzieh-Stop oder drei Teilziele (V2)",
+    "Countdown bis Kerzenschluss neben der laufenden Kerze",
+    "EA mit Stop bei jedem Trade, 0,5 % Risiko voreingestellt, handelt fest eingebaut nur auf Demo-Konten",
+    "Signale als Puffer für eigene Expert Advisors"
+   ],
+   "images": [
+    {
+     "src": "img/mt5/ott-v2-karte.jpg",
+     "caption": "Infokarte V2"
+    },
+    {
+     "src": "img/mt5/ott-v2-gold.jpg",
+     "caption": "Gold, 1 Stunde (Beispiel)"
+    }
+   ],
+   "downloads": [
+    {
+     "label": "Optimized Trend Tracker (OTT) V2 (EX5)",
+     "url": "https://github.com/VrilyaSSLuxion/Optimized-Trend-Tracker-MT5/releases/download/v2/OTT-V2.ex5",
+     "size": "121 KB"
+    },
+    {
+     "label": "Quellcode V2 (MQ5)",
+     "url": "https://github.com/VrilyaSSLuxion/Optimized-Trend-Tracker-MT5/releases/download/v2/OTT-V2.mq5",
+     "size": "68 KB"
+    },
+    {
+     "label": "EA V1, nur Demo-Konten (EX5)",
+     "url": "https://github.com/VrilyaSSLuxion/Optimized-Trend-Tracker-MT5/releases/download/ea-v1/OTT-EA-V1.ex5",
+     "size": "177 KB"
+    },
+    {
+     "label": "Quellcode EA V1 (MQ5)",
+     "url": "https://github.com/VrilyaSSLuxion/Optimized-Trend-Tracker-MT5/releases/download/ea-v1/OTT-EA-V1.mq5",
+     "size": "22 KB"
+    }
+   ],
+   "links": [
+    {
+     "label": "Alle Versionen auf GitHub",
+     "url": "https://github.com/VrilyaSSLuxion/Optimized-Trend-Tracker-MT5/releases",
+     "note": "Versionsverlauf"
+    },
+    {
+     "label": "Eigenes GitHub-Projekt",
+     "url": "https://github.com/VrilyaSSLuxion/Optimized-Trend-Tracker-MT5",
+     "note": "Code + jede Version"
+    },
+    {
+     "label": "Original bei TradingView",
+     "url": "https://de.tradingview.com/v/zVhoDQME/",
+     "note": "von KivancOzbilgic"
+    }
+   ],
+   "hints": [
+    "Einrichten: In MT5 auf Datei → Dateiordner öffnen klicken, die EX5-Datei nach MQL5\\Indicators legen, im Navigator „Indikatoren“ aktualisieren und in den Chart ziehen.",
+    "Der EA kommt nach MQL5\\Experts. Der Indikator V2 steckt schon in seiner EX5-Datei.",
+    "Lizenz: Mozilla Public License 2.0. Vorlage von KivancOzbilgic, Idee von Anıl Özekşi. Keine Anlageberatung."
+   ],
+   "versions": [
+    {
+     "v": "2",
+     "date": "2026-12-31",
+     "notes": [
+      "Vier Filter, nur Long oder nur Short",
+      "OTT-Linie als Stop, TP1 bis TP3, weitere Zeitebenen",
+      "Mit Werkseinstellung gleiche Signale wie V1"
+     ],
+     "downloads": [
+      {
+       "label": "EX5",
+       "url": "https://github.com/VrilyaSSLuxion/Optimized-Trend-Tracker-MT5/releases/download/v2/OTT-V2.ex5",
+       "size": "121 KB"
+      },
+      {
+       "label": "MQ5",
+       "url": "https://github.com/VrilyaSSLuxion/Optimized-Trend-Tracker-MT5/releases/download/v2/OTT-V2.mq5",
+       "size": "68 KB"
+      }
+     ]
+    },
+    {
+     "v": "1",
+     "date": "2026-12-31",
+     "notes": [
+      "Linien und Signale wie im Original",
+      "Dazu Boxen, Dashboard, Backtest-Tabelle, Countdown, Alarme"
+     ],
+     "downloads": [
+      {
+       "label": "EX5",
+       "url": "https://github.com/VrilyaSSLuxion/Optimized-Trend-Tracker-MT5/releases/download/v1/OTT-V1.ex5",
+       "size": "100 KB"
+      },
+      {
+       "label": "MQ5",
+       "url": "https://github.com/VrilyaSSLuxion/Optimized-Trend-Tracker-MT5/releases/download/v1/OTT-V1.mq5",
+       "size": "58 KB"
+      }
+     ]
+    }
+   ]
+  },
+  {
    "id": "vrilyass-rsi-signals-mt5",
    "category": "metatrader",
    "name": "VrilyaSS RSI Signals",

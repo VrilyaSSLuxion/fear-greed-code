@@ -16,8 +16,8 @@ export class Mt5Bridge {
   }
   last(f) { if (!fs.existsSync(f)) return 0; const L = fs.readFileSync(f, 'utf8').trim().split(/\r?\n/); return (+L.at(-1).split(';')[0] || 0) * 1000; }
   async daten() {
-    const f = path.join(this.dir, 'VLL-BTC-H1.csv'), end = Math.floor(Date.now() / H) * H; let t = Math.max(this.last(f), end - 29 * 24 * H) + H;
-    while (t < end) { const b = Math.min(t + 489 * H, end - H), k = await J(`${API}/fapi/v1/klines?symbol=BTCUSDT&interval=1h&limit=500&startTime=${t}&endTime=${b}`), o = new Map((await J(`${API}/futures/data/openInterestHist?symbol=BTCUSDT&period=1h&limit=500&startTime=${t + H}&endTime=${b + H}`)).map(x => [+x.timestamp, +x.sumOpenInterest]));
+    const f = path.join(this.dir, 'VLL-BTC-H1.csv'), end = Math.floor(Date.now() / H) * H; const alt = end - 29 * 24 * H; let t = (this.last(f) || alt) + H;   // Open Interest gibt es nur 30 Tage zurück, ältere Stunden nur mit Kerze (0)
+    while (t < end) { const b = Math.min(t + 489 * H, end - H), k = await J(`${API}/fapi/v1/klines?symbol=BTCUSDT&interval=1h&limit=500&startTime=${t}&endTime=${b}`), von = Math.max(t + H, alt), o = new Map(von > b + H ? [] : (await J(`${API}/futures/data/openInterestHist?symbol=BTCUSDT&period=1h&limit=500&startTime=${von}&endTime=${b + H}`)).map(x => [+x.timestamp, +x.sumOpenInterest]));
       let s = '', z = 0; for (const r of k) { if (r[0] < t || r[0] > b) continue; const oi = o.get(r[0] + H) || 0; if (!oi && end - r[0] < 3 * H) break; s += [r[0] / 1000, (+r[2]).toFixed(2), (+r[3]).toFixed(2), (+r[4]).toFixed(2), oi.toFixed(3)].join(';') + '\r\n'; z = r[0]; }
       if (!s || this.last(f) >= t) return; fs.appendFileSync(f, s); t = z + H; }
   }
