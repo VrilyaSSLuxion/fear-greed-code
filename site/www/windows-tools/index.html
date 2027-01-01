@@ -122,7 +122,7 @@ var TOOLS = [
       "Signal-Bot – قراءة إشارات يوتيوب والتداول على حساب تجريبي"
     ],
     "icon": "img/signal-bot/logo.svg",
-    "full": "Windows-Programm (Python) · V3.1",
+    "full": "Windows-Programm (Python) · V4.6",
     "short": [
       "Beobachtet viele YouTube-Signal-Streams gleichzeitig, liest Einstieg, Stop-Loss und Ziele aus dem Bild und handelt sie auf Wunsch in MetaTrader 5 – nur auf einem Demo-Konto.",
       "Watches many YouTube signal streams at once, reads entry, stop-loss and targets from the picture and trades them in MetaTrader 5 if you want – demo accounts only.",
@@ -175,24 +175,27 @@ var TOOLS = [
         "Bitcoin, Ethereum, XRP, Solana, ADA, Dogecoin und Gold",
         "Mehrere Ziele: Position auf TP1, TP2 und TP3 verteilt, fester Verlust beim Stop-Loss",
         "Prüft, ob ein Stream wirklich live ist",
-        "Spreadfilter, Handelszeiten, Limit-Orders, Historie je Tag, Woche und Monat"
+        "Spreadfilter, Handelszeiten, Limit-Orders, Historie je Tag, Woche und Monat",
+        "Neuer Livestream eines Kanals wird selbst gefunden, Aufzeichnungen werden nicht gehandelt"
       ],
       [
         "Bitcoin, Ethereum, XRP, Solana, ADA, Dogecoin and gold",
         "Several targets: position split across TP1, TP2 and TP3, fixed loss at the stop-loss",
         "Checks whether a stream is really live",
-        "Spread filter, trading hours, limit orders, history by day, week and month"
+        "Spread filter, trading hours, limit orders, history by day, week and month",
+        "Finds a channel's new livestream by itself, recordings are not traded"
       ],
       [
         "بيتكوين وإيثريوم وXRP وسولانا وADA ودوجكوين والذهب",
         "تقسيم الصفقة على TP1 وTP2 وTP3",
         "يتحقق من أن البث مباشر فعلًا",
-        "فلتر السبريد وأوقات التداول وسجل النتائج"
+        "فلتر السبريد وأوقات التداول وسجل النتائج",
+        "يجد البث الجديد للقناة تلقائيًا ولا يتداول التسجيلات"
       ]
     ],
     "images": [
       [
-        "img/signal-bot/bedienfenster.png",
+        "img/signal-bot/bedienfenster-v46.png",
         "Das Bedienfenster mit Märkten, Livestreams und Trades",
         "The control window with markets, livestreams and trades",
         "نافذة التحكم"
@@ -201,11 +204,11 @@ var TOOLS = [
     "facts": [
       [
         "Version",
-        "V3.1"
+        "V4.6"
       ],
       [
         "Datum|Date|التاريخ",
-        "28.12.2026"
+        "01.01.2027"
       ],
       [
         "Sprache|Language|اللغة",
@@ -218,13 +221,13 @@ var TOOLS = [
     ],
     "links": [
       [
-        "https://github.com/VrilyaSSLuxion/signal-bot/archive/refs/tags/V3.1.zip",
+        "https://github.com/VrilyaSSLuxion/signal-bot/archive/refs/tags/V4.6.zip",
         "Programm herunterladen (ZIP)",
         "Download program (ZIP)",
         "تنزيل البرنامج",
-        "V3.1 · Windows",
-        "V3.1 · Windows",
-        "V3.1",
+        "V4.6 · Windows",
+        "V4.6 · Windows",
+        "V4.6",
         "primary"
       ],
       [
@@ -244,6 +247,42 @@ var TOOLS = [
       "فك ضغط الملف واتبع خطوات README. ليست نصيحة استثمارية."
     ],
     "versions": [
+      [
+        "V4.6",
+        "01.01.2027",
+        [
+          "Meldungen lassen sich mit einem X wegklicken",
+          "Notifications can be closed with an X",
+          "يمكن إغلاق الإشعارات بزر X"
+        ]
+      ],
+      [
+        "V4.5",
+        "01.01.2027",
+        [
+          "Gesamtübersicht aller Streams, Spalte für die Martingale-Stufe, Leser für Dreiecke und Punkte",
+          "Overall view of all streams, column for the martingale step, reads triangles and dots",
+          "نظرة عامة على كل البثوث وعمود مرحلة المارتينجال"
+        ]
+      ],
+      [
+        "V4.4",
+        "01.01.2027",
+        [
+          "Prüft vor jedem Signal, ob der Stream live ist, findet neue Links selbst",
+          "Checks before every signal that the stream is live, finds new links by itself",
+          "يتحقق من البث المباشر قبل كل إشارة"
+        ]
+      ],
+      [
+        "V4",
+        "01.01.2027",
+        [
+          "Signale auf Knopfdruck in MetaTrader 5 übertragen, mehrere Trades je Stream, neuer Stil",
+          "Send signals to MetaTrader 5 with one click, several trades per stream, new look",
+          "نقل الإشارات إلى ميتاتريدر 5 بنقرة واحدة"
+        ]
+      ],
       [
         "V3.1",
         "28.12.2026",
@@ -346,15 +385,16 @@ var TOOLS = [
       ['إفصاحات SEC والأخبار لقائمة المراقبة', 'تنبيه صوتي وشريط فوق شريط المهام', 'تيليجرام أو ntfy أو بريد اختياريًا', 'شرح بسيط لكل تنبيه']
     ],
     images: [['../img/projekte/argos.png', 'ARGOS-Tracker', 'ARGOS-Tracker', 'ARGOS-Tracker']],
-    facts: [['Version', 'v13'], ['Datum|Date|التاريخ', '07.12.2026'], ['Größe|Size|الحجم', '77 MB'], ['Lizenz|License|الترخيص', 'Open Source (GitHub)']],
+    facts: [['Version', 'v14'], ['Datum|Date|التاريخ', '14.12.2026'], ['Größe|Size|الحجم', '79 MB'], ['Lizenz|License|الترخيص', 'Open Source (GitHub)']],
     links: [
-      ['https://github.com/VrilyaSSLuxion/ARGOS-Tracker/releases/latest', 'Setup herunterladen (EXE)', 'Download setup (EXE)', 'تنزيل', 'v13 · Windows · 77 MB', 'v13 · Windows · 77 MB', 'v13', 'primary'],
+      ['https://github.com/VrilyaSSLuxion/ARGOS-Tracker/releases/latest', 'Setup herunterladen (EXE)', 'Download setup (EXE)', 'تنزيل', 'v14 · Windows · 79 MB', 'v14 · Windows · 79 MB', 'v14', 'primary'],
       ['https://vrilyassluxion.github.io/ARGOS-Tracker/', 'Projektseite öffnen', 'Open project page', 'افتح الصفحة', 'Browser', 'Browser', 'المتصفح', ''],
-      ['https://github.com/VrilyaSSLuxion/ARGOS-Tracker', 'Quellcode & alle Versionen', 'Source code & all versions', 'الكود وكل الإصدارات', 'GitHub · v1–v13', 'GitHub · v1–v13', 'GitHub', '']
+      ['https://github.com/VrilyaSSLuxion/ARGOS-Tracker', 'Quellcode & alle Versionen', 'Source code & all versions', 'الكود وكل الإصدارات', 'GitHub · v1–v14', 'GitHub · v1–v14', 'GitHub', '']
     ],
     hint: ['Setup herunterladen und doppelklicken. Zeigt Windows „Der Computer wurde durch Windows geschützt“: „Weitere Informationen“ → „Trotzdem ausführen“.', 'Download the setup and double-click. If Windows shows “Windows protected your PC”: “More info” → “Run anyway”.', 'نزّل الإعداد وانقر مرتين.'],
     versions: [
-      ['v13', '07.12.2026', ['Aktuelle Version – alle 13 Versionen unter Releases auf GitHub', 'Current version – all 13 versions under Releases on GitHub', 'الإصدار الحالي']]
+      ['v14', '14.12.2026', ['Fenster unter der Leiste werden automatisch darüber geschoben, dazu die Online-Version auf GitHub', 'Windows under the bar are moved above it automatically, plus the online version on GitHub', 'الإصدار الحالي']],
+      ['v13', '07.12.2026', ['Alle früheren Versionen stehen unter Releases auf GitHub', 'All earlier versions are under Releases on GitHub', 'الإصدارات السابقة']]
     ]
   },
   {
