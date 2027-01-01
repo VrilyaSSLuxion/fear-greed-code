@@ -31,13 +31,14 @@
     "Der Indikator schätzt aus dem Open Interest von Binance, bei welchen Kursen gehebelte Bitcoin-Positionen liquidiert würden. Die Level stehen als Boxen rechts von der aktuellen Kerze, orange über dem Kurs und lila darunter.",
     "Regel „Level zu Level“: Der Kurs läuft ein Level an, danach schließt eine Kerze wieder vor der Box. Dann zeigt der Indikator ein Signal mit Stop vor dem nächsten Level dahinter und bis zu vier Zielen an den Leveln gegenüber. Er handelt nicht.",
     "Läuft das Fear-&-Greed-Programm ab Version 30 auf demselben PC, zeigt er dessen Level. Sonst rechnet er selbst, dafür gibt es einen kleinen Dienst.",
-    "Ein Vorteil ist nicht nachgewiesen. In der Rückrechnung von August 2020 bis Dezember 2026 brachte die Vorgabe nach Kosten im Schnitt −0,08 R je Trade, die Kaskade mit Tageskerze etwa 0 R. Zufällige Level waren ähnlich."
+    "Ein Vorteil ist nicht nachgewiesen. In der Rückrechnung von August 2020 bis Dezember 2026 brachte die Vorgabe nach Kosten im Schnitt −0,06 R je Trade, die Kaskade mit Tageskerze etwa 0 R. Zufällige Level waren ähnlich."
    ],
    "features": [
     "Knöpfe im Chart: Hebel 5x bis 100x, Position, frühere Signale, geholte Level, Achse, Tabelle klein",
     "Bestätigung durch eine Kerze von 5 Minuten bis 1 Tag",
     "Zuschaltbare Kaskade: Tag, dann 4 Stunden, dann Bestätigung",
-    "Stop vor dem nächsten Level (rückt nach), an Box-Kante oder Docht, nach ATR oder in %",
+    "Stop knapp vor dem nächsten Level (rückt nach), vor der Box, an Box-Kante oder Docht, nach ATR oder in %, per Klick umschaltbar",
+    "Level-Serien: wie viele Level bis zur Wende",
     "Ziele TP1 bis TP4 mit einstellbaren Anteilen für die Statistik, oder ein einzelnes Level",
     "Geholte Level mit Richtung: von oben (Longs) oder von unten (Shorts)",
     "Frühere Signale als Kreise, ein Klick klappt die Position auf",
@@ -47,46 +48,46 @@
    ],
    "images": [
     {
-     "src": "img/mt5/liquidation-levels-v3-stop.jpg",
-     "caption": "Laufendes Signal: Der Stop liegt vor dem nächsten Level"
+     "src": "img/mt5/liquidation-levels-v4-position.jpg",
+     "caption": "Laufendes Signal: Werte mittig in der Box, unten die Level-Serien"
     },
     {
-     "src": "img/mt5/liquidation-levels-v3-position.jpg",
+     "src": "img/mt5/liquidation-levels-v4-serien.jpg",
      "caption": "Klick auf einen Kreis klappt die frühere Position auf"
     },
     {
-     "src": "img/mt5/liquidation-levels-v3-geholt.jpg",
-     "caption": "Geholte Level in Pink mit Richtung"
+     "src": "img/mt5/liquidation-levels-v4-geholt.jpg",
+     "caption": "Geholte Level in Pink mit Richtung (Bild aus V3)"
     },
     {
-     "src": "img/mt5/liquidation-levels-v3-einzeln.jpg",
-     "caption": "Jeder Hebel mit eigenen Leveln und eigener Farbe"
+     "src": "img/mt5/liquidation-levels-v4-einzeln.jpg",
+     "caption": "Jeder Hebel mit eigenen Leveln und eigener Farbe (Bild aus V3)"
     }
    ],
    "downloads": [
     {
-     "label": "Liquidation Levels V3 (EX5)",
-     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v3/VrilyaSS-Liquidation-Levels-MT5-V3.ex5",
-     "size": "201 KB"
+     "label": "Liquidation Levels V4 (EX5)",
+     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v4/VrilyaSS-Liquidation-Levels-MT5-V4.ex5",
+     "size": "227 KB"
     },
     {
      "label": "Dienst für die Daten (EX5)",
-     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v3/VrilyaSS-Liq-Dienst.ex5",
+     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v4/VrilyaSS-Liq-Dienst.ex5",
      "size": "15 KB"
     },
     {
      "label": "Startdatei mit 190 Tagen Verlauf (CSV)",
-     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v3/VLL-BTC-H1.csv",
+     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v4/VLL-BTC-H1.csv",
      "size": "201 KB"
     },
     {
      "label": "Quellcode Indikator (MQ5)",
-     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v3/VrilyaSS-Liquidation-Levels-MT5-V3.mq5",
-     "size": "99 KB"
+     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v4/VrilyaSS-Liquidation-Levels-MT5-V4.mq5",
+     "size": "113 KB"
     },
     {
      "label": "Quellcode Dienst (MQ5)",
-     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v3/VrilyaSS-Liq-Dienst.mq5",
+     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v4/VrilyaSS-Liq-Dienst.mq5",
      "size": "5 KB"
     }
    ],
@@ -114,6 +115,27 @@
     "Lizenz: Mozilla Public License 2.0. Die Level sind Schätzungen. Keine Anlageberatung."
    ],
    "versions": [
+    {
+     "v": "4",
+     "date": "2027-01-01",
+     "notes": [
+      "Werte mittig in der Positions-Box, Stop knapp vor dem Level-Preis, Stop-Regel per Klick",
+      "Zweite Tabelle mit Level-Serien bis zur Wende",
+      "Behoben: Handels-Pfeile malten durch die Tabelle, langsamer Chart bei langer Handels-Historie"
+     ],
+     "downloads": [
+      {
+       "label": "EX5",
+       "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v4/VrilyaSS-Liquidation-Levels-MT5-V4.ex5",
+       "size": "227 KB"
+      },
+      {
+       "label": "MQ5",
+       "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v4/VrilyaSS-Liquidation-Levels-MT5-V4.mq5",
+       "size": "113 KB"
+      }
+     ]
+    },
     {
      "v": "3",
      "date": "2027-01-01",
