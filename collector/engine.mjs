@@ -463,6 +463,8 @@ async function longHist(get, deep = false) {
   for (let k = 0; k < (deep ? 60 : 10) && s < Date.now(); k++) { const j = await get(`https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1h&limit=1500&startTime=${s}`); if (!Array.isArray(j) || !j.length) break; for (const x of j) kh.set(x[0], x.slice(0, 11)); s = j.at(-1)[0] + H; if (j.length < 1500) break; }
   LH.kl = [...kh.values()].filter(k => k[0] >= Math.max(from, oi0 - H)).sort((a, b) => a[0] - b[0]); LH.t = Date.now(); return LH;
 }
+let OIS = null;
+export const oiSeries = () => OIS;
 async function liqHeatmap(get, st = null, recMin = OI_REC_MIN) {
   const [oi, taker, kl] = await Promise.all([
     get('https://fapi.binance.com/futures/data/openInterestHist?symbol=BTCUSDT&period=1h&limit=500'),
@@ -485,6 +487,7 @@ async function liqHeatmap(get, st = null, recMin = OI_REC_MIN) {
   if (XOI.bybitinv?.length) { const pxM = new Map(kl.map(k => [hourOf(k[0]), +k[4]])), last = +kl.at(-1)[4]; OIM.bybitinv = new Map(XOI.bybitinv.map(([t, v]) => [hourOf(t), v / (pxM.get(hourOf(t)) || last)])); }
   const exState = {};
   for (const ex of OI_REC) { const a = st?.oiRec?.[ex] || []; exState[ex] = a.length; if (a.length >= rm) OIM[ex] = new Map(a.map(([t, v]) => [hourOf(t), v])); }
+  OIS = { t: Date.now(), m: OIM, kl };   // V30: für „Freie Mischung“ im MT5-Indikator V2
   const lv = Object.fromEntries(Object.entries(OIM).map(([ex, m]) => [ex, liqLevels(m, tkM, kl)]));
   // V18: je Börse nur die Preis-Stufen (gleiches Raster) – die Seite und das Programm kombinieren beliebig (shared liqCombine)
   const out = { ...liqMap(lv.binance, kl), src: 'binance', parts: ['binance'], ex: {}, exState, recMin: rm, exP: {} };
