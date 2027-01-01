@@ -69,10 +69,10 @@ const BACKTESTS = [{
   best: { nr: 'S6.7', cfg: 'Puffer 0,25 ATR + starke Kerze + ADX 20 + RR 4 · BTC 1 Std', zeit: '3 Jahre', n: 271, pf: '1,11', net: '+32,1 %', dd: '22,6 %', mon: '21 von 36' },
 }, {
   id: 'realized-price', name: '📉 BTC Realized Price · Zyklus-Boden', page: 'realized-price/', img: 'realized-price/img/chart-1w.jpg?v=3',
-  short: 'Realized Price aus mehreren Quellen, 10 Zyklus-Indikatoren und eine Boden-Wahrscheinlichkeit in %. Buy/Sell bei Kreuzung des Realized Price, dazu eine Strategie-Version. Quellcode auf GitHub.',
-  tags: ['Pine v6', 'Indikator + Strategie', 'BTC', '1 Tag · 1 Woche', 'v1–v3', 'GitHub'],
-  stats: [['–', 'Backtests']],
-  best: null,
+  short: 'Realized Price aus mehreren Quellen, 10 Zyklus-Indikatoren und eine Boden-Wahrscheinlichkeit in %. Buy/Sell bei Kreuzung des Realized Price, dazu eine Strategie-Version. Auch für MetaTrader 5, Quellcode auf GitHub.',
+  tags: ['Pine v6', 'MT5', 'Indikator + Strategie', 'BTC', '1 Tag · 1 Woche', 'v1–v4', 'GitHub'],
+  stats: [['24', 'Backtests']],
+  mini: ['<b>24</b> Backtests (MT5)', 'BTC <b>2015–2026</b>', 'Tageschart <b>×51</b>', 'Kaufen + Halten <b>×99</b>'],
 }];
 // 15.12.2026: Bereich „MetaTrader + Backtests“
 const MT_BACKTESTS = [{
@@ -93,6 +93,12 @@ const MT_BACKTESTS = [{
   tags: ['MT5', 'Expert Advisor', 'Gold · BTC', 'M5 · M15', 'v1.04', 'GitHub'],
   stats: [['562', 'Backtests']],
   best: { nr: 'Nr. 4010', net: '+898 %', mon: '16 von 24' },
+}, {
+  id: 'realized-price-ea', name: '📉 BTC Realized Price EA', page: 'realized-price/#mt5', img: 'realized-price/img/mt5-1w.jpg',
+  short: 'Kauft Bitcoin, wenn eine Kerze über dem Realized Price schließt, und steigt aus, wenn sie wieder darunter schließt. Mit Indikator und Dashboard. Wenige Trades über Jahre, einfaches Halten war im Test besser.',
+  tags: ['MT5', 'Expert Advisor', 'BTC', '1 Tag · 1 Woche · 1 Monat', 'v1', 'GitHub'],
+  stats: [['24', 'Backtests']],
+  mini: ['<b>24</b> Backtests', '<b>2015–2026</b>', 'Tageschart <b>×51</b>', 'Kaufen + Halten <b>×99</b>'],
 }];
 const BT_DEMO = [];  // Platzhalter-Karten nur in der Vorschau
 const BT_HTML = (list = [...BACKTESTS, ...BT_DEMO]) => `<div class="grid btgrid">${list.map(b => `
@@ -102,7 +108,7 @@ const BT_HTML = (list = [...BACKTESTS, ...BT_DEMO]) => `<div class="grid btgrid"
       <h3>${esc(b.name)}</h3>
       <div class="bt-tags">${b.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>
       <p>${esc(b.short)}</p>
-      <div class="bt-mini">${b.best ? `<span><b>${b.stats[0][0]}</b> Backtests</span><span>Bester: <b>${b.best.nr}</b> <b class="${/^\+/.test(b.best.net) ? 'pos' : 'neg'}">${b.best.net}</b></span><span>${esc(b.best.mon)} Mon. im Plus</span>` : '<span>Backtests folgen</span>'}</div>
+      <div class="bt-mini">${b.mini ? b.mini.map(x => `<span>${x}</span>`).join('') : b.best ? `<span><b>${b.stats[0][0]}</b> Backtests</span><span>Bester: <b>${b.best.nr}</b> <b class="${/^\+/.test(b.best.net) ? 'pos' : 'neg'}">${b.best.net}</b></span><span>${esc(b.best.mon)} Mon. im Plus</span>` : '<span>Backtests folgen</span>'}</div>
       <div class="bt-go">Übersicht öffnen →</div>
     </div></a>`).join('')}</div>`;
 // Platzhalter: Inhalte werden später verschlüsselt abgelegt (Passwort legt nur der Besitzer fest)

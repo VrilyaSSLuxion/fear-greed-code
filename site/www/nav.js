@@ -16,6 +16,7 @@
     ['tools', 'tools/', ['Trading Tools', 'Trading Tools', 'أدوات التداول']],
     ['windows-tools', 'windows-tools/', ['Windows Tools', 'Windows Tools', 'أدوات ويندوز']],   // 07.12.2026: Programme/Web-Apps für PC und Handy (z. B. AAACHILM)
     ['lernen', 'lernen/', ['Lernen', 'Education', 'التعليم']],   // 07.12.2026: Lern-Projekte für Kinder (z. B. ABC-Lern-Tafeln)
+    ['spiele', 'spiele/', ['Spiele', 'Games', 'ألعاب']],   // 26.12.2026: eigene Browser-Spiele (z. B. Snowboard)
     ['youtube', 'youtube/', ['YouTube', 'YouTube', 'يوتيوب']],
     ['accounts', 'accounts/', ['Accounts', 'Accounts', 'الحسابات']],
     // V23 live (06.12.2026): kein Test-Reiter, bis es wieder eine Testversion gibt

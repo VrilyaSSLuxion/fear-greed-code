@@ -1,0 +1,1072 @@
+//@version=6
+// VuManChu B Divergences – auf Pine Script v6 umgestellt
+// V2: BUY/SELL-Labels bei den Signalen (im Indikator-Fenster oder auf dem Preis-Chart),
+//     Compiler-Hinweis zu f_bot_fractal behoben.
+// V3: Labels wahlweise an jeder WT-Kreuzung (alle kleinen Punkte),
+//     Dashboard mit Trades, Winrate, R pro 100 Trades für mehrere RR-Stufen.
+// V4: Jede Signal-Art (wie bei den Alarmen) für Long und Short einzeln wählbar,
+//     eigene Labels je Art, Alarme für die gewählten Signale.
+// V5: Nulllinie und OB/OS-Linien als hline statt plot (V4 lag über dem Limit von 64 Plots).
+// V6: Labels in den Farben der Punkte (Gold = goldenes Label usw.), Standard = nur große Punkte
+//     (große Kreise, Divergenz, Gold), Dashboard undurchsichtig.
+// V7: Optionaler QQE-MOD-Filter (Berechnung aus dem QQE-MOD-Code des Nutzers), RR-Stufen bis 1:10.
+// V10: Positions-Boxen wie das Long/Short-Tool: Einstieg auf der Kerze nach dem Signal, SL am Swing-Tief/-Hoch,
+//     festes RR, Haken bei Gewinn, Kreuz bei Verlust, eigene Zeile im Dashboard. (V8/V9 sind die Strategie-Versionen.)
+// V11: Stop-Loss wählbar (Swing, Signalkerze, Kerzenlänge, ATR mit eigenem Timeframe), Boxen und RR-Tabelle nutzen
+//     denselben Einstieg und SL, Zeile "nach Gebühren", Aussehen-Preset "MCB" (nur Optik nachempfunden).
+// V13: Super-Früherkennung für Div direkt auf der Punkt-Kerze mit Wahrscheinlichkeit, optional als Signal;
+//      gelbes ? als Vorwarnung ist jetzt Standard, dazu ein Alarm für die Vorwarnungen.
+// V12: Div-Anzeige wählbar (am Punkt / wo es feststeht / beide verbunden), frühe Div-Erkennung 1 Kerze eher,
+//      Backtest-Tabelle je Signal mit TP1/TP2/TP3 in R, Mindest-Stop aus V9, MCB-Preset mit kräftigerem Money Flow.
+//      Indikator V12 und Strategy V12 haben denselben Code; die Strategie handelt zusätzlich im Strategy Tester.
+// Original (Pine v4) von vumanchu. Danke an dynausmaux, falconCoin, LazyBear, RicardoSantos,
+// LucemAnb und andreholanda73, auf deren Code das Original aufbaut.
+//
+//  CIRCLES & TRIANGLES:
+//    - LITTLE CIRCLE: bei allen WaveTrend-Kreuzungen.
+//    - GREEN CIRCLE: WaveTrend im Oversold-Bereich und nach oben gekreuzt (bullish).
+//    - RED CIRCLE: WaveTrend im Overbought-Bereich und nach unten gekreuzt (bearish).
+//    - GOLD/ORANGE CIRCLE: RSI < 20, WaveTrend <= -80 und nach guter bullisher Divergenz nach oben gekreuzt.
+//    - Keiner dieser Kreise ist ein sicheres Handelssignal.
+
+indicator(title = 'VuManChu B Divergences V13', shorttitle = 'VMC Cipher_B_Divergences V13', max_labels_count = 500, max_boxes_count = 500, max_lines_count = 500)
+
+// PARAMETERS {
+
+// Aussehen
+lookSel = input.string('VuManChu (Standard)', 'Aussehen (Preset)', options = ['VuManChu (Standard)', 'MCB'], group = 'Aussehen', tooltip = 'MCB = Farben, Linien und Punkt-Einstellungen wie beim Indikator MCB. Die WT-Wellen sind gleich, RSI und Money Flow sind nur ähnlich, weil dessen Code geschützt ist. Die Farben unter Color Settings wirken nur im Standard-Aussehen.')
+mcb     = lookSel == 'MCB'
+
+// WaveTrend
+wtShow       = input.bool(true, 'Show WaveTrend', group = 'WaveTrend Settings')
+wtBuyShow    = input.bool(true, 'Show Buy dots', group = 'WaveTrend Settings')
+wtGoldShow   = input.bool(true, 'Show Gold dots', group = 'WaveTrend Settings')
+wtSellShow   = input.bool(true, 'Show Sell dots', group = 'WaveTrend Settings')
+wtDivShow    = input.bool(true, 'Show Div. dots', group = 'WaveTrend Settings')
+vwapShow     = input.bool(true, 'Show Fast WT', group = 'WaveTrend Settings')
+wtChannelLen = input.int(9, 'WT Channel Length', group = 'WaveTrend Settings')
+wtAverageLen = input.int(12, 'WT Average Length', group = 'WaveTrend Settings')
+wtMASource   = input.source(hlc3, 'WT MA Source', group = 'WaveTrend Settings')
+wtMALen      = input.int(3, 'WT MA Length', group = 'WaveTrend Settings')
+
+// WaveTrend Overbought & Oversold lines
+obLevel  = input.int(53, 'WT Overbought Level 1', group = 'WaveTrend Settings')
+obLevel2 = input.int(60, 'WT Overbought Level 2', group = 'WaveTrend Settings')
+obLevel3 = input.int(100, 'WT Overbought Level 3', group = 'WaveTrend Settings')
+osLevel  = input.int(-53, 'WT Oversold Level 1', group = 'WaveTrend Settings')
+osLevel2 = input.int(-60, 'WT Oversold Level 2', group = 'WaveTrend Settings')
+osLevel3 = input.int(-75, 'WT Oversold Level 3', group = 'WaveTrend Settings')
+
+// Divergence WT
+wtShowDiv        = input.bool(true, 'Show WT Regular Divergences', group = 'WaveTrend Settings')
+wtShowHiddenDiv  = input.bool(false, 'Show WT Hidden Divergences', group = 'WaveTrend Settings')
+showHiddenDiv_nl = input.bool(true, 'Not apply OB/OS Limits on Hidden Divergences', group = 'WaveTrend Settings')
+wtDivOBLevel     = input.int(45, 'WT Bearish Divergence min', group = 'WaveTrend Settings')
+wtDivOSLevel     = input.int(-65, 'WT Bullish Divergence min', group = 'WaveTrend Settings')
+
+// Divergence extra range
+wtDivOBLevel_addshow = input.bool(true, 'Show 2nd WT Regular Divergences', group = 'WaveTrend Settings')
+wtDivOBLevel_add     = input.int(15, 'WT 2nd Bearish Divergence', group = 'WaveTrend Settings')
+wtDivOSLevel_add     = input.int(-40, 'WT 2nd Bullish Divergence 15 min', group = 'WaveTrend Settings')
+
+// RSI+MFI
+rsiMFIShow       = input.bool(true, 'Show MFI', group = 'MFI Settings')
+rsiMFIperiod     = input.int(60, 'MFI Period', group = 'MFI Settings')
+rsiMFIMultiplier = input.float(150, 'MFI Area multiplier', group = 'MFI Settings')
+rsiMFIPosY       = input.float(2.5, 'MFI Area Y Pos', group = 'MFI Settings')
+
+// RSI
+// Hinweis: Im Original waren minval/maxval von Oversold und Overbought vertauscht
+// (Standardwert lag außerhalb des erlaubten Bereichs). v6 lässt das nicht zu, daher korrigiert.
+rsiShow       = input.bool(true, 'Show RSI', group = 'RSI Settings')
+rsiSRC        = input.source(close, 'RSI Source', group = 'RSI Settings')
+rsiLen        = input.int(14, 'RSI Length', group = 'RSI Settings')
+rsiOversold   = input.int(30, 'RSI Oversold', minval = 0, maxval = 50, group = 'RSI Settings')
+rsiOverbought = input.int(60, 'RSI Overbought', minval = 50, maxval = 100, group = 'RSI Settings')
+
+// Divergence RSI
+rsiShowDiv       = input.bool(false, 'Show RSI Regular Divergences', group = 'RSI Settings')
+rsiShowHiddenDiv = input.bool(false, 'Show RSI Hidden Divergences', group = 'RSI Settings')
+rsiDivOBLevel    = input.int(60, 'RSI Bearish Divergence min', group = 'RSI Settings')
+rsiDivOSLevel    = input.int(30, 'RSI Bullish Divergence min', group = 'RSI Settings')
+
+// RSI Stochastic
+stochShow    = input.bool(true, 'Show Stochastic RSI', group = 'Stoch Settings')
+stochUseLog  = input.bool(true, ' Use Log?', group = 'Stoch Settings')
+stochAvg     = input.bool(false, 'Use Average of both K & D', group = 'Stoch Settings')
+stochSRC     = input.source(close, 'Stochastic RSI Source', group = 'Stoch Settings')
+stochLen     = input.int(14, 'Stochastic RSI Length', group = 'Stoch Settings')
+stochRsiLen  = input.int(14, 'RSI Length ', group = 'Stoch Settings')
+stochKSmooth = input.int(3, 'Stochastic RSI K Smooth', group = 'Stoch Settings')
+stochDSmooth = input.int(3, 'Stochastic RSI D Smooth', group = 'Stoch Settings')
+
+// Divergence stoch
+stochShowDiv       = input.bool(false, 'Show Stoch Regular Divergences', group = 'Stoch Settings')
+stochShowHiddenDiv = input.bool(false, 'Show Stoch Hidden Divergences', group = 'Stoch Settings')
+
+// Schaff Trend Cycle
+tcLine       = input.bool(false, 'Show Schaff TC line', group = 'Schaff Settings')
+tcSRC        = input.source(close, 'Schaff TC Source', group = 'Schaff Settings')
+tclength     = input.int(10, 'Schaff TC', group = 'Schaff Settings')
+tcfastLength = input.int(23, 'Schaff TC Fast Lenght', group = 'Schaff Settings')
+tcslowLength = input.int(50, 'Schaff TC Slow Length', group = 'Schaff Settings')
+tcfactor     = input.float(0.5, 'Schaff TC Factor', group = 'Schaff Settings')
+
+// Sommi Flag
+sommiFlagShow        = input.bool(false, 'Show Sommi flag', group = 'Sommi Settings')
+sommiShowVwap        = input.bool(false, 'Show Sommi F. Wave', group = 'Sommi Settings')
+sommiVwapTF          = input.string('720', 'Sommi F. Wave timeframe', group = 'Sommi Settings')
+sommiVwapBearLevel   = input.int(0, 'F. Wave Bear Level (less than)', group = 'Sommi Settings')
+sommiVwapBullLevel   = input.int(0, 'F. Wave Bull Level (more than)', group = 'Sommi Settings')
+soomiFlagWTBearLevel = input.int(0, 'WT Bear Level (more than)', group = 'Sommi Settings')
+soomiFlagWTBullLevel = input.int(0, 'WT Bull Level (less than)', group = 'Sommi Settings')
+soomiRSIMFIBearLevel = input.int(0, 'Money flow Bear Level (less than)', group = 'Sommi Settings')
+soomiRSIMFIBullLevel = input.int(0, 'Money flow Bull Level (more than)', group = 'Sommi Settings')
+
+// Sommi Diamond
+sommiDiamondShow        = input.bool(false, 'Show Sommi diamond', group = 'Sommi Settings')
+sommiHTCRes             = input.string('60', 'HTF Candle Res. 1', group = 'Sommi Settings')
+sommiHTCRes2            = input.string('240', 'HTF Candle Res. 2', group = 'Sommi Settings')
+soomiDiamondWTBearLevel = input.int(0, 'WT Bear Level (More than)', group = 'Sommi Settings')
+soomiDiamondWTBullLevel = input.int(0, 'WT Bull Level (Less than)', group = 'Sommi Settings')
+
+// macd Colors
+macdWTColorsShow = input.bool(false, 'Show MACD Colors', group = 'MACD Settings')
+macdWTColorsTF   = input.string('240', 'MACD Colors MACD TF', group = 'MACD Settings')
+
+darkMode = input.bool(false, 'Dark mode', group = 'Mode Settings')
+
+// Signal-Auswahl (gleiche Namen wie bei den Alarmen). Gilt für Labels, Trades im Dashboard und die Alarme "Long/Short-Signal (Auswahl)".
+sigBuySmall  = input.bool(false, 'Buy (Small green dot)', group = 'Signale – Long', tooltip = 'Jede WT-Kreuzung nach oben (kleiner grüner Punkt).')
+sigBuyBig    = input.bool(true, 'Buy (Big green circle)', group = 'Signale – Long', tooltip = 'WT-Kreuzung nach oben im Oversold-Bereich.')
+sigBuyDiv    = input.bool(true, 'Buy (Big green circle + Div)', group = 'Signale – Long', tooltip = 'Bullishe Divergenz. Wird 2 Kerzen später erkannt; das Label steht am Punkt, der Trade startet erst bei Erkennung.')
+sigGold      = input.bool(true, 'GOLD Buy (Big GOLDEN circle)', group = 'Signale – Long', tooltip = 'Laut Original-Autor eher eine Warnung (nicht kaufen). Wird 2 Kerzen später erkannt; das Label steht am Punkt.')
+sigSommiBull = input.bool(false, 'Sommi bullish flag/diamond', group = 'Signale – Long')
+sigSellSmall = input.bool(false, 'Sell (Small red dot)', group = 'Signale – Short', tooltip = 'Jede WT-Kreuzung nach unten (kleiner roter Punkt).')
+sigSellBig   = input.bool(true, 'Sell (Big red circle)', group = 'Signale – Short', tooltip = 'WT-Kreuzung nach unten im Overbought-Bereich.')
+sigSellDiv   = input.bool(true, 'Sell (Big red circle + Div)', group = 'Signale – Short', tooltip = 'Bearishe Divergenz. Wird 2 Kerzen später erkannt; das Label steht am Punkt, der Trade startet erst bei Erkennung.')
+sigSommiBear = input.bool(false, 'Sommi bearish flag/diamond', group = 'Signale – Short')
+
+// BUY/SELL Labels
+lblShow      = input.bool(true, 'BUY/SELL Labels anzeigen', group = 'Label Settings')
+lblOnPrice   = input.bool(true, 'Labels auf dem Preis-Chart (aus = im Indikator-Fenster)', group = 'Label Settings')
+lblSize      = input.string(size.small, 'Label Größe', options = [size.tiny, size.small, size.normal, size.large], group = 'Label Settings')
+
+// Div-Anzeige
+DIV_PKT  = 'Nur am Punkt (rückwirkend)'
+DIV_FIX  = 'Nur wo es feststeht'
+DIV_BEI  = 'Beide, verbunden'
+FR_WARN  = 'Als Vorwarnung zeigen (?)'
+FR_SIG   = 'Als Signal nutzen'
+divAnz   = input.string('Beide, verbunden', 'Div/Gold-Label anzeigen', options = ['Nur am Punkt (rückwirkend)', 'Nur wo es feststeht', 'Beide, verbunden'], group = 'Div-Anzeige', tooltip = 'Div und Gold stehen erst 2 Kerzen nach dem Punkt fest. Beide = Label am Punkt, kleiner Pfeil an der Kerze, an der es feststeht, dazwischen eine Linie. Ändert nur die Anzeige, nicht die Trades.')
+divFr    = input.string('Als Vorwarnung zeigen (?)', 'Frühe Div-Erkennung (1 Kerze eher)', options = ['Aus', 'Als Vorwarnung zeigen (?)', 'Als Signal nutzen'], group = 'Div-Anzeige', tooltip = 'Schlägt schon 1 Kerze nach dem Punkt an. In Tests auf BTC und Gold wurden rund 97 % davon bestätigt. Als Signal nutzen = Labels, Boxen, Tabellen und Alarme (Auswahl) nehmen das frühe Signal. Gold bleibt immer beim bestätigten Signal.')
+
+SU_WARN  = 'Als Vorwarnung zeigen (%)'
+divSu    = input.string('Aus', 'Super-Früherkennung (2 Kerzen eher, mit Wahrscheinlichkeit)', options = ['Aus', 'Als Vorwarnung zeigen (%)', 'Als Signal nutzen'], group = 'Div-Anzeige', tooltip = 'Schätzt schon beim Schluss der Punkt-Kerze, wie wahrscheinlich die Divergenz 2 Kerzen später bestätigt wird. Gelernt aus rund 36.600 Fällen auf BTC und Gold mit den Standard-Einstellungen der Wave. Als Signal nutzen = Einstieg schon zur nächsten Kerze; Divs, die zu unsicher waren, kommen danach wie gewohnt.')
+divSuMin = input.int(70, 'Super-Früherkennung ab Wahrscheinlichkeit (%)', minval = 10, maxval = 99, step = 5, group = 'Div-Anzeige', tooltip = 'Auf ungesehenen Kursen: ab 50 % = etwa 78 % richtig und 66 % aller Div erfasst, ab 70 % = etwa 87 % richtig und 46 % erfasst, ab 80 % = etwa 91 % richtig und 32 % erfasst.')
+
+// QQE MOD Filter (gleiche Berechnung und Standardwerte wie der QQE-MOD-Indikator)
+qqeUse     = input.bool(false, 'QQE MOD Filter verwenden', group = 'QQE MOD Filter', tooltip = 'Long-Signale zählen nur, wenn QQE MOD bullish ist; Short-Signale nur, wenn bearish. Gilt für Labels, Dashboard-Trades und die Auswahl-Alarme.')
+qqeMode    = input.string('Blaue/Rote Balken', 'Bedingung', options = ['Blaue/Rote Balken', 'Histogramm über/unter 0'], group = 'QQE MOD Filter', tooltip = 'Blaue/Rote Balken = QQE Up/Down Signal (Histogramm über Threshold UND primärer RSI außerhalb der Bollinger Bänder). Histogramm über/unter 0 = nur Richtung des sekundären RSI-Histogramms.')
+qqeRsiLen1 = input.int(6, 'Primary RSI Length', group = 'QQE MOD Filter')
+qqeSmooth1 = input.int(5, 'Primary RSI Smoothing', group = 'QQE MOD Filter')
+qqeFactor1 = input.float(3.0, 'Primary QQE Factor', group = 'QQE MOD Filter')
+qqeSrc1    = input.source(close, 'Primary RSI Source', group = 'QQE MOD Filter')
+qqeRsiLen2 = input.int(6, 'Secondary RSI Length', group = 'QQE MOD Filter')
+qqeSmooth2 = input.int(5, 'Secondary RSI Smoothing', group = 'QQE MOD Filter')
+qqeFactor2 = input.float(1.61, 'Secondary QQE Factor', group = 'QQE MOD Filter')
+qqeThresh2 = input.float(3.0, 'Secondary Threshold', group = 'QQE MOD Filter')
+qqeSrc2    = input.source(close, 'Secondary RSI Source', group = 'QQE MOD Filter')
+qqeBBLen   = input.int(50, 'Bollinger Length', minval = 1, group = 'QQE MOD Filter')
+qqeBBMult  = input.float(0.35, 'Bollinger Multiplier', step = 0.1, minval = 0.001, maxval = 5, group = 'QQE MOD Filter')
+
+// Stop-Loss (gilt für Boxen und Dashboard)
+SL_SWING = 'Swing-Hoch/Tief'
+SL_SIG   = 'Hoch/Tief der Signalkerze'
+SL_SLEN  = 'Länge der Signalkerze'
+SL_ELEN  = 'Länge der Einstiegskerze'
+SL_ATR   = 'ATR'
+slMode   = input.string('Swing-Hoch/Tief', 'Stop-Loss Art', options = ['Swing-Hoch/Tief', 'Hoch/Tief der Signalkerze', 'Länge der Signalkerze', 'Länge der Einstiegskerze', 'ATR'], group = 'Stop-Loss', tooltip = 'Signalkerze = Kerze am Label (bei Div/Gold die Kerze am Punkt). Länge = Hoch minus Tief, ab Einstieg gemessen. Länge der Einstiegskerze: Die Länge steht erst fest, wenn diese Kerze geschlossen ist, deshalb startet der Trade dann eine Kerze später.')
+slMult   = input.float(1.0, 'Faktor (1 = einfach, 2 = doppelt, 3 = dreifach)', minval = 0.1, step = 0.5, group = 'Stop-Loss', tooltip = 'Gilt für Signalkerze, Kerzenlänge und ATR. Nicht für Swing.')
+slAtrTF  = input.timeframe('5', 'ATR Timeframe', group = 'Stop-Loss', tooltip = 'Gleich groß oder größer als der Chart wählen. Es zählt immer die letzte geschlossene Kerze.')
+slAtrLen = input.int(14, 'ATR Periode', minval = 1, group = 'Stop-Loss')
+slLen    = input.int(5, 'Swing: Lookback (Kerzen)', minval = 1, group = 'Stop-Loss', tooltip = 'Long: tiefstes Tief der letzten N Kerzen. Short: höchstes Hoch der letzten N Kerzen.')
+slAtrBuf = input.float(0.0, 'Swing: Puffer (x ATR 14 vom Chart)', minval = 0, step = 0.1, group = 'Stop-Loss')
+slMinPct = input.float(0.0, 'Mindest-Abstand in % vom Preis (0 = aus)', minval = 0, step = 0.05, group = 'Stop-Loss', tooltip = 'Liegt der Stop näher am Einstieg, wird er auf diesen Abstand gesetzt.')
+feePct   = input.float(0.05, 'Gebühr pro Seite in % (für die Zeile nach Gebühren)', minval = 0, step = 0.01, group = 'Stop-Loss')
+
+// Dashboard / Trade-Statistik
+dashShow   = input.bool(true, 'Dashboard anzeigen', group = 'Dashboard')
+dashRRs    = input.string('1, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 9, 10', 'RR-Stufen (Komma-getrennt, max. 15)', group = 'Dashboard')
+dashPos    = input.string(position.top_right, 'Dashboard Position', options = [position.top_left, position.top_center, position.top_right, position.middle_left, position.middle_right, position.bottom_left, position.bottom_center, position.bottom_right], group = 'Dashboard')
+dashSize   = input.string(size.small, 'Dashboard Textgröße', options = [size.tiny, size.small, size.normal], group = 'Dashboard')
+
+// Backtest-Tabelle je Signal
+tabShow = input.bool(true, 'Backtest-Tabelle je Signal anzeigen', group = 'Backtest-Tabelle', tooltip = 'Jedes Signal zählt als eigener Trade, ohne Gebühren. SL = -1R, TP1/TP2/TP3 = +TP in R. Jede TP-Spalte rechnet so, als würde der ganze Trade dort geschlossen.')
+tabTP1  = input.float(1.0, 'TP1 (R)', minval = 0.1, step = 0.5, group = 'Backtest-Tabelle')
+tabTP2  = input.float(2.0, 'TP2 (R)', minval = 0.1, step = 0.5, group = 'Backtest-Tabelle')
+tabTP3  = input.float(3.0, 'TP3 (R)', minval = 0.1, step = 0.5, group = 'Backtest-Tabelle')
+tabPos  = input.string(position.bottom_right, 'Position', options = [position.top_left, position.top_center, position.top_right, position.middle_left, position.middle_right, position.bottom_left, position.bottom_center, position.bottom_right], group = 'Backtest-Tabelle')
+tabSize = input.string(size.small, 'Textgröße', options = [size.tiny, size.small, size.normal], group = 'Backtest-Tabelle')
+
+// Positions-Boxen
+posShow   = input.bool(true, 'Positions-Boxen anzeigen', group = 'Positions-Boxen', tooltip = 'Zeichnet jedes gewählte Signal wie das Long/Short-Tool. Einstieg = Eröffnung der Kerze nach dem Signal. Den SL stellst du unter Stop-Loss ein.')
+posRR     = input.float(2.0, 'Festes RR (Gewinnziel in R)', minval = 0.1, step = 0.5, group = 'Positions-Boxen')
+posMulti  = input.bool(true, 'Jedes Signal zeichnen (auch überlappend)', group = 'Positions-Boxen', tooltip = 'Aus = neue Signale werden ignoriert, solange noch eine Box offen ist.')
+posLoss   = input.bool(true, 'Verlust-Trades auch zeigen', group = 'Positions-Boxen', tooltip = 'Aus = Boxen, die in den SL gelaufen sind, werden entfernt. In der Statistik zählen sie trotzdem.')
+posMax    = input.int(100, 'Anzahl gezeichneter Trades (die letzten)', minval = 1, maxval = 150, group = 'Positions-Boxen')
+posBars   = input.int(120, 'Lange Boxen ausblenden ab (Kerzen, 0 = nie)', minval = 0, group = 'Positions-Boxen', tooltip = 'Trades, die länger laufen, werden nicht mehr gezeichnet, damit keine riesigen Flächen im Chart liegen. In der Statistik zählen sie weiter.')
+posTxt    = input.string(size.normal, 'Textgröße Haken/RR', options = [size.tiny, size.small, size.normal, size.large], group = 'Positions-Boxen')
+posColTP  = input.color(color.new(#089981, 80), 'Farbe Gewinn-Bereich', group = 'Positions-Boxen')
+posColSL  = input.color(color.new(#f23645, 80), 'Farbe Verlust-Bereich', group = 'Positions-Boxen')
+
+// Colors
+colorRed       = #ff0000
+colorPurple    = #e600e6
+colorGreen     = #3fff00
+colorOrange    = #e2a400
+colorYellow    = #ffe500
+colorWhite     = #ffffff
+colorPink      = #ff00f0
+colorBluelight = #31c0ff
+colorWT2       = #0d47a1
+colorWT2_      = #131722
+colormacdWT1a  = #4caf58
+colormacdWT1b  = #af4c4c
+colormacdWT1c  = #7ee57e
+colormacdWT1d  = #ff3535
+colormacdWT2a  = #305630
+colormacdWT2b  = #310101
+colormacdWT2c  = #132213
+colormacdWT2d  = #770000
+
+// } PARAMETERS
+
+// FUNCTIONS {
+
+// Divergences
+f_top_fractal(src) => src[4] < src[2] and src[3] < src[2] and src[2] > src[1] and src[2] > src[0]
+f_bot_fractal(src) => src[4] > src[2] and src[3] > src[2] and src[2] < src[1] and src[2] < src[0]
+f_fractalize(src) =>
+    isTop = f_top_fractal(src)
+    isBot = f_bot_fractal(src)
+    isTop ? 1 : isBot ? -1 : 0
+
+f_findDivs(src, topLimit, botLimit, useLimits) =>
+    // v6: Fraktale als bool (im Original float/na, das v6 nicht mehr als Bedingung erlaubt)
+    fractalTop    = f_fractalize(src) > 0 and (useLimits ? src[2] >= topLimit : true)
+    fractalBot    = f_fractalize(src) < 0 and (useLimits ? src[2] <= botLimit : true)
+    highPrev      = ta.valuewhen(fractalTop, src[2], 0)[2]
+    highPrice     = ta.valuewhen(fractalTop, high[2], 0)[2]
+    lowPrev       = ta.valuewhen(fractalBot, src[2], 0)[2]
+    lowPrice      = ta.valuewhen(fractalBot, low[2], 0)[2]
+    bearSignal    = fractalTop and high[2] > highPrice and src[2] < highPrev
+    bullSignal    = fractalBot and low[2] < lowPrice and src[2] > lowPrev
+    bearDivHidden = fractalTop and high[2] < highPrice and src[2] > highPrev
+    bullDivHidden = fractalBot and low[2] > lowPrice and src[2] < lowPrev
+    [fractalTop, fractalBot, lowPrev, bearSignal, bullSignal, bearDivHidden, bullDivHidden]
+
+// Frühe Divergenz: Punkt lag auf der letzten Kerze, es fehlt nur noch die zweite Kerze zur Bestätigung
+f_divEarly(src, topLimit, botLimit) =>
+    ft   = f_fractalize(src) > 0 and src[2] >= topLimit
+    fb   = f_fractalize(src) < 0 and src[2] <= botLimit
+    hPr  = ta.valuewhen(ft, src[2], 0)[1]
+    hPc  = ta.valuewhen(ft, high[2], 0)[1]
+    lPr  = ta.valuewhen(fb, src[2], 0)[1]
+    lPc  = ta.valuewhen(fb, low[2], 0)[1]
+    top  = src[3] < src[1] and src[2] < src[1] and src[1] > src[0] and src[1] >= topLimit
+    bot  = src[3] > src[1] and src[2] > src[1] and src[1] < src[0] and src[1] <= botLimit
+    [top and high[1] > hPc and src[1] < hPr, bot and low[1] < lPc and src[1] > lPr]
+
+// Super früh: die letzte Kerze könnte selbst der Punkt sein (beide Folgekerzen fehlen noch)
+f_divSuper(src, topLimit, botLimit) =>
+    ft   = f_fractalize(src) > 0 and src[2] >= topLimit
+    fb   = f_fractalize(src) < 0 and src[2] <= botLimit
+    hPr  = ta.valuewhen(ft, src[2], 0)
+    hPc  = ta.valuewhen(ft, high[2], 0)
+    lPr  = ta.valuewhen(fb, src[2], 0)
+    lPc  = ta.valuewhen(fb, low[2], 0)
+    [src > src[1] and src > src[2] and src >= topLimit and high > hPc and src < hPr, src < src[1] and src < src[2] and src <= botLimit and low < lPc and src > lPr]
+
+// RSI+MFI
+f_rsimfi(_period, _multiplier, _tf) =>
+    request.security(syminfo.tickerid, _tf, ta.sma((close - open) / (high - low) * _multiplier, _period) - rsiMFIPosY)
+
+// WaveTrend
+f_wavetrend(src, chlen, avg, malen, tf) =>
+    tfsrc           = request.security(syminfo.tickerid, tf, src)
+    esa             = ta.ema(tfsrc, chlen)
+    de              = ta.ema(math.abs(tfsrc - esa), chlen)
+    ci              = (tfsrc - esa) / (0.015 * de)
+    wt1             = request.security(syminfo.tickerid, tf, ta.ema(ci, avg))
+    wt2             = request.security(syminfo.tickerid, tf, ta.sma(wt1, malen))
+    wtVwap          = wt1 - wt2
+    wtOversold      = wt2 <= osLevel
+    wtOverbought    = wt2 >= obLevel
+    wtCross         = ta.cross(wt1, wt2)
+    wtCrossUp       = wt2 - wt1 <= 0
+    wtCrossDown     = wt2 - wt1 >= 0
+    wtCrosslast     = ta.cross(wt1[2], wt2[2])
+    wtCrossUplast   = wt2[2] - wt1[2] <= 0
+    wtCrossDownlast = wt2[2] - wt1[2] >= 0
+    [wt1, wt2, wtOversold, wtOverbought, wtCross, wtCrossUp, wtCrossDown, wtCrosslast, wtCrossUplast, wtCrossDownlast, wtVwap]
+
+// Schaff Trend Cycle
+f_tc(src, length, fastLength, slowLength) =>
+    ema1    = ta.ema(src, fastLength)
+    ema2    = ta.ema(src, slowLength)
+    macdVal = ema1 - ema2
+    alpha   = ta.lowest(macdVal, length)
+    beta    = ta.highest(macdVal, length) - alpha
+    gamma   = (macdVal - alpha) / beta * 100
+    gamma  := beta > 0 ? gamma : nz(gamma[1])
+    delta   = gamma
+    delta  := na(delta[1]) ? delta : delta[1] + tcfactor * (gamma - delta[1])
+    epsilon = ta.lowest(delta, length)
+    zeta    = ta.highest(delta, length) - epsilon
+    eta     = (delta - epsilon) / zeta * 100
+    eta    := zeta > 0 ? eta : nz(eta[1])
+    stcReturn = eta
+    stcReturn := na(stcReturn[1]) ? stcReturn : stcReturn[1] + tcfactor * (eta - stcReturn[1])
+    stcReturn
+
+// Stochastic RSI
+f_stochrsi(_src, _stochlen, _rsilen, _smoothk, _smoothd, _log, _avg) =>
+    src    = _log ? math.log(_src) : _src
+    rsiVal = ta.rsi(src, _rsilen)
+    kk     = ta.sma(ta.stoch(rsiVal, rsiVal, rsiVal, _stochlen), _smoothk)
+    d1     = ta.sma(kk, _smoothd)
+    avg_1  = math.avg(kk, d1)
+    k      = _avg ? avg_1 : kk
+    [k, d1]
+
+// MACD
+f_macd(src, fastlen, slowlen, sigsmooth, tf) =>
+    fast_ma = request.security(syminfo.tickerid, tf, ta.ema(src, fastlen))
+    slow_ma = request.security(syminfo.tickerid, tf, ta.ema(src, slowlen))
+    macdVal = fast_ma - slow_ma
+    signal  = request.security(syminfo.tickerid, tf, ta.sma(macdVal, sigsmooth))
+    hist    = macdVal - signal
+    [macdVal, signal, hist]
+
+// MACD Colors on WT
+f_macdWTColors(tf) =>
+    hrsimfi = f_rsimfi(rsiMFIperiod, rsiMFIMultiplier, tf)
+    [macdVal, signal, hist] = f_macd(close, 28, 42, 9, macdWTColorsTF)
+    macdup   = macdVal >= signal
+    macddown = macdVal <= signal
+    macdWT1Color = macdup ? (hrsimfi > 0 ? colormacdWT1c : colormacdWT1a) : macddown ? (hrsimfi < 0 ? colormacdWT1d : colormacdWT1b) : na
+    macdWT2Color = macdup ? (hrsimfi < 0 ? colormacdWT2c : colormacdWT2a) : macddown ? (hrsimfi < 0 ? colormacdWT2d : colormacdWT2b) : na
+    [macdWT1Color, macdWT2Color]
+
+// Get higher timeframe candle (Heikin Ashi)
+f_getTFCandle(_tf) =>
+    haTicker = ticker.heikinashi(syminfo.tickerid)
+    _open    = request.security(haTicker, _tf, open, barmerge.gaps_off, barmerge.lookahead_on)
+    _close   = request.security(haTicker, _tf, close, barmerge.gaps_off, barmerge.lookahead_on)
+    newBar        = ta.change(_open)
+    candleBodyDir = _close > _open
+    [candleBodyDir, newBar]
+
+// Sommi flag
+f_findSommiFlag(tf, wt1, wt2, rsimfi, wtCross, wtCrossUp, wtCrossDown) =>
+    [hwt1, hwt2, hwtOversold, hwtOverbought, hwtCross, hwtCrossUp, hwtCrossDown, hwtCrosslast, hwtCrossUplast, hwtCrossDownlast, hwtVwap] = f_wavetrend(wtMASource, wtChannelLen, wtAverageLen, wtMALen, tf)
+    bearPattern = rsimfi < soomiRSIMFIBearLevel and wt2 > soomiFlagWTBearLevel and wtCross and wtCrossDown and hwtVwap < sommiVwapBearLevel
+    bullPattern = rsimfi > soomiRSIMFIBullLevel and wt2 < soomiFlagWTBullLevel and wtCross and wtCrossUp and hwtVwap > sommiVwapBullLevel
+    [bearPattern, bullPattern, hwtVwap]
+
+f_findSommiDiamond(tf, tf2, wt1, wt2, wtCross, wtCrossUp, wtCrossDown) =>
+    [candleBodyDir, newBar]   = f_getTFCandle(tf)
+    [candleBodyDir2, newBar2] = f_getTFCandle(tf2)
+    bearPattern = wt2 >= soomiDiamondWTBearLevel and wtCross and wtCrossDown and not candleBodyDir and not candleBodyDir2
+    bullPattern = wt2 <= soomiDiamondWTBullLevel and wtCross and wtCrossUp and candleBodyDir and candleBodyDir2
+    [bearPattern, bullPattern]
+
+// QQE MOD (aus dem QQE-MOD-Code übernommen)
+f_qqe(rsiLength, smoothingFactor, qqeFactor, source) =>
+    wildersLength  = rsiLength * 2 - 1
+    qRsi           = ta.rsi(source, rsiLength)
+    smoothedRsi    = ta.ema(qRsi, smoothingFactor)
+    atrRsi         = math.abs(smoothedRsi[1] - smoothedRsi)
+    smoothedAtrRsi = ta.ema(atrRsi, wildersLength)
+    atrDelta       = smoothedAtrRsi * qqeFactor
+    longBand       = 0.0
+    shortBand      = 0.0
+    trendDirection = 0
+    newShortBand   = smoothedRsi + atrDelta
+    newLongBand    = smoothedRsi - atrDelta
+    longBand      := smoothedRsi[1] > longBand[1] and smoothedRsi > longBand[1] ? math.max(longBand[1], newLongBand) : newLongBand
+    shortBand     := smoothedRsi[1] < shortBand[1] and smoothedRsi < shortBand[1] ? math.min(shortBand[1], newShortBand) : newShortBand
+    longBandCross  = ta.cross(longBand[1], smoothedRsi)
+    shortBandCross = ta.cross(smoothedRsi, shortBand[1])
+    if shortBandCross
+        trendDirection := 1
+    else if longBandCross
+        trendDirection := -1
+    else
+        trendDirection := trendDirection[1]
+    qqeTrendLine = trendDirection == 1 ? longBand : shortBand
+    [qqeTrendLine, smoothedRsi]
+
+// } FUNCTIONS
+
+// CALCULATE INDICATORS {
+
+// RSI
+rsi        = ta.rsi(rsiSRC, rsiLen)
+rsiobcolor = input.color(color.new(#e13e3e, 0), 'RSI OverBought', group = 'Color Settings')
+rsioscolor = input.color(color.new(#3ee145, 0), 'RSI OverSold', group = 'Color Settings')
+rsinacolor = input.color(color.new(#c33ee1, 0), 'RSI InBetween', group = 'Color Settings')
+rsiColor   = rsi <= rsiOversold ? rsioscolor : rsi >= rsiOverbought ? rsiobcolor : rsinacolor
+
+// RSI + MFI Area
+rsiMFI           = f_rsimfi(rsiMFIperiod, rsiMFIMultiplier, timeframe.period)
+rsiMFIColorAbove = input.color(color.new(#3ee145, 0), 'MFI Color > 0', group = 'Color Settings')
+rsiMFIColorBelow = input.color(color.new(#ff3d2e, 0), 'MFI Color < 0', group = 'Color Settings')
+rsiMFIColor      = rsiMFI > 0 ? (mcb ? colorGreen : rsiMFIColorAbove) : (mcb ? #ff1000 : rsiMFIColorBelow)
+
+// Calculates WaveTrend
+[wt1, wt2, wtOversold, wtOverbought, wtCross, wtCrossUp, wtCrossDown, wtCross_last, wtCrossUp_last, wtCrossDown_last, wtVwap] = f_wavetrend(wtMASource, wtChannelLen, wtAverageLen, wtMALen, timeframe.period)
+
+// Stochastic RSI
+[stochK, stochD] = f_stochrsi(stochSRC, stochLen, stochRsiLen, stochKSmooth, stochDSmooth, stochUseLog, stochAvg)
+
+// Schaff Trend Cycle
+tcVal = f_tc(tcSRC, tclength, tcfastLength, tcslowLength)
+
+// Sommi flag
+[sommiBearish, sommiBullish, hvwap] = f_findSommiFlag(sommiVwapTF, wt1, wt2, rsiMFI, wtCross, wtCrossUp, wtCrossDown)
+
+// Sommi diamond
+[sommiBearishDiamond, sommiBullishDiamond] = f_findSommiDiamond(sommiHTCRes, sommiHTCRes2, wt1, wt2, wtCross, wtCrossUp, wtCrossDown)
+
+// macd colors
+[macdWT1Color, macdWT2Color] = f_macdWTColors(macdWTColorsTF)
+
+// WT Divergences
+[wtFractalTop, wtFractalBot, wtLow_prev, wtBearDiv, wtBullDiv, wtBearDivHidden, wtBullDivHidden] = f_findDivs(wt2, wtDivOBLevel, wtDivOSLevel, true)
+[wtFractalTop_add, wtFractalBot_add, wtLow_prev_add, wtBearDiv_add, wtBullDiv_add, wtBearDivHidden_add, wtBullDivHidden_add] = f_findDivs(wt2, wtDivOBLevel_add, wtDivOSLevel_add, true)
+[wtFractalTop_nl, wtFractalBot_nl, wtLow_prev_nl, wtBearDiv_nl, wtBullDiv_nl, wtBearDivHidden_nl, wtBullDivHidden_nl] = f_findDivs(wt2, 0, 0, false)
+
+wtBearDivHidden_ = showHiddenDiv_nl ? wtBearDivHidden_nl : wtBearDivHidden
+wtBullDivHidden_ = showHiddenDiv_nl ? wtBullDivHidden_nl : wtBullDivHidden
+
+WTBearDivColorDown = input.color(color.new(#e60000, 0), 'WT Bear Div', group = 'Color Settings')
+wtBullDivColorUp   = input.color(color.new(#00e676, 0), 'WT Bull Div', group = 'Color Settings')
+
+wtBearDivColor = (wtShowDiv and wtBearDiv) or (wtShowHiddenDiv and wtBearDivHidden_) ? WTBearDivColorDown : na
+wtBullDivColor = (wtShowDiv and wtBullDiv) or (wtShowHiddenDiv and wtBullDivHidden_) ? wtBullDivColorUp : na
+
+wtBearDivColor_add = (wtShowDiv and (wtDivOBLevel_addshow and wtBearDiv_add)) or (wtShowHiddenDiv and (wtDivOBLevel_addshow and wtBearDivHidden_add)) ? WTBearDivColorDown : na
+wtBullDivColor_add = (wtShowDiv and (wtDivOBLevel_addshow and wtBullDiv_add)) or (wtShowHiddenDiv and (wtDivOBLevel_addshow and wtBullDivHidden_add)) ? wtBullDivColorUp : na
+
+// RSI Divergences
+[rsiFractalTop, rsiFractalBot, rsiLow_prev, rsiBearDiv, rsiBullDiv, rsiBearDivHidden, rsiBullDivHidden] = f_findDivs(rsi, rsiDivOBLevel, rsiDivOSLevel, true)
+[rsiFractalTop_nl, rsiFractalBot_nl, rsiLow_prev_nl, rsiBearDiv_nl, rsiBullDiv_nl, rsiBearDivHidden_nl, rsiBullDivHidden_nl] = f_findDivs(rsi, 0, 0, false)
+
+rsiBearDivHidden_ = showHiddenDiv_nl ? rsiBearDivHidden_nl : rsiBearDivHidden
+rsiBullDivHidden_ = showHiddenDiv_nl ? rsiBullDivHidden_nl : rsiBullDivHidden
+
+rsiBearColor = color.new(#e60000, 0)
+rsiBullColor = color.new(#38ff42, 0)
+
+rsiBearDivColor = (rsiShowDiv and rsiBearDiv) or (rsiShowHiddenDiv and rsiBearDivHidden_) ? rsiBearColor : na
+rsiBullDivColor = (rsiShowDiv and rsiBullDiv) or (rsiShowHiddenDiv and rsiBullDivHidden_) ? rsiBullColor : na
+
+// Stoch Divergences
+[stochFractalTop, stochFractalBot, stochLow_prev, stochBearDiv, stochBullDiv, stochBearDivHidden, stochBullDivHidden] = f_findDivs(stochK, 0, 0, false)
+
+stochbearcolor = color.new(#e60000, 0)
+stochbullcolor = color.new(#38ff42, 0)
+
+stochBearDivColor = (stochShowDiv and stochBearDiv) or (stochShowHiddenDiv and stochBearDivHidden) ? stochbearcolor : na
+stochBullDivColor = (stochShowDiv and stochBullDiv) or (stochShowHiddenDiv and stochBullDivHidden) ? stochbullcolor : na
+
+// Small Circles WT Cross
+signalcolorup   = input.color(color.new(#00e676, 0), 'WT Buy Dot', group = 'Color Settings')
+signalcolordown = input.color(color.new(#ff5252, 0), 'WT Sell Dot', group = 'Color Settings')
+
+signalColor = wt2 - wt1 > 0 ? signalcolordown : signalcolorup
+
+// Buy signal
+buySignal = wtCross and wtCrossUp and wtOversold
+
+buySignalDiv = (wtShowDiv and wtBullDiv) or (wtShowDiv and wtBullDiv_add) or (stochShowDiv and stochBullDiv) or (rsiShowDiv and rsiBullDiv)
+
+buySignalDiv_color = wtBullDiv ? colorGreen : wtBullDiv_add ? color.new(colorGreen, 60) : rsiShowDiv ? colorGreen : na
+
+// Sell signal
+sellSignal = wtCross and wtCrossDown and wtOverbought
+
+sellSignalDiv = (wtShowDiv and wtBearDiv) or (wtShowDiv and wtBearDiv_add) or (stochShowDiv and stochBearDiv) or (rsiShowDiv and rsiBearDiv)
+
+sellSignalDiv_color = wtBearDiv ? colorRed : wtBearDiv_add ? color.new(colorRed, 60) : rsiBearDiv ? colorRed : na
+
+// Gold Buy (im MCB-Preset liegt die Gold-Schwelle wie dort bei -100)
+osL3      = mcb ? -100 : osLevel3
+lastRsi   = ta.valuewhen(wtFractalBot, rsi[2], 0)[2]
+wtGoldBuy = ((wtShowDiv and wtBullDiv) or (rsiShowDiv and rsiBullDiv)) and wtLow_prev <= osL3 and wt2 > osL3 and wtLow_prev - wt2 <= -5 and lastRsi < 30
+
+// } CALCULATE INDICATORS
+
+
+// DRAW {
+bgcolor(darkMode ? color.new(#000000, 0) : mcb ? color.new(#000000, 80) : na)
+hline(0, 'Zero Line', color = color.new(colorWhite, 50), linestyle = hline.style_solid)
+
+// MFI BAR
+rsiMfiBarTopLine    = plot(rsiMFIShow ? (mcb ? -93 : -95) : na, title = 'MFI Bar TOP Line', color = color.new(colorWhite, 100))
+rsiMfiBarBottomLine = plot(rsiMFIShow ? -99 : na, title = 'MFI Bar BOTTOM Line', color = color.new(colorWhite, 100))
+fill(rsiMfiBarTopLine, rsiMfiBarBottomLine, title = 'MFI Bar Colors', color = color.new(rsiMFIColor, mcb ? 30 : 75))
+
+// WT Areas
+colorWT1blue   = input.color(color.new(#4994ec, 0), 'WT1 Fill', group = 'Color Settings')
+colorWT2purple = input.color(color.new(#1f1559, 0), 'WT2 Fill', group = 'Color Settings')
+plot(wtShow ? wt1 : na, style = plot.style_area, title = 'WT Wave 1', color = mcb ? #90caf9 : color.new(colorWT1blue, 30))
+plot(wtShow ? wt2 : na, style = plot.style_area, title = 'WT Wave 2', color = mcb ? color.new(#0d47a1, 20) : color.new(colorWT2purple, 25))
+
+// VWAP
+VWAPColor = input.color(color.new(#ffffff, 50), 'VWAP', group = 'Color Settings')
+plot(vwapShow ? wtVwap : na, title = 'VWAP', color = mcb ? color.new(colorYellow, 0) : color.new(VWAPColor, 45), style = mcb ? plot.style_line : plot.style_area, linewidth = 2)
+
+// MFI AREA
+// MCB zeigt den Money Flow rund 2,4-mal so groß; hier nur die Anzeige gestreckt
+plot(rsiMFIShow ? (mcb ? rsiMFI * 2.4 : rsiMFI) : na, style = plot.style_area, title = 'rsiMFI', color = color.new(rsiMFIColor, mcb ? 35 : 50))
+
+// WT Div
+plot(wtFractalTop ? wt2[2] : na, title = 'WT Bearish Divergence', color = wtBearDivColor, linewidth = 2, offset = -2)
+plot(wtFractalBot ? wt2[2] : na, title = 'WT Bullish Divergence', color = wtBullDivColor, linewidth = 2, offset = -2)
+
+// WT 2nd Div
+plot(wtFractalTop_add ? wt2[2] : na, title = 'WT 2nd Bearish Divergence', color = wtBearDivColor_add, linewidth = 2, offset = -2)
+plot(wtFractalBot_add ? wt2[2] : na, title = 'WT 2nd Bullish Divergence', color = wtBullDivColor_add, linewidth = 2, offset = -2)
+
+// RSI
+mcbRsi  = ta.rsi(ohlc4, 8)
+mcbRsiS = ta.ema(mcbRsi, 8)
+plot(rsiShow ? (mcb ? mcbRsiS : rsi) : na, title = 'RSI', color = mcb ? color.new(mcbRsiS >= 65 ? colorRed : mcbRsiS <= 30 ? colorGreen : colorPurple, 25) : color.new(rsiColor, 25), linewidth = 2)
+
+// RSI Div
+plot(rsiFractalTop ? rsi[2] : na, title = 'RSI Bearish Divergence', color = rsiBearDivColor, linewidth = 1, offset = -2)
+plot(rsiFractalBot ? rsi[2] : na, title = 'RSI Bullish Divergence', color = rsiBullDivColor, linewidth = 1, offset = -2)
+
+// Stochastic RSI
+stochkcolor = input.color(color.new(#21baf3, 70), 'Stoch K', group = 'Color Settings')
+stochdcolor = input.color(color.new(#673ab7, 90), 'Stoch D', group = 'Color Settings')
+
+stochKplot = plot(stochShow and not mcb ? stochK : na, title = 'Stoch K', color = stochkcolor, linewidth = 2)
+stochDplot = plot(stochShow and not mcb ? stochD : na, title = 'Stoch D', color = stochdcolor, linewidth = 1)
+stochFillColor = stochK >= stochD ? color.new(#21baf3, 95) : color.new(#673ab7, 90)
+fill(stochKplot, stochDplot, title = 'KD Fill', color = stochFillColor)
+
+// Stoch Div
+plot(stochFractalTop ? stochK[2] : na, title = 'Stoch Bearish Divergence', color = stochBearDivColor, linewidth = 1, offset = -2)
+plot(stochFractalBot ? stochK[2] : na, title = 'Stoch Bullish Divergence', color = stochBullDivColor, linewidth = 1, offset = -2)
+
+// Schaff Trend Cycle
+plot(tcLine ? tcVal : na, color = color.new(#673ab7, 25), linewidth = 2, title = 'Schaff Trend Cycle 1')
+plot(tcLine ? tcVal : na, color = color.new(colorWhite, 50), linewidth = 1, title = 'Schaff Trend Cycle 2')
+
+// Draw Overbought & Oversold lines
+oblvl2color = color.new(#ffffff, 85)
+oblvl3color = color.new(#ffffff, 95)
+oslvl2color = color.new(#ffffff, 85)
+
+mcbLine = color.new(colorWhite, 35)
+mcbAus  = color.new(colorWhite, 100)
+hline(obLevel, 'Over Bought Level 1', color = mcb ? mcbLine : mcbAus, linewidth = 1, linestyle = hline.style_dotted)
+hline(obLevel2, 'Over Bought Level 2', color = mcb ? mcbLine : oblvl2color, linewidth = mcb ? 3 : 1, linestyle = hline.style_solid)
+hline(obLevel3, 'Over Bought Level 3', color = mcb ? mcbLine : oblvl3color, linewidth = 1, linestyle = hline.style_dotted)
+hline(osLevel, 'Over Sold Level 1', color = mcb ? mcbLine : mcbAus, linewidth = 1, linestyle = hline.style_dotted)
+hline(osLevel2, 'Over Sold Level 2', color = mcb ? mcbLine : oslvl2color, linewidth = mcb ? 3 : 1, linestyle = hline.style_solid)
+
+// Sommi flag
+plotchar(sommiFlagShow and sommiBearish ? 108 : na, title = 'Sommi bearish flag', char = '⚑', color = colorPink, location = location.absolute, size = size.tiny)
+plotchar(sommiFlagShow and sommiBullish ? -108 : na, title = 'Sommi bullish flag', char = '⚑', color = colorBluelight, location = location.absolute, size = size.tiny)
+plot(sommiShowVwap ? ta.ema(hvwap, 3) : na, title = 'Sommi higher VWAP', color = color.new(colorYellow, 55), linewidth = 2, style = plot.style_line)
+
+// Sommi diamond
+plotchar(sommiDiamondShow and sommiBearishDiamond ? 108 : na, title = 'Sommi bearish diamond', char = '◆', color = colorPink, location = location.absolute, size = size.tiny)
+plotchar(sommiDiamondShow and sommiBullishDiamond ? -108 : na, title = 'Sommi bullish diamond', char = '◆', color = colorBluelight, location = location.absolute, size = size.tiny)
+
+// Circles
+plot(wtCross ? wt2 : na, title = 'Buy and sell circle', color = color.new(signalColor, 15), style = plot.style_circles, linewidth = 3)
+
+plotchar(wtBuyShow and buySignal ? -107 : na, title = 'Buy circle', char = '·', color = color.new(colorGreen, 50), location = location.absolute, size = size.small)
+plotchar(wtSellShow and sellSignal ? 105 : na, title = 'Sell circle', char = '·', color = color.new(colorRed, 50), location = location.absolute, size = size.small)
+
+plotchar(wtDivShow and buySignalDiv ? -106 : na, title = 'Divergence buy circle', char = '•', color = color.new(buySignalDiv_color, 15), location = location.absolute, size = size.small, offset = -2)
+plotchar(wtDivShow and sellSignalDiv ? 106 : na, title = 'Divergence sell circle', char = '•', color = color.new(sellSignalDiv_color, 15), location = location.absolute, size = size.small, offset = -2)
+
+plotchar(wtGoldBuy and wtGoldShow ? -106 : na, title = 'Gold  buy gold circle', char = '•', color = color.new(colorOrange, 15), location = location.absolute, size = size.normal, offset = -2)
+
+// BUY/SELL Labels
+// Preis-Chart: BUY unter dem Tief, SELL über dem Hoch. Indikator-Fenster: auf Höhe der Signal-Punkte.
+// Labels haben die Farbe ihres Punktes; Textfarbe passend für gute Lesbarkeit
+f_label(_bar, _yOsc, _isBuy, _txt, _col, _txtCol) =>
+    _sty = _isBuy ? label.style_label_up : label.style_label_down
+    if lblOnPrice
+        label.new(_bar, close, _txt, yloc = _isBuy ? yloc.belowbar : yloc.abovebar, color = _col, style = _sty, textcolor = _txtCol, size = lblSize, force_overlay = true)
+    else
+        label.new(_bar, _yOsc, _txt, color = _col, style = _sty, textcolor = _txtCol, size = lblSize)
+
+// kleines Zeichen ohne Kasten
+f_klein(_bar, _isBuy, _txt, _col) =>
+    if lblOnPrice
+        label.new(_bar, close, _txt, yloc = _isBuy ? yloc.belowbar : yloc.abovebar, color = color.new(_col, 100), style = label.style_none, textcolor = _col, size = size.normal, force_overlay = true)
+    else
+        label.new(_bar, _isBuy ? -110 : 110, _txt, color = color.new(_col, 100), style = label.style_none, textcolor = _col, size = size.normal)
+
+// Div/Gold: am Punkt, an der Kerze der Bestätigung oder beides mit Linie
+f_divLabel(_off, _isBuy, _txt, _col, _txtCol) =>
+    _y = _isBuy ? -110 : 110
+    if divAnz == DIV_FIX
+        f_label(bar_index, _y, _isBuy, _txt, _col, _txtCol)
+    else
+        f_label(bar_index - _off, _y, _isBuy, _txt, _col, _txtCol)
+    if divAnz == DIV_BEI and _off > 0
+        f_klein(bar_index, _isBuy, _isBuy ? '▲' : '▼', _col)
+        if lblOnPrice
+            line.new(bar_index - _off, _isBuy ? low[_off] : high[_off], bar_index, _isBuy ? low : high, color = _col, style = line.style_solid, width = 2, force_overlay = true)
+        else
+            line.new(bar_index - _off, _y, bar_index, _y, color = _col, style = line.style_solid, width = 2)
+
+f_add(_txt, _part) => _txt == '' ? _part : _txt + '\n' + _part
+
+// QQE MOD Zustand
+[qqeTrend1, qqeRsi1] = f_qqe(qqeRsiLen1, qqeSmooth1, qqeFactor1, qqeSrc1)
+[qqeTrend2, qqeRsi2] = f_qqe(qqeRsiLen2, qqeSmooth2, qqeFactor2, qqeSrc2)
+qqeBBBasis = ta.sma(qqeTrend1 - 50, qqeBBLen)
+qqeBBDev   = qqeBBMult * ta.stdev(qqeTrend1 - 50, qqeBBLen)
+qqeBBUpper = qqeBBBasis + qqeBBDev
+qqeBBLower = qqeBBBasis - qqeBBDev
+qqeBlue    = qqeRsi2 - 50 > qqeThresh2 and qqeRsi1 - 50 > qqeBBUpper
+qqeRed     = qqeRsi2 - 50 < -qqeThresh2 and qqeRsi1 - 50 < qqeBBLower
+qqeBull    = qqeMode == 'Blaue/Rote Balken' ? qqeBlue : qqeRsi2 - 50 > 0
+qqeBear    = qqeMode == 'Blaue/Rote Balken' ? qqeRed : qqeRsi2 - 50 < 0
+qqeLongOk  = not qqeUse or qqeBull
+qqeShortOk = not qqeUse or qqeBear
+
+// Frühe Divergenzen (nur WT)
+[earBear1, earBull1] = f_divEarly(wt2, wtDivOBLevel, wtDivOSLevel)
+[earBear2, earBull2] = f_divEarly(wt2, wtDivOBLevel_add, wtDivOSLevel_add)
+earBull   = wtShowDiv and (earBull1 or earBull2)
+earBear   = wtShowDiv and (earBear1 or earBear2)
+frSig     = divFr == FR_SIG
+
+// Super-Früherkennung: Wahrscheinlichkeit (logistische Regression, Skript backtest/stop_test/div_prognose.py)
+[supBear1, supBull1] = f_divSuper(wt2, wtDivOBLevel, wtDivOSLevel)
+[supBear2, supBull2] = f_divSuper(wt2, wtDivOBLevel_add, wtDivOSLevel_add)
+suEsa     = ta.ema(wtMASource, wtChannelLen)
+suDe      = ta.ema(math.abs(wtMASource - suEsa), wtChannelLen)
+suCi      = (wtMASource - suEsa) / (0.015 * suDe)
+f_prob(_d) =>
+    x = 0.2896 + 1.1834 * _d * (suCi - wt1) / 50 + 1.9214 * _d * (wt1 - wt1[2]) / 10 + 1.0759 * _d * (wt1 - wt1[1]) / 10 + 0.7455 * _d * (wt2 - wt2[1]) / 10 + 1.7602 * _d * (close - hl2) / (high > low ? high - low : 1)
+    100 / (1 + math.exp(-x))
+prL       = f_prob(1)
+prS       = f_prob(-1)
+supL      = wtShowDiv and qqeLongOk and sigBuyDiv and (supBull1 or supBull2) and prL >= divSuMin
+supS      = wtShowDiv and qqeShortOk and sigSellDiv and (supBear1 or supBear2) and prS >= divSuMin
+suSig     = divSu == FR_SIG
+suL       = suSig and supL
+suS       = suSig and supS
+// so viele Kerzen liegt der Punkt zurück
+offL      = suL ? 0 : frSig ? 1 : 2
+offS      = suS ? 0 : frSig ? 1 : 2
+
+// Einzelne Signal-Arten (genau wie die Alarme), mit optionalem QQE-Filter
+sBuySmall  = qqeLongOk and sigBuySmall and wtCross and wtCrossUp
+sBuyBig    = qqeLongOk and sigBuyBig and buySignal
+sBuyDiv    = qqeLongOk and sigBuyDiv and (suL or (frSig ? earBull and not suL[1] : buySignalDiv and not suL[2]))
+sGold      = qqeLongOk and sigGold and wtGoldBuy
+sSommiBull = qqeLongOk and sigSommiBull and (sommiBullish or sommiBullishDiamond)
+sSellSmall = qqeShortOk and sigSellSmall and wtCross and wtCrossDown
+sSellBig   = qqeShortOk and sigSellBig and sellSignal
+sSellDiv   = qqeShortOk and sigSellDiv and (suS or (frSig ? earBear and not suS[1] : sellSignalDiv and not suS[2]))
+sSommiBear = qqeShortOk and sigSommiBear and (sommiBearish or sommiBearishDiamond)
+
+// Long/Short-Signal dieser Kerze (für Trades und Alarme)
+buyLbl  = sBuySmall or sBuyBig or sBuyDiv or sGold or sSommiBull
+sellLbl = sSellSmall or sSellBig or sSellDiv or sSommiBear
+
+if lblShow and barstate.isconfirmed
+    // Signale an der aktuellen Kerze. Farbe = Punkt mit der höchsten Stufe (großer Kreis > Sommi > kleiner Punkt)
+    tB = ''
+    tB := sBuyBig ? f_add(tB, 'BUY') : sBuySmall ? f_add(tB, 'Buy') : tB
+    tB := sSommiBull ? f_add(tB, 'Sommi') : tB
+    if tB != ''
+        cB = sBuyBig ? colorGreen : sSommiBull ? colorBluelight : signalcolorup
+        f_label(bar_index, -110, true, tB, cB, color.black)
+    tS = ''
+    tS := sSellBig ? f_add(tS, 'SELL') : sSellSmall ? f_add(tS, 'Sell') : tS
+    tS := sSommiBear ? f_add(tS, 'Sommi') : tS
+    if tS != ''
+        cS = sSellBig ? colorRed : sSommiBear ? colorPink : signalcolordown
+        f_label(bar_index, 110, false, tS, cS, color.white)
+    // Divergenz/Gold
+    if sGold
+        f_divLabel(suL[2] ? 0 : 2, true, 'GOLD', colorOrange, color.black)
+    else if sBuyDiv
+        f_divLabel(offL, true, 'BUY Div' + (suL ? ' ' + str.tostring(prL, '#') + '%' : ''), colorGreen, color.black)
+    if sSellDiv
+        f_divLabel(offS, false, 'SELL Div' + (suS ? ' ' + str.tostring(prS, '#') + '%' : ''), colorRed, color.white)
+    // Super-Signal wurde inzwischen bestätigt: Haken an der Kerze der Bestätigung
+    if suL[2] and buySignalDiv and not sGold and divAnz != DIV_PKT
+        f_klein(bar_index, true, '✔', colorGreen)
+    if suS[2] and sellSignalDiv and divAnz != DIV_PKT
+        f_klein(bar_index, false, '✔', colorRed)
+    if divSu == SU_WARN and supL
+        f_klein(bar_index, true, '\n\n' + str.tostring(prL, '#') + '%', colorYellow)
+    if divSu == SU_WARN and supS
+        f_klein(bar_index, false, str.tostring(prS, '#') + '%\n\n', colorYellow)
+    if divFr == FR_WARN and qqeLongOk and sigBuyDiv and earBull and not suL[1]
+        f_klein(bar_index, true, '?', colorYellow)
+    if divFr == FR_WARN and qqeShortOk and sigSellDiv and earBear and not suS[1]
+        f_klein(bar_index, false, '?', colorYellow)
+
+// TRADE-STATISTIK {
+// Regeln: Einstieg zur Eröffnung der Kerze nach dem Signal, TP = RR x Risiko, SL nach gewählter Art.
+// Pro RR-Stufe immer nur ein Trade gleichzeitig; Signale während eines offenen Trades werden ignoriert.
+// Werden SL und TP in derselben Kerze berührt, zählt der Trade als Verlust (vorsichtig gerechnet).
+// Gewinn = +RR, Verlust = -1 R (ohne Gebühren).
+atrVal   = ta.atr(14)
+longSL   = ta.lowest(low, slLen) - slAtrBuf * atrVal
+shortSL  = ta.highest(high, slLen) + slAtrBuf * atrVal
+// letzte geschlossene Kerze des ATR-Timeframes, zeichnet nicht nach
+atrTF    = request.security(syminfo.tickerid, slAtrTF, ta.atr(slAtrLen)[1], lookahead = barmerge.lookahead_on)
+// Div/Gold: Signalkerze ist die Kerze am Punkt (2 Kerzen zurück)
+nurDivL  = (sBuyDiv or sGold) and not (sBuySmall or sBuyBig or sSommiBull)
+nurDivS  = sSellDiv and not (sSellSmall or sSellBig or sSommiBear)
+divK     = sGold ? 2 : nurDivS ? offS : offL
+sigLow   = nurDivL ? low[divK] : low
+sigHigh  = nurDivS ? high[divK] : high
+sigLenL  = nurDivL ? high[divK] - low[divK] : high - low
+sigLenS  = nurDivS ? high[divK] - low[divK] : high - low
+// Einstieg auf dieser Kerze?
+warten   = slMode == SL_ELEN
+entBuy   = warten ? buyLbl[2] : buyLbl[1]
+entSell  = warten ? sellLbl[2] : sellLbl[1]
+entDir   = entBuy == entSell ? 0 : entBuy ? 1 : -1
+swDist   = entDir == 1 ? open - longSL[1] : shortSL[1] - open
+siDist   = (entDir == 1 ? open - sigLow[1] : sigHigh[1] - open) * slMult
+slDist   = (entDir == 1 ? sigLenL[1] : sigLenS[1]) * slMult
+elDist   = (high[1] - low[1]) * slMult
+entRoh   = slMode == SL_SWING ? swDist : slMode == SL_SIG ? siDist : slMode == SL_SLEN ? slDist : slMode == SL_ELEN ? elDist : atrTF * slMult
+entRisk  = slMinPct > 0 ? math.max(nz(entRoh), open * slMinPct / 100) : entRoh
+entOk    = entDir != 0 and nz(entRisk) > 0
+
+var rrs  = array.new<float>()
+var inT  = array.new<bool>()
+var dirA = array.new<int>()
+var slA  = array.new<float>()
+var tpA  = array.new<float>()
+var nTr  = array.new<int>()
+var nWin = array.new<int>()
+var sumR = array.new<float>()
+
+if barstate.isfirst
+    for part in str.split(dashRRs, ',')
+        v = str.tonumber(str.trim(part))
+        if not na(v) and v > 0 and array.size(rrs) < 15
+            array.push(rrs, v)
+    if array.size(rrs) == 0
+        array.push(rrs, 2.0)
+    for i = 0 to array.size(rrs) - 1
+        array.push(inT, false)
+        array.push(dirA, 0)
+        array.push(slA, na)
+        array.push(tpA, na)
+        array.push(nTr, 0)
+        array.push(nWin, 0)
+        array.push(sumR, 0.0)
+
+if barstate.isconfirmed
+    for i = 0 to array.size(rrs) - 1
+        rr = array.get(rrs, i)
+        // neuer Trade zur Eröffnung dieser Kerze
+        if entOk and not array.get(inT, i)
+            array.set(inT, i, true)
+            array.set(dirA, i, entDir)
+            array.set(slA, i, open - entDir * entRisk)
+            array.set(tpA, i, open + entDir * rr * entRisk)
+        // offenen Trade prüfen
+        if array.get(inT, i)
+            d     = array.get(dirA, i)
+            sl    = array.get(slA, i)
+            tp    = array.get(tpA, i)
+            hitSL = d == 1 ? low <= sl : high >= sl
+            hitTP = d == 1 ? high >= tp : low <= tp
+            if hitSL or hitTP
+                array.set(nTr, i, array.get(nTr, i) + 1)
+                if hitTP and not hitSL
+                    array.set(nWin, i, array.get(nWin, i) + 1)
+                    array.set(sumR, i, array.get(sumR, i) + rr)
+                else
+                    array.set(sumR, i, array.get(sumR, i) - 1)
+                array.set(inT, i, false)
+
+// POSITIONS-BOXEN {
+// Signal steht fest, wenn die Signalkerze geschlossen ist. Einstieg: Eröffnung der nächsten Kerze.
+// Ab der Einstiegskerze wird geprüft, was zuerst kommt. SL und TP in derselben Kerze = Verlust.
+type Pos
+    int   dir
+    int   left
+    float entry
+    float sl
+    float tp
+    box   bTP
+    box   bSL
+    line  way
+    label res
+    bool  drawn = true
+
+var posOpen  = array.new<Pos>()
+var posDrawn = array.new<Pos>()
+var int   posN   = 0
+var int   posWin = 0
+var float posSum = 0.0
+var float posFee = 0.0
+
+f_posDelete(Pos p) =>
+    box.delete(p.bTP)
+    box.delete(p.bSL)
+    line.delete(p.way)
+    label.delete(p.res)
+
+if posShow and entOk and (posMulti or array.size(posOpen) == 0)
+    pd    = entDir
+    prisk = entRisk
+    psl   = open - pd * prisk
+    if prisk > 0
+        ptp = open + pd * posRR * prisk
+        pbT = box.new(bar_index, math.max(open, ptp), bar_index + 1, math.min(open, ptp), border_color = color.new(posColTP, 40), bgcolor = posColTP, force_overlay = true)
+        pbS = box.new(bar_index, math.max(open, psl), bar_index + 1, math.min(open, psl), border_color = color.new(posColSL, 40), bgcolor = posColSL, force_overlay = true)
+        pwy = line.new(bar_index, open, bar_index + 1, open, color = color.new(colorWhite, 20), style = line.style_dashed, force_overlay = true)
+        np  = Pos.new(pd, bar_index, open, psl, ptp, pbT, pbS, pwy, na)
+        array.push(posOpen, np)
+        array.push(posDrawn, np)
+        if array.size(posDrawn) > posMax
+            old = array.shift(posDrawn)
+            old.drawn := false
+            f_posDelete(old)
+
+if array.size(posOpen) > 0
+    for i = array.size(posOpen) - 1 to 0
+        p     = array.get(posOpen, i)
+        right = math.max(bar_index, p.left + 1)
+        pSL   = p.dir == 1 ? low <= p.sl : high >= p.sl
+        pTP   = p.dir == 1 ? high >= p.tp : low <= p.tp
+        box.set_right(p.bTP, right)
+        box.set_right(p.bSL, right)
+        line.set_xy2(p.way, right, pSL ? p.sl : pTP ? p.tp : close)
+        if posBars > 0 and p.drawn and bar_index - p.left > posBars
+            p.drawn := false
+            f_posDelete(p)
+        if pSL or pTP
+            won = pTP and not pSL
+            posN   += 1
+            posWin += won ? 1 : 0
+            posSum += won ? posRR : -1.0
+            posFee += feePct / 100 * (p.entry + (won ? p.tp : p.sl)) / math.abs(p.entry - p.sl)
+            if won
+                p.res := label.new(int(math.avg(p.left, right)), math.avg(p.entry, p.tp), '✔ ' + str.tostring(posRR) + 'R', color = #089981, textcolor = colorWhite, style = label.style_label_center, size = posTxt, force_overlay = true)
+            else if posLoss
+                p.res := label.new(int(math.avg(p.left, right)), math.avg(p.entry, p.sl), '✘ -1R', color = #b22833, textcolor = colorWhite, style = label.style_label_center, size = posTxt, force_overlay = true)
+            else
+                f_posDelete(p)
+            // schon aus der Zeichnungsliste gefallene Trades hinterlassen kein einzelnes Label
+            if not p.drawn
+                label.delete(p.res)
+            array.remove(posOpen, i)
+
+// } POSITIONS-BOXEN
+
+// Dashboard
+dashBg = #131722  // undurchsichtig, damit keine Linien durchscheinen
+var table dash = lblOnPrice ? table.new(dashPos, 6, 19, bgcolor = dashBg, border_color = color.new(#787b86, 60), border_width = 1, frame_color = color.new(#787b86, 30), frame_width = 1, force_overlay = true) : table.new(dashPos, 6, 19, bgcolor = dashBg, border_color = color.new(#787b86, 60), border_width = 1, frame_color = color.new(#787b86, 30), frame_width = 1)
+
+f_join(_a, _b) => _a == '' ? _b : _a + ', ' + _b
+
+f_cell(_c, _r, _t, _col) =>
+    table.cell(dash, _c, _r, _t, text_color = _col, text_size = dashSize, bgcolor = dashBg)
+
+if dashShow and barstate.islast
+    table.clear(dash, 0, 0, 5, 18)
+    longNames = ''
+    longNames := sigBuySmall ? f_join(longNames, 'Small') : longNames
+    longNames := sigBuyBig ? f_join(longNames, 'Big') : longNames
+    longNames := sigBuyDiv ? f_join(longNames, 'Div') : longNames
+    longNames := sigGold ? f_join(longNames, 'Gold') : longNames
+    longNames := sigSommiBull ? f_join(longNames, 'Sommi') : longNames
+    shortNames = ''
+    shortNames := sigSellSmall ? f_join(shortNames, 'Small') : shortNames
+    shortNames := sigSellBig ? f_join(shortNames, 'Big') : shortNames
+    shortNames := sigSellDiv ? f_join(shortNames, 'Div') : shortNames
+    shortNames := sigSommiBear ? f_join(shortNames, 'Sommi') : shortNames
+    longNames := longNames == '' ? 'aus' : longNames
+    shortNames := shortNames == '' ? 'aus' : shortNames
+    hdr = color.new(#d1d4dc, 0)
+    table.cell(dash, 0, 0, 'VMC Cipher B – Long: ' + longNames + ' | Short: ' + shortNames + (qqeUse ? ' | QQE: ' + (qqeMode == 'Blaue/Rote Balken' ? 'Balken' : '0-Linie') : '') + ' | SL: ' + (slMode == SL_SWING ? 'Swing ' + str.tostring(slLen) + (slAtrBuf > 0 ? ' + ' + str.tostring(slAtrBuf) + ' ATR' : '') : str.tostring(slMult) + 'x ' + (slMode == SL_ATR ? 'ATR ' + str.tostring(slAtrLen) + ' (' + (slAtrTF == '' ? 'Chart' : slAtrTF) + ')' : slMode)) + (slMinPct > 0 ? ' | min. ' + str.tostring(slMinPct) + ' %' : ''), text_color = hdr, text_size = dashSize, bgcolor = dashBg)
+    table.merge_cells(dash, 0, 0, 5, 0)
+    f_cell(0, 1, 'RR', hdr)
+    f_cell(1, 1, 'Trades', hdr)
+    f_cell(2, 1, 'Gewinner', hdr)
+    f_cell(3, 1, 'Winrate', hdr)
+    f_cell(4, 1, 'Summe R', hdr)
+    f_cell(5, 1, 'R / 100 Trades', hdr)
+    // beste Zeile nach R pro 100 Trades
+    bestI = -1
+    bestV = -1e10
+    for i = 0 to array.size(rrs) - 1
+        t = array.get(nTr, i)
+        if t > 0
+            v = array.get(sumR, i) / t * 100
+            if v > bestV
+                bestV := v
+                bestI := i
+    for i = 0 to array.size(rrs) - 1
+        t    = array.get(nTr, i)
+        w    = array.get(nWin, i)
+        r    = array.get(sumR, i)
+        r100 = t > 0 ? r / t * 100 : na
+        col  = na(r100) ? color.gray : r100 > 0 ? color.new(#00e676, 0) : color.new(#ff5252, 0)
+        row  = i + 2
+        f_cell(0, row, '1:' + str.tostring(array.get(rrs, i)) + (array.get(inT, i) ? ' (offen)' : ''), hdr)
+        f_cell(1, row, str.tostring(t), hdr)
+        f_cell(2, row, str.tostring(w), hdr)
+        f_cell(3, row, t > 0 ? str.tostring(w / t * 100, '#.0') + ' %' : '–', hdr)
+        f_cell(4, row, str.tostring(r, '#.##'), col)
+        f_cell(5, row, na(r100) ? '–' : str.tostring(r100, '#.#'), col)
+        if i == bestI
+            for c = 0 to 5
+                table.cell_set_bgcolor(dash, c, row, #1c3a7a)
+    // Statistik der Positions-Boxen (alle geladenen Kerzen, nicht nur die gezeichneten)
+    if posShow
+        pr100 = posN > 0 ? posSum / posN * 100 : na
+        pcol  = na(pr100) ? color.gray : pr100 > 0 ? color.new(#00e676, 0) : color.new(#ff5252, 0)
+        prow  = array.size(rrs) + 2
+        f_cell(0, prow, 'Boxen 1:' + str.tostring(posRR), colorYellow)
+        f_cell(1, prow, str.tostring(posN), hdr)
+        f_cell(2, prow, str.tostring(posWin), hdr)
+        f_cell(3, prow, posN > 0 ? str.tostring(posWin / posN * 100, '#.0') + ' %' : '–', hdr)
+        f_cell(4, prow, str.tostring(posSum, '#.##'), pcol)
+        f_cell(5, prow, na(pr100) ? '–' : str.tostring(pr100, '#.#'), pcol)
+        nsum = posSum - posFee
+        n100 = posN > 0 ? nsum / posN * 100 : na
+        ncol = na(n100) ? color.gray : n100 > 0 ? color.new(#00e676, 0) : color.new(#ff5252, 0)
+        f_cell(0, prow + 1, 'nach Gebühren', colorYellow)
+        f_cell(1, prow + 1, str.tostring(feePct) + ' %', hdr)
+        f_cell(2, prow + 1, '', hdr)
+        f_cell(3, prow + 1, '', hdr)
+        f_cell(4, prow + 1, str.tostring(nsum, '#.##'), ncol)
+        f_cell(5, prow + 1, na(n100) ? '–' : str.tostring(n100, '#.#'), ncol)
+
+// BACKTEST-TABELLE JE SIGNAL {
+type SigT
+    int   dir
+    float entry
+    float risk
+    int   mask
+    bool  off1 = true
+    bool  off2 = true
+    bool  off3 = true
+
+var sigOpen = array.new<SigT>()
+var sigAnz  = array.new<int>(10, 0)     // Anzahl Signale je Art, 9 = Gesamt
+var sigZu   = array.new<int>(30, 0)     // abgeschlossen je Art und TP
+var sigWin  = array.new<int>(30, 0)     // Treffer je Art und TP
+
+f_bit(_b, _n) => _b ? int(math.pow(2, _n)) : 0
+f_has(_m, _n) => int(_m / math.pow(2, _n)) % 2 == 1
+maskNow = f_bit(sBuySmall, 0) + f_bit(sBuyBig, 1) + f_bit(sBuyDiv, 2) + f_bit(sGold, 3) + f_bit(sSommiBull, 4) + f_bit(sSellSmall, 5) + f_bit(sSellBig, 6) + f_bit(sSellDiv, 7) + f_bit(sSommiBear, 8) + 512
+maskEnt = warten ? maskNow[2] : maskNow[1]
+
+f_count(_m, _k, _win) =>
+    for t = 0 to 9
+        if f_has(_m, t)
+            array.set(sigZu, t * 3 + _k, array.get(sigZu, t * 3 + _k) + 1)
+            if _win
+                array.set(sigWin, t * 3 + _k, array.get(sigWin, t * 3 + _k) + 1)
+
+if tabShow and barstate.isconfirmed
+    if entOk
+        array.push(sigOpen, SigT.new(entDir, open, entRisk, maskEnt))
+        for t = 0 to 9
+            if f_has(maskEnt, t)
+                array.set(sigAnz, t, array.get(sigAnz, t) + 1)
+    if array.size(sigOpen) > 0
+        for i = array.size(sigOpen) - 1 to 0
+            q    = array.get(sigOpen, i)
+            best = q.dir == 1 ? high : low
+            aus  = q.dir == 1 ? low <= q.entry - q.risk : high >= q.entry + q.risk
+            if q.off1 and (aus or q.dir * (best - (q.entry + q.dir * tabTP1 * q.risk)) >= 0)
+                f_count(q.mask, 0, not aus)
+                q.off1 := false
+            if q.off2 and (aus or q.dir * (best - (q.entry + q.dir * tabTP2 * q.risk)) >= 0)
+                f_count(q.mask, 1, not aus)
+                q.off2 := false
+            if q.off3 and (aus or q.dir * (best - (q.entry + q.dir * tabTP3 * q.risk)) >= 0)
+                f_count(q.mask, 2, not aus)
+                q.off3 := false
+            if not (q.off1 or q.off2 or q.off3)
+                array.remove(sigOpen, i)
+
+var table sigTab = lblOnPrice ? table.new(tabPos, 8, 13, bgcolor = dashBg, border_color = color.new(#787b86, 60), border_width = 1, frame_color = color.new(#787b86, 30), frame_width = 1, force_overlay = true) : table.new(tabPos, 8, 13, bgcolor = dashBg, border_color = color.new(#787b86, 60), border_width = 1, frame_color = color.new(#787b86, 30), frame_width = 1)
+
+f_sc(_c, _r, _t, _col) =>
+    table.cell(sigTab, _c, _r, _t, text_color = _col, text_size = tabSize, bgcolor = dashBg)
+
+if tabShow and barstate.islast
+    table.clear(sigTab, 0, 0, 7, 12)
+    wht = color.new(#d1d4dc, 0)
+    f_sc(0, 0, 'Backtest je Signal (ohne Gebühren, SL = -1R)', wht)
+    table.merge_cells(sigTab, 0, 0, 7, 0)
+    f_sc(0, 1, 'Signal', wht)
+    f_sc(1, 1, 'Anzahl', wht)
+    tps = array.from(tabTP1, tabTP2, tabTP3)
+    for k = 0 to 2
+        f_sc(2 + k * 2, 1, 'TP' + str.tostring(k + 1) + ' (' + str.tostring(array.get(tps, k)) + 'R) Treffer', wht)
+        f_sc(3 + k * 2, 1, 'Summe R', wht)
+    nam = array.from('Buy klein', 'BUY', 'BUY Div', 'GOLD', 'Sommi Long', 'Sell klein', 'SELL', 'SELL Div', 'Sommi Short', 'Gesamt')
+    an  = array.from(sigBuySmall, sigBuyBig, sigBuyDiv, sigGold, sigSommiBull, sigSellSmall, sigSellBig, sigSellDiv, sigSommiBear, true)
+    zr  = 2
+    for t = 0 to 9
+        if array.get(an, t)
+            f_sc(0, zr, array.get(nam, t), t == 9 ? colorYellow : wht)
+            f_sc(1, zr, str.tostring(array.get(sigAnz, t)), wht)
+            for k = 0 to 2
+                z  = array.get(sigZu, t * 3 + k)
+                w  = array.get(sigWin, t * 3 + k)
+                rs = w * array.get(tps, k) - (z - w)
+                f_sc(2 + k * 2, zr, z > 0 ? str.tostring(w) + ' (' + str.tostring(w / z * 100, '#.0') + ' %)' : '–', wht)
+                f_sc(3 + k * 2, zr, z > 0 ? (rs > 0 ? '+' : '') + str.tostring(rs, '#.#') + ' R' : '–', z == 0 ? color.gray : rs > 0 ? color.new(#00e676, 0) : color.new(#ff5252, 0))
+            zr += 1
+
+// } BACKTEST-TABELLE JE SIGNAL
+
+// } TRADE-STATISTIK
+
+// } DRAW
+
+
+// ALERTS {
+
+// BUY
+alertcondition(buySignal, 'Buy (Big green circle)', 'Green circle WaveTrend Oversold')
+alertcondition(buySignalDiv, 'Buy (Big green circle + Div)', 'Buy & WT Bullish Divergence & WT Overbought')
+alertcondition(wtGoldBuy, 'GOLD Buy (Big GOLDEN circle)', 'Green & GOLD circle WaveTrend Overbought')
+alertcondition(sommiBullish or sommiBullishDiamond, 'Sommi bullish flag/diamond', 'Blue flag/diamond')
+alertcondition(wtCross and wtCrossUp, 'Buy (Small green dot)', 'Buy small circle')
+
+// SELL
+alertcondition(sommiBearish or sommiBearishDiamond, 'Sommi bearish flag/diamond', 'Purple flag/diamond')
+alertcondition(sellSignal, 'Sell (Big red circle)', 'Red Circle WaveTrend Overbought')
+alertcondition(sellSignalDiv, 'Sell (Big red circle + Div)', 'Buy & WT Bearish Divergence & WT Overbought')
+alertcondition(wtCross and wtCrossDown, 'Sell (Small red dot)', 'Sell small circle')
+
+// Gewählte Signale (Einstellungen "Signale – Long/Short")
+alertcondition(buyLbl and not sellLbl, 'Long-Signal (Auswahl)', 'VMC Cipher B: Long-Signal')
+alertcondition(sellLbl and not buyLbl, 'Short-Signal (Auswahl)', 'VMC Cipher B: Short-Signal')
+
+// } ALERTS
+alertcondition((divFr == FR_WARN and ((qqeLongOk and sigBuyDiv and earBull) or (qqeShortOk and sigSellDiv and earBear))) or (divSu == SU_WARN and (supL or supS)), 'Div-Vorwarnung (? oder %)', 'VMC Cipher B: Div-Vorwarnung')
