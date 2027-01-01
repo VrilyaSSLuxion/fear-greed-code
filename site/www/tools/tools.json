@@ -584,6 +584,136 @@
    ]
   },
   {
+   "id": "vrilyass-pvsra-vector-mt5",
+   "category": "metatrader",
+   "name": "VrilyaSS PVSRA Vector",
+   "platform": "MT5",
+   "requires": "MetaTrader 5",
+   "status": "download",
+   "short": "Vektorkerzen zeigen, wo besonders viel Volumen im Markt war. Dazu offene Zonen, ADR, Sitzungen, BUY und SELL mit Positions-Boxen, Übersicht und Kerzen-Countdown. Neu in V2: neun Signal-Methoden im Vergleich, drei Teilziele und sechs Filter.",
+   "created": "2026-12-31",
+   "updated": "2026-12-31",
+   "tags": [
+    "pvsra",
+    "traders reality",
+    "vektorkerzen",
+    "vector candles",
+    "zonen",
+    "adr",
+    "sitzungen",
+    "psy level",
+    "volumen",
+    "mt5",
+    "metatrader",
+    "indikator",
+    "backtest"
+   ],
+   "description": [
+    "Eigenständige Fassung nach „Traders Reality Main“ von TradersReality für MetaTrader 5, kein Produkt von Traders Reality. Mit Vektorkerzen, offenen Vektor-Zonen, EMAs, Pivots, Tages-, Wochen- und Monatsspanne, Sitzungen und Psy-Leveln.",
+    "Voreingestellt ist die ADR-Umkehr: Der Kurs erreicht die durchschnittliche Tagesspanne, dreht um und schließt wieder innerhalb, in Richtung der EMA 200. Ein Signal steht bei Kerzenschluss fest und verschwindet nicht mehr.",
+    "V2 vergleicht neun Methoden in einer Tabelle, ein Klick wechselt. Die Filter sind ab Werk aus, dann sind die Signale gleich wie in V1.",
+    "Ein verlässlicher Vorteil ist nicht nachgewiesen. In der Rückrechnung auf 1 Stunde (Ziel 1:2, nach Spread) war die ADR-Umkehr auf Gold und BTC im Plus, hat aber unter 100 Trades und ist die beste aus vielen Varianten. Auf 15 Minuten war sie im Minus. Vektorkerzen allein sind kein gutes Einstiegssignal.",
+    "MT5 liefert bei CFDs nur Tick-Volumen. Kerzenfarben können deshalb von TradingView abweichen."
+   ],
+   "features": [
+    "Vektorkerzen in Grün, Rot, Blau und Violett, dazu offene Vektor-Zonen",
+    "Neun Signal-Methoden im direkten Vergleich, Wechsel per Klick (V2)",
+    "BUY/SELL mit Stop und Ziel, Klick auf ein altes Signal öffnet seine Box",
+    "Drei Teilziele TP1 bis TP3 (V2)",
+    "Filter für EMA 200, höhere Zeitebene, frische Vektorkerze, Sitzung, Tagesspanne und Spread (V2)",
+    "Backtest-Tabelle im Chart vergleicht die Ziele bis 1:10",
+    "Übersicht mit ADR, AWR und AMR, Trend und offenen Sitzungen",
+    "Countdown bis Kerzenschluss neben der laufenden Kerze",
+    "Signale als Puffer für eigene Expert Advisors"
+   ],
+   "images": [
+    {
+     "src": "img/mt5/pvsra-vector-v2-karte.jpg",
+     "caption": "Infokarte V2"
+    },
+    {
+     "src": "img/mt5/pvsra-vector-v2-gold.jpg",
+     "caption": "Gold, 1 Stunde (Beispiel)"
+    }
+   ],
+   "downloads": [
+    {
+     "label": "PVSRA Vector V2 (EX5)",
+     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-PVSRA-Vector-MT5/releases/download/v2/VrilyaSS-PVSRA-Vector-V2.ex5",
+     "size": "197 KB"
+    },
+    {
+     "label": "Quellcode V2 (MQ5)",
+     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-PVSRA-Vector-MT5/releases/download/v2/VrilyaSS-PVSRA-Vector-V2.mq5",
+     "size": "110 KB"
+    }
+   ],
+   "links": [
+    {
+     "label": "Alle Versionen auf GitHub",
+     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-PVSRA-Vector-MT5/releases",
+     "note": "Versionsverlauf"
+    },
+    {
+     "label": "Eigenes GitHub-Projekt",
+     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-PVSRA-Vector-MT5",
+     "note": "Code + jede Version"
+    },
+    {
+     "label": "Original bei TradingView",
+     "url": "https://de.tradingview.com/v/Etj1ixAs/",
+     "note": "von TradersReality"
+    }
+   ],
+   "hints": [
+    "Einrichten: In MT5 auf Datei → Dateiordner öffnen klicken, die EX5-Datei nach MQL5\\Indicators legen, im Navigator „Indikatoren“ aktualisieren und in den Chart ziehen.",
+    "Lizenz: Mozilla Public License 2.0. Vorlage von TradersReality. Keine Anlageberatung."
+   ],
+   "versions": [
+    {
+     "v": "2",
+     "date": "2026-12-31",
+     "notes": [
+      "Neun Signal-Methoden mit Vergleichstabelle",
+      "TP1 bis TP3, sechs Zusatzfilter",
+      "Mit Werkseinstellung gleiche Signale wie V1"
+     ],
+     "downloads": [
+      {
+       "label": "EX5",
+       "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-PVSRA-Vector-MT5/releases/download/v2/VrilyaSS-PVSRA-Vector-V2.ex5",
+       "size": "197 KB"
+      },
+      {
+       "label": "MQ5",
+       "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-PVSRA-Vector-MT5/releases/download/v2/VrilyaSS-PVSRA-Vector-V2.mq5",
+       "size": "110 KB"
+      }
+     ]
+    },
+    {
+     "v": "1",
+     "date": "2026-12-31",
+     "notes": [
+      "Kerzen, Zonen und Linien nach dem Original",
+      "Dazu Signale, Boxen, Übersicht, Backtest-Tabelle, Countdown, Alarme"
+     ],
+     "downloads": [
+      {
+       "label": "EX5",
+       "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-PVSRA-Vector-MT5/releases/download/v1/VrilyaSS-PVSRA-Vector-V1.ex5",
+       "size": "187 KB"
+      },
+      {
+       "label": "MQ5",
+       "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-PVSRA-Vector-MT5/releases/download/v1/VrilyaSS-PVSRA-Vector-V1.mq5",
+       "size": "103 KB"
+      }
+     ]
+    }
+   ]
+  },
+  {
    "id": "trendlines-support-resistance-mt5",
    "category": "metatrader",
    "name": "Trendlines, Support & Resistance",
