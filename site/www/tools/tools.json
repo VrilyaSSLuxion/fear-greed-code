@@ -132,7 +132,7 @@
    "platform": "MT5",
    "requires": "MetaTrader 5",
    "status": "download",
-   "short": "Trendkanal: Grün heißt aufwärts, rot heißt abwärts. BUY und SELL beim Farbwechsel, mit Positions-Boxen, Dashboard und Kerzen-Countdown. Neu in V3: Filter gegen Seitwärtsphasen, Trendfilter auf höheren Zeitebenen und der Profitfaktor. Dazu ein EA nur für Demo-Konten.",
+   "short": "Trendkanal: Grün heißt aufwärts, rot heißt abwärts. BUY und SELL beim Farbwechsel, mit Positions-Boxen, Dashboard und Kerzen-Countdown. Neu in V4: Kaskade, bei der erst Tag, 4 Stunden und 1 Stunde zustimmen müssen, und vier neue Signale. Dazu ein EA nur für Demo-Konten.",
    "created": "2027-01-01",
    "updated": "2027-01-01",
    "tags": [
@@ -151,9 +151,9 @@
    "description": [
     "Umsetzung von „Gaussian Channel [DW]“ von DonovanWall für MetaTrader 5: geglättete Mittellinie mit zwei Bändern, Farben und Einstellungen wie im Original.",
     "BUY kommt, wenn die Mittellinie nach oben dreht, SELL, wenn sie nach unten dreht. Ein Signal steht bei Kerzenschluss fest und verschwindet nicht mehr. Einstieg ist die Eröffnung der nächsten Kerze.",
-    "V2 und V3 bringen weitere Signalarten, neun Filter, mehr Ausstiege und fertige Presets mit. Alles ist ab Werk aus, dann sind die Signale gleich wie in V1.",
+    "V2 bis V4 bringen weitere Signalarten, neun Filter, eine Kaskade über mehrere Zeitebenen, mehr Ausstiege und fertige Presets mit. Alles ist ab Werk aus, dann sind die Signale gleich wie in V1.",
     "Der Indikator zeigt nur an. Der EA handelt die gleichen Signale selbst, aber nur auf Demo-Konten.",
-    "Ein verlässlicher Vorteil ist nicht nachgewiesen. In der Rückrechnung ab August 2022 (Gold und BTC) waren mit festem Ziel 1:2 nur die beiden 4h-Charts im Plus. Mit Ausstieg beim nächsten Farbwechsel lief es besser, aber etwa drei von vier Trades verloren und das Plus kam aus wenigen großen Trends. Mit dem Preset „Trend V3“ war der Profitfaktor höher als ohne Filter, dafür gibt es deutlich weniger Trades."
+    "Ein verlässlicher Vorteil ist nicht nachgewiesen. In der Rückrechnung ab August 2022 (Gold und BTC) waren mit festem Ziel 1:2 nur die beiden 4h-Charts im Plus. Mit Ausstieg beim nächsten Farbwechsel lief es besser, aber etwa drei von vier Trades verloren und das Plus kam aus wenigen großen Trends. Mit dem Preset „Trend V3“ war der Profitfaktor höher als ohne Filter, dafür gibt es deutlich weniger Trades. Die Kaskade aus V4 lief im Strategietester ab 2025 auf Gold gut, auf BTC 1 Stunde leicht im Minus."
    ],
    "features": [
     "BUY/SELL mit Stop und Ziel, alte Signale anklicken öffnet die Box",
@@ -162,6 +162,8 @@
     "Knopfleiste: Kanal, Signale, Box und Zeit einzeln ausblenden",
     "Countdown bis Kerzenschluss neben der laufenden Kerze",
     "Filter für höhere Zeitebene, ADX, EMA und Volumen (V2)",
+    "Kaskade: bis zu drei höhere Zeitebenen müssen zustimmen, auf Wunsch der Reihe nach (V4)",
+    "Signale: Kaskade, Hoch/Tief der letzten 20 Kerzen, EMA 20/50, RSI-Rücksetzer (V4)",
     "Seitwärts-Filter, EMA 50 eine Zeitebene höher und im Tageschart, Schwankung, Wochenende (V3)",
     "Nachziehender Stop, drei Teilziele und Presets für Trendfolge (V2)",
     "EA mit Stop bei jedem Trade, 0,5 % Risiko voreingestellt, handelt fest eingebaut nur auf Demo-Konten",
@@ -169,34 +171,34 @@
    ],
    "images": [
     {
-     "src": "img/mt5/gaussian-channel-v3-karte.jpg",
-     "caption": "Infokarte V3"
+     "src": "img/mt5/gaussian-channel-v4-karte.jpg",
+     "caption": "Infokarte V4"
     },
     {
-     "src": "img/mt5/gaussian-channel-v3-btc.jpg",
-     "caption": "Bitcoin, 1 Stunde, Preset Trend V3 (Beispiel)"
+     "src": "img/mt5/gaussian-channel-v4-btc.jpg",
+     "caption": "Bitcoin, 1 Stunde, Preset Kaskade V4 (Beispiel)"
     }
    ],
    "downloads": [
     {
-     "label": "Gaussian Channel V3 (EX5)",
-     "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/v3/Gaussian-Channel-V3.ex5",
-     "size": "154 KB"
+     "label": "Gaussian Channel V4 (EX5)",
+     "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/v4/Gaussian-Channel-V4.ex5",
+     "size": "164 KB"
     },
     {
-     "label": "Quellcode V3 (MQ5)",
-     "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/v3/Gaussian-Channel-V3.mq5",
-     "size": "89 KB"
+     "label": "Quellcode V4 (MQ5)",
+     "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/v4/Gaussian-Channel-V4.mq5",
+     "size": "98 KB"
     },
     {
-     "label": "EA V2, nur Demo-Konten (EX5)",
-     "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/ea-v2/Gaussian-Channel-EA-V2.ex5",
-     "size": "215 KB"
+     "label": "EA V3, nur Demo-Konten (EX5)",
+     "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/ea-v3/Gaussian-Channel-EA-V3.ex5",
+     "size": "232 KB"
     },
     {
-     "label": "Quellcode EA V2 (MQ5)",
-     "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/ea-v2/Gaussian-Channel-EA-V2.mq5",
-     "size": "25 KB"
+     "label": "Quellcode EA V3 (MQ5)",
+     "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/ea-v3/Gaussian-Channel-EA-V3.mq5",
+     "size": "28 KB"
     }
    ],
    "links": [
@@ -218,10 +220,36 @@
    ],
    "hints": [
     "Einrichten: In MT5 auf Datei → Dateiordner öffnen klicken, die EX5-Datei nach MQL5\\Indicators legen, im Navigator „Indikatoren“ aktualisieren und in den Chart ziehen.",
-    "Der EA kommt nach MQL5\\Experts. Der Indikator V3 steckt schon in seiner EX5-Datei.",
+    "Der EA kommt nach MQL5\\Experts. Der Indikator V4 steckt schon in seiner EX5-Datei.",
     "Lizenz: Mozilla Public License 2.0. Vorlage von DonovanWall. Keine Anlageberatung."
    ],
    "versions": [
+    {
+     "v": "4",
+     "date": "2027-01-01",
+     "notes": [
+      "Kaskade: bis zu drei höhere Zeitebenen müssen zustimmen, auf Wunsch der Reihe nach",
+      "Vier neue Signale, drei Presets „Kaskade V4“",
+      "EA V3 handelt die Signale von V4, nur auf Demo-Konten"
+     ],
+     "downloads": [
+      {
+       "label": "EX5",
+       "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/v4/Gaussian-Channel-V4.ex5",
+       "size": "164 KB"
+      },
+      {
+       "label": "MQ5",
+       "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/v4/Gaussian-Channel-V4.mq5",
+       "size": "98 KB"
+      },
+      {
+       "label": "EA V3 (EX5)",
+       "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/ea-v3/Gaussian-Channel-EA-V3.ex5",
+       "size": "232 KB"
+      }
+     ]
+    },
     {
      "v": "3",
      "date": "2027-01-01",
