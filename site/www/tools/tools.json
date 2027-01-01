@@ -161,7 +161,7 @@
    "platform": "MT5",
    "requires": "MetaTrader 5",
    "status": "download",
-   "short": "Trendkanal: Grün heißt aufwärts, rot heißt abwärts. BUY und SELL beim Farbwechsel, mit Positions-Boxen, Dashboard und Kerzen-Countdown. Neu in V4: Kaskade, bei der erst Tag, 4 Stunden und 1 Stunde zustimmen müssen, und vier neue Signale. Dazu ein EA nur für Demo-Konten.",
+   "short": "Trendkanal: Grün heißt aufwärts, rot heißt abwärts. BUY und SELL beim Farbwechsel, mit Positions-Boxen, Dashboard und Kerzen-Countdown. Neu in V5 und V6: früherer Farbwechsel, Fraktal-Prüfung und drei Band-Signale mit einstellbarer Neigung. Dazu ein EA nur für Demo-Konten.",
    "created": "2027-01-01",
    "updated": "2027-01-01",
    "tags": [
@@ -180,11 +180,13 @@
    "description": [
     "Umsetzung von „Gaussian Channel [DW]“ von DonovanWall für MetaTrader 5: geglättete Mittellinie mit zwei Bändern, Farben und Einstellungen wie im Original.",
     "BUY kommt, wenn die Mittellinie nach oben dreht, SELL, wenn sie nach unten dreht. Ein Signal steht bei Kerzenschluss fest und verschwindet nicht mehr. Einstieg ist die Eröffnung der nächsten Kerze.",
-    "V2 bis V4 bringen weitere Signalarten, neun Filter, eine Kaskade über mehrere Zeitebenen, mehr Ausstiege und fertige Presets mit. Alles ist ab Werk aus, dann sind die Signale gleich wie in V1.",
-    "Der Indikator zeigt nur an. Der EA handelt die gleichen Signale selbst, aber nur auf Demo-Konten.",
-    "Ein verlässlicher Vorteil ist nicht nachgewiesen. In der Rückrechnung ab August 2022 (Gold und BTC) waren mit festem Ziel 1:2 nur die beiden 4h-Charts im Plus. Mit Ausstieg beim nächsten Farbwechsel lief es besser, aber etwa drei von vier Trades verloren und das Plus kam aus wenigen großen Trends. Mit dem Preset „Trend V3“ war der Profitfaktor höher als ohne Filter, dafür gibt es deutlich weniger Trades. Die Kaskade aus V4 lief im Strategietester ab 2025 auf Gold gut, auf BTC 1 Stunde leicht im Minus."
+    "V2 bis V6 bringen weitere Signalarten, neun Filter, eine Kaskade über mehrere Zeitebenen, einen früheren Farbwechsel, mehr Ausstiege und fertige Presets mit. Alles ist ab Werk aus, dann sind die Signale gleich wie in V1.",
+    "Der Indikator zeigt nur an. Der EA V3 handelt die Signale von V4 selbst, aber nur auf Demo-Konten. Für die Schalter aus V5 und V6 gibt es noch keinen EA.",
+    "Ein verlässlicher Vorteil ist nicht nachgewiesen. In der Rückrechnung ab August 2022 (Gold und BTC) waren mit festem Ziel 1:2 nur die beiden 4h-Charts im Plus. Mit Ausstieg beim nächsten Farbwechsel lief es besser, aber etwa drei von vier Trades verloren und das Plus kam aus wenigen großen Trends. Mit dem Preset „Trend V3“ war der Profitfaktor höher als ohne Filter, dafür gibt es deutlich weniger Trades. Die Kaskade aus V4 lief im Strategietester ab 2025 auf Gold gut, auf BTC 1 Stunde leicht im Minus. Der frühere Farbwechsel aus V5 brachte mehr Fehlsignale, die Band-Signale aus V6 waren ab 2025 nicht besser als der einfache Farbwechsel."
    ],
    "features": [
+    "Band-Signale: Fraktal im, über oder unter dem Band, Neigung einstellbar (V6)",
+    "Früherer Farbwechsel, Fraktal-Prüfung und nachjustierte Ansicht nur zum Anschauen (V5)",
     "BUY/SELL mit Stop und Ziel, alte Signale anklicken öffnet die Box",
     "Dashboard mit Trend, Bändern und fünf weiteren Zeitebenen (V2)",
     "Backtest-Tabelle im Chart vergleicht die Ausstiege, mit Profitfaktor (V3)",
@@ -200,24 +202,24 @@
    ],
    "images": [
     {
-     "src": "img/mt5/gaussian-channel-v4-karte.jpg",
-     "caption": "Infokarte V4"
+     "src": "img/mt5/gaussian-channel-v6-karte.jpg",
+     "caption": "Infokarte V6"
     },
     {
-     "src": "img/mt5/gaussian-channel-v4-btc.jpg",
-     "caption": "Bitcoin, 1 Stunde, Preset Kaskade V4 (Beispiel)"
+     "src": "img/mt5/gaussian-channel-v6-btc.jpg",
+     "caption": "Bitcoin, 1 Stunde, Signal Band 3 (Beispiel)"
     }
    ],
    "downloads": [
     {
-     "label": "Gaussian Channel V4 (EX5)",
-     "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/v4/Gaussian-Channel-V4.ex5",
-     "size": "164 KB"
+     "label": "Gaussian Channel V6 (EX5)",
+     "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/v6/Gaussian-Channel-V6.ex5",
+     "size": "186 KB"
     },
     {
-     "label": "Quellcode V4 (MQ5)",
-     "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/v4/Gaussian-Channel-V4.mq5",
-     "size": "98 KB"
+     "label": "Quellcode V6 (MQ5)",
+     "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/v6/Gaussian-Channel-V6.mq5",
+     "size": "116 KB"
     },
     {
      "label": "EA V3, nur Demo-Konten (EX5)",
@@ -253,6 +255,46 @@
     "Lizenz: Mozilla Public License 2.0. Vorlage von DonovanWall. Keine Anlageberatung."
    ],
    "versions": [
+    {
+     "v": "6",
+     "date": "2027-01-01",
+     "notes": [
+      "Drei Band-Signale mit Fraktal, Short umgekehrt",
+      "Neigung des Bands einstellbar, drei Presets"
+     ],
+     "downloads": [
+      {
+       "label": "EX5",
+       "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/v6/Gaussian-Channel-V6.ex5",
+       "size": "186 KB"
+      },
+      {
+       "label": "MQ5",
+       "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/v6/Gaussian-Channel-V6.mq5",
+       "size": "116 KB"
+      }
+     ]
+    },
+    {
+     "v": "5",
+     "date": "2027-01-01",
+     "notes": [
+      "Früherer Farbwechsel und Fraktal-Prüfung",
+      "Nachjustierte Ansicht, nur zum Anschauen"
+     ],
+     "downloads": [
+      {
+       "label": "EX5",
+       "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/v5/Gaussian-Channel-V5.ex5",
+       "size": "178 KB"
+      },
+      {
+       "label": "MQ5",
+       "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/v5/Gaussian-Channel-V5.mq5",
+       "size": "109 KB"
+      }
+     ]
+    },
     {
      "v": "4",
      "date": "2027-01-01",
