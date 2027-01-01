@@ -132,7 +132,7 @@
    "platform": "MT5",
    "requires": "MetaTrader 5",
    "status": "download",
-   "short": "Trendkanal: Grün heißt aufwärts, rot heißt abwärts. BUY und SELL beim Farbwechsel, mit Positions-Boxen, Dashboard und Kerzen-Countdown. Neu in V2: vier weitere Signalarten, Filter und mehr Ausstiege. Dazu ein EA nur für Demo-Konten.",
+   "short": "Trendkanal: Grün heißt aufwärts, rot heißt abwärts. BUY und SELL beim Farbwechsel, mit Positions-Boxen, Dashboard und Kerzen-Countdown. Neu in V3: Filter gegen Seitwärtsphasen, Trendfilter auf höheren Zeitebenen und der Profitfaktor. Dazu ein EA nur für Demo-Konten.",
    "created": "2027-01-01",
    "updated": "2027-01-01",
    "tags": [
@@ -151,50 +151,52 @@
    "description": [
     "Umsetzung von „Gaussian Channel [DW]“ von DonovanWall für MetaTrader 5: geglättete Mittellinie mit zwei Bändern, Farben und Einstellungen wie im Original.",
     "BUY kommt, wenn die Mittellinie nach oben dreht, SELL, wenn sie nach unten dreht. Ein Signal steht bei Kerzenschluss fest und verschwindet nicht mehr. Einstieg ist die Eröffnung der nächsten Kerze.",
-    "V2 bringt weitere Signalarten, Filter und Ausstiege mit. Alles ist ab Werk aus, dann sind die Signale gleich wie in V1.",
-    "Ein verlässlicher Vorteil ist nicht nachgewiesen. In der Rückrechnung ab August 2022 (Gold und BTC) waren mit festem Ziel 1:2 nur die beiden 4h-Charts im Plus. Mit Ausstieg beim nächsten Farbwechsel lief es besser, aber etwa drei von vier Trades verloren und das Plus kam aus wenigen großen Trends."
+    "V2 und V3 bringen weitere Signalarten, neun Filter, mehr Ausstiege und fertige Presets mit. Alles ist ab Werk aus, dann sind die Signale gleich wie in V1.",
+    "Der Indikator zeigt nur an. Der EA handelt die gleichen Signale selbst, aber nur auf Demo-Konten.",
+    "Ein verlässlicher Vorteil ist nicht nachgewiesen. In der Rückrechnung ab August 2022 (Gold und BTC) waren mit festem Ziel 1:2 nur die beiden 4h-Charts im Plus. Mit Ausstieg beim nächsten Farbwechsel lief es besser, aber etwa drei von vier Trades verloren und das Plus kam aus wenigen großen Trends. Mit dem Preset „Trend V3“ war der Profitfaktor höher als ohne Filter, dafür gibt es deutlich weniger Trades."
    ],
    "features": [
     "BUY/SELL mit Stop und Ziel, alte Signale anklicken öffnet die Box",
     "Dashboard mit Trend, Bändern und fünf weiteren Zeitebenen (V2)",
-    "Backtest-Tabelle im Chart vergleicht die Ausstiege",
+    "Backtest-Tabelle im Chart vergleicht die Ausstiege, mit Profitfaktor (V3)",
     "Knopfleiste: Kanal, Signale, Box und Zeit einzeln ausblenden",
     "Countdown bis Kerzenschluss neben der laufenden Kerze",
     "Filter für höhere Zeitebene, ADX, EMA und Volumen (V2)",
+    "Seitwärts-Filter, EMA 50 eine Zeitebene höher und im Tageschart, Schwankung, Wochenende (V3)",
     "Nachziehender Stop, drei Teilziele und Presets für Trendfolge (V2)",
     "EA mit Stop bei jedem Trade, 0,5 % Risiko voreingestellt, handelt fest eingebaut nur auf Demo-Konten",
     "Signale und Kanal als Puffer für eigene Expert Advisors"
    ],
    "images": [
     {
-     "src": "img/mt5/gaussian-channel-v2-karte.jpg",
-     "caption": "Infokarte V2"
+     "src": "img/mt5/gaussian-channel-v3-karte.jpg",
+     "caption": "Infokarte V3"
     },
     {
-     "src": "img/mt5/gaussian-channel-v2-btc.jpg",
-     "caption": "Bitcoin, 1 Stunde (Beispiel)"
+     "src": "img/mt5/gaussian-channel-v3-btc.jpg",
+     "caption": "Bitcoin, 1 Stunde, Preset Trend V3 (Beispiel)"
     }
    ],
    "downloads": [
     {
-     "label": "Gaussian Channel V2 (EX5)",
-     "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/v2/Gaussian-Channel-V2.ex5",
-     "size": "144 KB"
+     "label": "Gaussian Channel V3 (EX5)",
+     "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/v3/Gaussian-Channel-V3.ex5",
+     "size": "154 KB"
     },
     {
-     "label": "Quellcode V2 (MQ5)",
-     "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/v2/Gaussian-Channel-V2.mq5",
-     "size": "83 KB"
+     "label": "Quellcode V3 (MQ5)",
+     "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/v3/Gaussian-Channel-V3.mq5",
+     "size": "89 KB"
     },
     {
-     "label": "EA V1, nur Demo-Konten (EX5)",
-     "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/ea-v1/Gaussian-Channel-EA-V1.ex5",
-     "size": "202 KB"
+     "label": "EA V2, nur Demo-Konten (EX5)",
+     "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/ea-v2/Gaussian-Channel-EA-V2.ex5",
+     "size": "215 KB"
     },
     {
-     "label": "Quellcode EA V1 (MQ5)",
-     "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/ea-v1/Gaussian-Channel-EA-V1.mq5",
-     "size": "24 KB"
+     "label": "Quellcode EA V2 (MQ5)",
+     "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/ea-v2/Gaussian-Channel-EA-V2.mq5",
+     "size": "25 KB"
     }
    ],
    "links": [
@@ -216,10 +218,36 @@
    ],
    "hints": [
     "Einrichten: In MT5 auf Datei → Dateiordner öffnen klicken, die EX5-Datei nach MQL5\\Indicators legen, im Navigator „Indikatoren“ aktualisieren und in den Chart ziehen.",
-    "Der EA kommt nach MQL5\\Experts. Der Indikator V2 steckt schon in seiner EX5-Datei.",
+    "Der EA kommt nach MQL5\\Experts. Der Indikator V3 steckt schon in seiner EX5-Datei.",
     "Lizenz: Mozilla Public License 2.0. Vorlage von DonovanWall. Keine Anlageberatung."
    ],
    "versions": [
+    {
+     "v": "3",
+     "date": "2027-01-01",
+     "notes": [
+      "Filter gegen Seitwärtsphasen, EMA 50 auf zwei höheren Zeitebenen, Schwankung, kein Wochenende",
+      "Presets „Trend V3“, Profitfaktor in der Backtest-Tabelle",
+      "EA V2 handelt die Signale von V3, nur auf Demo-Konten"
+     ],
+     "downloads": [
+      {
+       "label": "EX5",
+       "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/v3/Gaussian-Channel-V3.ex5",
+       "size": "154 KB"
+      },
+      {
+       "label": "MQ5",
+       "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/v3/Gaussian-Channel-V3.mq5",
+       "size": "89 KB"
+      },
+      {
+       "label": "EA V2 (EX5)",
+       "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/ea-v2/Gaussian-Channel-EA-V2.ex5",
+       "size": "215 KB"
+      }
+     ]
+    },
     {
      "v": "2",
      "date": "2027-01-01",
