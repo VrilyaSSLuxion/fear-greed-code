@@ -206,7 +206,7 @@
    "platform": "MT5",
    "requires": "MetaTrader 5",
    "status": "download",
-   "short": "Trendkanal: Grün heißt aufwärts, rot heißt abwärts. BUY und SELL beim Farbwechsel, mit Positions-Boxen, Dashboard und Kerzen-Countdown. Neu in V5 und V6: früherer Farbwechsel, Fraktal-Prüfung und drei Band-Signale mit einstellbarer Neigung. Dazu ein EA nur für Demo-Konten.",
+   "short": "Trendkanal: Grün heißt aufwärts, rot heißt abwärts. BUY und SELL beim Farbwechsel, mit Positions-Boxen, Dashboard und Kerzen-Countdown. Neu in V5 und V6: früherer Farbwechsel, Fraktal-Prüfung und drei Band-Signale mit einstellbarer Neigung. Dazu ein EA nur für Demo-Konten, der alle diese Signale handeln kann.",
    "created": "2027-01-01",
    "updated": "2027-01-01",
    "tags": [
@@ -226,8 +226,8 @@
     "Umsetzung von „Gaussian Channel [DW]“ von DonovanWall für MetaTrader 5: geglättete Mittellinie mit zwei Bändern, Farben und Einstellungen wie im Original.",
     "BUY kommt, wenn die Mittellinie nach oben dreht, SELL, wenn sie nach unten dreht. Ein Signal steht bei Kerzenschluss fest und verschwindet nicht mehr. Einstieg ist die Eröffnung der nächsten Kerze.",
     "V2 bis V6 bringen weitere Signalarten, neun Filter, eine Kaskade über mehrere Zeitebenen, einen früheren Farbwechsel, mehr Ausstiege und fertige Presets mit. Alles ist ab Werk aus, dann sind die Signale gleich wie in V1.",
-    "Der Indikator zeigt nur an. Der EA V3 handelt die Signale von V4 selbst, aber nur auf Demo-Konten. Für die Schalter aus V5 und V6 gibt es noch keinen EA.",
-    "Ein verlässlicher Vorteil ist nicht nachgewiesen. In der Rückrechnung ab August 2022 (Gold und BTC) waren mit festem Ziel 1:2 nur die beiden 4h-Charts im Plus. Mit Ausstieg beim nächsten Farbwechsel lief es besser, aber etwa drei von vier Trades verloren und das Plus kam aus wenigen großen Trends. Mit dem Preset „Trend V3“ war der Profitfaktor höher als ohne Filter, dafür gibt es deutlich weniger Trades. Die Kaskade aus V4 lief im Strategietester ab 2025 auf Gold gut, auf BTC 1 Stunde leicht im Minus. Der frühere Farbwechsel aus V5 brachte mehr Fehlsignale, die Band-Signale aus V6 waren ab 2025 nicht besser als der einfache Farbwechsel."
+    "Der Indikator zeigt nur an. Der EA V4 handelt die Signale von V6 selbst, auch die Schalter aus V5, aber nur auf Demo-Konten.",
+    "Ein verlässlicher Vorteil ist nicht nachgewiesen. In der Rückrechnung ab August 2022 (Gold und BTC) waren mit festem Ziel 1:2 nur die beiden 4h-Charts im Plus. Mit Ausstieg beim nächsten Farbwechsel lief es besser, aber etwa drei von vier Trades verloren und das Plus kam aus wenigen großen Trends. Mit dem Preset „Trend V3“ war der Profitfaktor höher als ohne Filter, dafür gibt es deutlich weniger Trades. Die Kaskade aus V4 lief im Strategietester ab 2025 auf Gold gut, auf BTC 1 Stunde leicht im Minus. Der frühere Farbwechsel aus V5 brachte mehr Fehlsignale, die Band-Signale aus V6 waren ab 2025 nicht besser als der einfache Farbwechsel. Im Strategietester war mit dem EA V4 keine Einstellung der Band-Signale auf Gold und BTC zugleich im Plus."
    ],
    "features": [
     "Band-Signale: Fraktal im, über oder unter dem Band, Neigung einstellbar (V6)",
@@ -267,14 +267,14 @@
      "size": "116 KB"
     },
     {
-     "label": "EA V3, nur Demo-Konten (EX5)",
-     "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/ea-v3/Gaussian-Channel-EA-V3.ex5",
-     "size": "232 KB"
+     "label": "EA V4, nur Demo-Konten (EX5)",
+     "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/ea-v4/Gaussian-Channel-EA-V4.ex5",
+     "size": "252 KB"
     },
     {
-     "label": "Quellcode EA V3 (MQ5)",
-     "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/ea-v3/Gaussian-Channel-EA-V3.mq5",
-     "size": "28 KB"
+     "label": "Quellcode EA V4 (MQ5)",
+     "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/ea-v4/Gaussian-Channel-EA-V4.mq5",
+     "size": "31 KB"
     }
    ],
    "links": [
@@ -296,7 +296,7 @@
    ],
    "hints": [
     "Einrichten: In MT5 auf Datei → Dateiordner öffnen klicken, die EX5-Datei nach MQL5\\Indicators legen, im Navigator „Indikatoren“ aktualisieren und in den Chart ziehen.",
-    "Der EA kommt nach MQL5\\Experts. Der Indikator V4 steckt schon in seiner EX5-Datei.",
+    "Der EA kommt nach MQL5\\Experts. Der Indikator steckt schon in seiner EX5-Datei.",
     "Lizenz: Mozilla Public License 2.0. Vorlage von DonovanWall. Keine Anlageberatung."
    ],
    "versions": [
@@ -305,7 +305,8 @@
      "date": "2027-01-01",
      "notes": [
       "Drei Band-Signale mit Fraktal, Short umgekehrt",
-      "Neigung des Bands einstellbar, drei Presets"
+      "Neigung des Bands einstellbar, drei Presets",
+      "EA V4 handelt die Signale von V6, auch die Schalter aus V5, nur auf Demo-Konten"
      ],
      "downloads": [
       {
@@ -317,6 +318,11 @@
        "label": "MQ5",
        "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/v6/Gaussian-Channel-V6.mq5",
        "size": "116 KB"
+      },
+      {
+       "label": "EA V4 (EX5)",
+       "url": "https://github.com/VrilyaSSLuxion/Gaussian-Channel-MT5/releases/download/ea-v4/Gaussian-Channel-EA-V4.ex5",
+       "size": "252 KB"
       }
      ]
     },
