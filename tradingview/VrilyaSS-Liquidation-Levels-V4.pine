@@ -62,7 +62,7 @@ float thick = input.float(0.26, "Dicke der Boxen %", minval = 0.02, step = 0.02,
 bool showU = input.bool(true, "Menge in Mio. $ zeigen", group = G3)
 bool showT = input.bool(true, "Tabelle zeigen", group = G3)
 bool showD = input.bool(true, "Statistik in der Tabelle", group = G3)
-string tpos = input.string("oben rechts", "Platz der Tabelle", options = ["oben rechts", "oben links", "unten rechts", "unten links"], group = G3)
+string tpos = input.string("unten links", "Platz der Tabelle", options = ["oben rechts", "oben links", "unten rechts", "unten links"], group = G3)
 color cUp = input.color(#ffb74d, "Level oben (Shorts)", group = G3)
 color cDn = input.color(#9b7bff, "Level unten (Longs)", group = G3)
 
