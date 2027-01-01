@@ -1316,9 +1316,9 @@
    "platform": "MT5",
    "requires": "MetaTrader 5",
    "status": "download",
-   "short": "32 technische Prüfungen stimmen ab, von STRONG SELL bis STRONG BUY. Mit Positions-Boxen, Backtest-Tabelle und Kerzen-Countdown. Neu in V2: Filter für die höhere Zeitebene. Dazu ein EA nur für Demo-Konten.",
+   "short": "32 technische Prüfungen stimmen ab, von STRONG SELL bis STRONG BUY. Mit Positions-Boxen, Backtest-Tabelle und Kerzen-Countdown. Neu in V3: acht Signal-Methoden im Vergleich. Dazu ein EA nur für Demo-Konten.",
    "created": "2026-12-30",
-   "updated": "2026-12-30",
+   "updated": "2026-12-31",
    "tags": [
     "ta helper",
     "tact",
@@ -1337,13 +1337,16 @@
     "Umsetzung von „Technical Analysis Consulting Table (TACT)“ von despotak für MetaTrader 5. 11 Oszillatoren, 17 Durchschnitte und 4 Pivot-Arten geben je eine Stimme ab.",
     "BUY heißt: mehr als 16 von 32 Stimmen. Für STRONG BUY müssen zusätzlich alle drei Gruppen in dieselbe Richtung zeigen. SELL gilt umgekehrt.",
     "V2 lässt nur Signale durch, die zur höheren Zeitebene passen und nicht zu weit von der EMA 20 weg sind. Beide Filter lassen sich ausschalten.",
+    "V3 stellt acht Methoden nebeneinander, darunter Kaskade über mehrere Zeitebenen, Strukturbruch (BOS) und geschätzte Liquidations-Level. Voreingestellt bleibt die Methode aus V2.",
     "Ein verlässlicher Vorteil ist nicht nachgewiesen. In der Rückrechnung ab August 2022 lag Gold 1h mit V2 bei +0,05 R je Trade nach Spread, bis Ende 2024 aber im Minus. Auf 15 Minuten waren die Signale kaum besser als ein zufälliger Einstieg."
    ],
    "features": [
+    "Acht Methoden mit Vergleichstabelle, Wechsel per Klick (V3)",
+    "Klick auf ein altes Signal öffnet seine Box, ein Auge blendet alles aus (V3)",
     "Zwei Tabellen im Chart, beide zum Minimieren",
     "Fünf weitere Zeitebenen auf einen Blick (V2)",
     "Filter für höhere Zeitebene, Abstand zur EMA 20 und ADX",
-    "Stop voreingestellt 2 × ATR, wählbar auch Swing und Signalkerze, Linien für TP1 bis TP3",
+    "Stop voreingestellt 2 × ATR, wählbar auch Swing und Signalkerze, bis zu zehn TP-Linien",
     "Sechs Darstellungen, von allen Boxen bis nur BUY/SELL",
     "Countdown bis Kerzenschluss neben der laufenden Kerze",
     "EA mit Stop und Ziel bei jedem Trade, 0,5 % Risiko voreingestellt, handelt fest eingebaut nur auf Demo-Konten",
@@ -1351,34 +1354,43 @@
    ],
    "images": [
     {
-     "src": "img/mt5/ta-helper-v2-karte.jpg",
-     "caption": "Infokarte V2"
+     "src": "img/mt5/ta-helper-v3-karte.jpg",
+     "caption": "Infokarte V3"
     },
     {
-     "src": "img/mt5/ta-helper-v2-gold.jpg",
-     "caption": "Gold, 1 Stunde (Beispiel)"
+     "src": "img/mt5/ta-helper-v3-boxen.jpg",
+     "caption": "Positions-Boxen (Beispiel)"
+    },
+    {
+     "src": "img/mt5/ta-helper-v3-liquidation.jpg",
+     "caption": "Liquidations-Methode (Beispiel)"
     }
    ],
    "downloads": [
     {
-     "label": "TA Helper V2 (EX5)",
-     "url": "https://github.com/VrilyaSSLuxion/TA-Helper-MT5/releases/download/v2/TA-Helper-V2.ex5",
-     "size": "104 KB"
+     "label": "TA Helper V3 (EX5)",
+     "url": "https://github.com/VrilyaSSLuxion/TA-Helper-MT5/releases/download/v3/TA-Helper-V3.ex5",
+     "size": "143 KB"
     },
     {
-     "label": "Quellcode V2 (MQ5)",
-     "url": "https://github.com/VrilyaSSLuxion/TA-Helper-MT5/releases/download/v2/TA-Helper-V2.mq5",
-     "size": "62 KB"
+     "label": "Quellcode V3 (MQ5)",
+     "url": "https://github.com/VrilyaSSLuxion/TA-Helper-MT5/releases/download/v3/TA-Helper-V3.mq5",
+     "size": "90 KB"
     },
     {
-     "label": "EA V1, nur Demo-Konten (EX5)",
-     "url": "https://github.com/VrilyaSSLuxion/TA-Helper-MT5/releases/download/ea-v1/TA-Helper-EA-V1.ex5",
-     "size": "153 KB"
+     "label": "Dienst für die Liquidations-Methoden (EX5)",
+     "url": "https://github.com/VrilyaSSLuxion/TA-Helper-MT5/releases/download/v3/TA-Helper-OI-Dienst.ex5",
+     "size": "12 KB"
     },
     {
-     "label": "Quellcode EA V1 (MQ5)",
-     "url": "https://github.com/VrilyaSSLuxion/TA-Helper-MT5/releases/download/ea-v1/TA-Helper-EA-V1.mq5",
-     "size": "17 KB"
+     "label": "EA V2, nur Demo-Konten (EX5)",
+     "url": "https://github.com/VrilyaSSLuxion/TA-Helper-MT5/releases/download/ea-v2/TA-Helper-EA-V2.ex5",
+     "size": "195 KB"
+    },
+    {
+     "label": "Quellcode EA V2 (MQ5)",
+     "url": "https://github.com/VrilyaSSLuxion/TA-Helper-MT5/releases/download/ea-v2/TA-Helper-EA-V2.mq5",
+     "size": "20 KB"
     }
    ],
    "links": [
@@ -1400,11 +1412,33 @@
    ],
    "hints": [
     "Einrichten: In MT5 auf Datei → Dateiordner öffnen klicken, die EX5-Datei nach MQL5\\Indicators legen, im Navigator „Indikatoren“ aktualisieren und in den Chart ziehen.",
-    "Der EA kommt nach MQL5\\Experts. Der Indikator V2 steckt schon in seiner EX5-Datei.",
+    "Der EA kommt nach MQL5\\Experts. Der Indikator steckt schon in seiner EX5-Datei.",
+    "Nur für die Liquidations-Methoden bei Bitcoin: den Dienst nach MQL5\\Services legen und WebRequest für https://api.bybit.com erlauben. Der Abruf in MT5 selbst ist noch nicht getestet.",
     "MT5 liefert meist Tick-Volumen, die Stimme der VWMA kann deshalb von TradingView abweichen.",
     "Lizenz: Mozilla Public License 2.0. Vorlage von despotak, mit Code von SoftKill21. Keine Anlageberatung."
    ],
    "versions": [
+    {
+     "v": "3",
+     "date": "2026-12-31",
+     "notes": [
+      "Acht Methoden mit Vergleichstabelle",
+      "Entry, SL und TP als Schild auf der Linie, Klick auf alte Signale",
+      "Backtest bis 1:10 mit längster Gewinn- und Verlustserie"
+     ],
+     "downloads": [
+      {
+       "label": "EX5",
+       "url": "https://github.com/VrilyaSSLuxion/TA-Helper-MT5/releases/download/v3/TA-Helper-V3.ex5",
+       "size": "143 KB"
+      },
+      {
+       "label": "MQ5",
+       "url": "https://github.com/VrilyaSSLuxion/TA-Helper-MT5/releases/download/v3/TA-Helper-V3.mq5",
+       "size": "90 KB"
+      }
+     ]
+    },
     {
      "v": "2",
      "date": "2026-12-30",
