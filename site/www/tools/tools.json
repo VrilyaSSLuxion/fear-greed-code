@@ -8,7 +8,7 @@
    "platform": "MT5",
    "requires": "MetaTrader 5",
    "status": "download",
-   "short": "Geschätzte Liquidations-Level für Bitcoin im MT5-Chart, mit Signalen, Stop und bis zu vier Zielen. Die MT5-Fassung des TradingView-Indikators V4.",
+   "short": "Geschätzte Liquidations-Level für Bitcoin im MT5-Chart. Regel „Level zu Level“ mit Signal, Stop und Ziel, Hebel per Knopf im Chart.",
    "created": "2027-01-01",
    "updated": "2027-01-01",
    "tags": [
@@ -22,61 +22,69 @@
     "mt5",
     "metatrader",
     "indikator",
-    "signale"
+    "signale",
+    "level zu level",
+    "atr",
+    "kaskade"
    ],
    "description": [
     "Der Indikator schätzt aus dem Open Interest von Binance, bei welchen Kursen gehebelte Bitcoin-Positionen liquidiert würden. Die Level stehen als Boxen rechts von der aktuellen Kerze, orange über dem Kurs und lila darunter.",
-    "Berührt der Kurs ein Level und dreht dann um 1 %, zeigt der Indikator ein Signal mit Stop und bis zu vier Zielen. Er handelt nicht.",
+    "Regel „Level zu Level“: Der Kurs läuft ein Level an, danach schließt eine Kerze wieder vor der Box. Dann zeigt der Indikator ein Signal mit Stop und dem nächsten Level gegenüber als Ziel. Er handelt nicht.",
     "Läuft das Fear-&-Greed-Programm ab Version 30 auf demselben PC, zeigt er dessen Level. Sonst rechnet er selbst, dafür gibt es einen kleinen Dienst.",
-    "Ein Vorteil ist nicht nachgewiesen. In der Rückrechnung von August 2020 bis Dezember 2026 brachte die Regel nach Kosten im Schnitt −0,05 R je Trade, zufällige Level genauso."
+    "Ein Vorteil ist nicht nachgewiesen. In der Rückrechnung von August 2020 bis Dezember 2026 brachte die Vorgabe nach Kosten im Schnitt −0,10 R je Trade, die Kaskade mit Tageskerze etwa 0 R. Zufällige Level waren ähnlich."
    ],
    "features": [
-    "Hebel 5x bis 100x zusammen oder jeder einzeln, Zeitraum wählbar",
-    "▲1 und ▼1 sind die nächsten Level, ★ ist das stärkste",
-    "Positions-Box für das laufende Signal",
-    "Alte Signale bleiben sichtbar: Haken, X oder Boxen",
-    "Tabelle mit Quelle, Uhrzeit der Level und Statistik",
-    "Gleiche Level auf jeder Zeiteinheit",
-    "Alarme als Fenster, aufs Handy oder als Ton, ab Werk aus"
+    "Knöpfe im Chart: Hebel 5x bis 100x, Position, frühere Signale, Achse, Tabelle klein",
+    "Bestätigung durch eine Kerze von 5 Minuten bis 1 Tag",
+    "Zuschaltbare Kaskade: Tag, dann 4 Stunden, dann Bestätigung",
+    "Stop an Box-Kante, Docht, nächstem Level, nach ATR oder in %",
+    "Ziel: erstes, zweites, drittes, fernstes oder stärkstes Level, oder TP1 bis TP4",
+    "Frühere Signale als Kreise mit Haken und X",
+    "Heatmap, Ticker oder Freie Mischung (mehrere Börsen nur mit dem Programm)",
+    "Statistik mit kurzem und langem Rücktest"
    ],
    "images": [
     {
-     "src": "img/mt5/liquidation-levels-v1-programm.jpg",
-     "caption": "Alle Hebel zusammen, mit laufendem Signal"
+     "src": "img/mt5/liquidation-levels-v2-level.jpg",
+     "caption": "Level zu Level: Einstieg, Stop und Ziel am nächsten Level"
     },
     {
-     "src": "img/mt5/liquidation-levels-v1-hebel.jpg",
-     "caption": "Jeder Hebel einzeln"
+     "src": "img/mt5/liquidation-levels-v2-kaskade.jpg",
+     "caption": "Kaskade: Level geholt, wartet auf die Tageskerze"
     },
     {
-     "src": "img/mt5/liquidation-levels-v1-hell.jpg",
-     "caption": "Helles Chart, alte Signale als Boxen"
+     "src": "img/mt5/liquidation-levels-v2-mischung.jpg",
+     "caption": "Freie Mischung mit 17 Börsen, 5x und 100x abgeschaltet"
+    },
+    {
+     "src": "img/mt5/liquidation-levels-v2-klein.jpg",
+     "caption": "Tabelle klein gemacht"
     }
    ],
    "downloads": [
     {
-     "label": "Liquidation Levels V1 (EX5)",
-     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v1/VrilyaSS-Liquidation-Levels-MT5-V1.ex5",
-     "size": "108 KB"
+     "label": "Liquidation Levels V2 (EX5)",
+     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v2/VrilyaSS-Liquidation-Levels-MT5-V2.ex5",
+     "size": "167 KB"
     },
     {
      "label": "Dienst für die Daten (EX5)",
-     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v1/VrilyaSS-Liq-Dienst.ex5",
+     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v2/VrilyaSS-Liq-Dienst.ex5",
      "size": "15 KB"
     },
     {
      "label": "Startdatei mit 190 Tagen Verlauf (CSV)",
-     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v1/VLL-BTC-H1.csv",
+     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v2/VLL-BTC-H1.csv",
      "size": "201 KB"
     },
     {
      "label": "Quellcode Indikator (MQ5)",
-     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v1/VrilyaSS-Liquidation-Levels-MT5-V1.mq5",
-     "size": "46 KB"
+     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v2/VrilyaSS-Liquidation-Levels-MT5-V2.mq5",
+     "size": "82 KB"
     },
     {
      "label": "Quellcode Dienst (MQ5)",
-     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v1/VrilyaSS-Liq-Dienst.mq5",
+     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v2/VrilyaSS-Liq-Dienst.mq5",
      "size": "5 KB"
     }
    ],
@@ -94,7 +102,7 @@
     {
      "label": "V4 auf TradingView",
      "url": "https://www.tradingview.com/script/7CIHjJG0/",
-     "note": "derselbe Indikator für TradingView"
+     "note": "ähnlicher Indikator für TradingView"
     }
    ],
    "hints": [
@@ -104,6 +112,27 @@
     "Lizenz: Mozilla Public License 2.0. Die Level sind Schätzungen. Keine Anlageberatung."
    ],
    "versions": [
+    {
+     "v": "2",
+     "date": "2027-01-01",
+     "notes": [
+      "Neue Regel „Level zu Level“ mit Kaskade, sechs Stop- und sechs Ziel-Arten",
+      "Knöpfe in der Tabelle, Kreise mit Haken und X, Freie Mischung",
+      "Behoben: springende Preisachse und falsche Namen in den Einstellungen"
+     ],
+     "downloads": [
+      {
+       "label": "EX5",
+       "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v2/VrilyaSS-Liquidation-Levels-MT5-V2.ex5",
+       "size": "167 KB"
+      },
+      {
+       "label": "MQ5",
+       "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v2/VrilyaSS-Liquidation-Levels-MT5-V2.mq5",
+       "size": "82 KB"
+      }
+     ]
+    },
     {
      "v": "1",
      "date": "2027-01-01",
