@@ -1552,9 +1552,9 @@
    "platform": "MT5",
    "requires": "MetaTrader 5",
    "status": "download",
-   "short": "BUY- und SELL-Signale, Divergenzen, Positions-Boxen und Backtest direkt im MT5-Chart. Neu in V16: Kerzen-Countdown und eine übersichtliche Box nur für das aktuelle Signal.",
+   "short": "BUY- und SELL-Signale, Divergenzen, Positions-Boxen und Backtest direkt im MT5-Chart. Neu in V17: alte Signale anklicken, Knöpfe im Chart, mehr Filter und fertige Presets.",
    "created": "2026-12-29",
-   "updated": "2026-12-31",
+   "updated": "2027-01-01",
    "tags": [
     "vumanchu",
     "cipher b",
@@ -1566,16 +1566,30 @@
     "ema",
     "filter",
     "backtest",
-    "countdown"
+    "countdown",
+    "macd",
+    "rsi",
+    "stochastik",
+    "supertrend",
+    "fvg",
+    "sweep",
+    "presets"
    ],
    "description": [
     "VuManChu Cipher B als eigene Fassung für MetaTrader 5. Die Welle mit Money Flow, RSI und Stochastik läuft im unteren Fenster, die Signale stehen als Labels im Preis-Chart.",
     "Zu jedem Signal zeichnet der Indikator eine Positions-Box mit Einstieg, Stop-Loss und Ziel. Das Dashboard rechnet für viele Chance-Risiko-Stufen aus, wie die Signale auf deinem Chart gelaufen wären, auch nach Gebühren.",
     "Seit V14 lassen sich Signale filtern: nur in Richtung der EMA 200 vom 4h-Chart, dazu eine zweite EMA, Volumen-Spitzen, Absorptions-Muster, ADX und der Abstand zum Stop. Alle Filter sind am Anfang aus.",
-    "Ein verlässlicher Vorteil ist nicht nachgewiesen. Auf BTC im 15-Minuten-Chart stieg die Trefferquote beim Ziel 1:2 in einem Jahr mit beiden EMAs von 34,1 auf 37,7 %. Nach 0,05 % Gebühr je Seite blieb trotzdem ein Minus."
+    "Ein verlässlicher Vorteil ist nicht nachgewiesen. Auf BTC im 15-Minuten-Chart stieg die Trefferquote beim Ziel 1:2 in einem Jahr mit beiden EMAs von 34,1 auf 37,7 %. Nach 0,05 % Gebühr je Seite blieb trotzdem ein Minus.",
+    "Die neuen Regeln in der Rückrechnung: Der Tagestrend lag auf BTC und Gold (1 bis 4 Stunden, Ziel 1:5, nur Spread, ohne Swap) im Plus, es gewann aber nur etwa jeder fünfte Trade. Zufällige Einstiege im selben Trend waren genauso gut, der Vorteil kommt also vom Trend. Der Verlustserien-Modus brachte keinen Vorteil."
    ],
    "features": [
     "Jede Signal-Art für Long und Short einzeln wählbar: Punkt klein, Punkt groß, Divergenz, Gold, Sommi",
+    "Klick auf ein altes Signal, einen Haken oder ein X öffnet die Box mit Entry, SL und TP, der nächste Klick schließt sie",
+    "Knopfleiste im Chart: alte Signale, Box, Countdown oder alles ausblenden, die Alarme laufen weiter",
+    "Fertige Presets: Tagestrend, Sweep und Verlustserie (am Anfang aus)",
+    "Neue Filter mit eigener Zeitebene: MACD, Stochastik, RSI, Supertrend, dazu Sweep, FVG und Inverse FVG",
+    "Verlustserien-Modus: Signal erst nach X Verlusten in Folge, die längsten Serien stehen im Dashboard",
+    "Schriftgrößen frei einstellbar, Kosten auf Wunsch mit dem aktuellen Spread des Brokers",
     "Kerzen-Countdown: zeigt neben der laufenden Kerze die Restzeit, auch für andere Zeitebenen (am Anfang aus)",
     "Boxen übersichtlicher: nur das aktuelle Signal hat eine Box mit Entry, SL und TP, alte Signale bekommen einen Haken oder ein X",
     "Trend-EMA einer höheren Zeitebene, voreingestellt EMA 200 vom 4h-Chart, dazu eine zweite EMA auf dem Chart",
@@ -1588,8 +1602,16 @@
    ],
    "images": [
     {
-     "src": "img/mt5/cipher-b-v16-karte.jpg",
-     "caption": "Infokarte V16"
+     "src": "img/mt5/cipher-b-v17-karte.jpg",
+     "caption": "Infokarte V17"
+    },
+    {
+     "src": "img/mt5/cipher-b-v17-knopfleiste.jpg",
+     "caption": "Größere Schrift, Tabellen minimiert, Knopfleiste rechts unten (ausgesuchtes Beispiel, BTC 15 Minuten)"
+    },
+    {
+     "src": "img/mt5/cipher-b-v17-filter.jpg",
+     "caption": "Mehrere neue Filter und Verlustserien im Dashboard (ausgesuchtes Beispiel, nur 55 Signale)"
     },
     {
      "src": "img/mt5/cipher-b-v16-countdown.jpg",
@@ -1606,14 +1628,14 @@
    ],
    "downloads": [
     {
-     "label": "VuManChu Cipher B V16 (EX5)",
-     "url": "https://github.com/VrilyaSSLuxion/VuManChu-Cipher-B-MT5/releases/download/v16/VuManChu-Cipher-B-V16.ex5",
-     "size": "330 KB"
+     "label": "VuManChu Cipher B V17 (EX5)",
+     "url": "https://github.com/VrilyaSSLuxion/VuManChu-Cipher-B-MT5/releases/download/v17/VuManChu-Cipher-B-V17.ex5",
+     "size": "400 KB"
     },
     {
-     "label": "Quellcode V16 (MQ5)",
-     "url": "https://github.com/VrilyaSSLuxion/VuManChu-Cipher-B-MT5/releases/download/v16/VuManChu-Cipher-B-V16.mq5",
-     "size": "201 KB"
+     "label": "Quellcode V17 (MQ5)",
+     "url": "https://github.com/VrilyaSSLuxion/VuManChu-Cipher-B-MT5/releases/download/v17/VuManChu-Cipher-B-V17.mq5",
+     "size": "243 KB"
     }
    ],
    "links": [
@@ -1638,9 +1660,35 @@
     "Countdown einschalten: in den Einstellungen unter „Kerzen-Countdown“ die Zeile „Countdown anzeigen“ auf true stellen.",
     "EMA 200 vom 4h-Chart einschalten: in den Einstellungen bei „Filter 1“ die Auswahl „Kurs über EMA: nur Long, darunter: nur Short“ nehmen. Für die zweite EMA dasselbe bei „Filter 2“.",
     "MT5 baut 4h-Kerzen nach der Serverzeit des Brokers. Die EMA kann deshalb etwas anders liegen als bei TradingView.",
+    "Presets einschalten: in den Einstellungen unter „Preset: fertige Einstellungen“. „Tagestrend“ ist für 1 bis 4 Stunden gedacht.",
     "Lizenz: Mozilla Public License 2.0. Vorlage von VuManChu, QQE-Filter nach Mihkel00. Keine Anlageberatung."
    ],
    "versions": [
+    {
+     "v": "17",
+     "date": "2027-01-01",
+     "notes": [
+      "Klick auf ein altes Signal, einen Haken oder ein X öffnet die Box mit Entry, SL und TP, der nächste Klick schließt sie",
+      "Knopfleiste im Chart: alte Signale, Box, Countdown oder alles ausblenden, die Alarme laufen weiter",
+      "Neue Filter mit eigener Zeitebene: MACD, Stochastik, RSI, Supertrend, dazu Sweep, FVG und Inverse FVG",
+      "Fertige Presets: Tagestrend, Sweep und Verlustserie (am Anfang aus)",
+      "Verlustserien-Modus: Signal erst nach X Verlusten in Folge, die längsten Serien stehen im Dashboard",
+      "Schriftgrößen frei einstellbar, Kosten auf Wunsch mit dem aktuellen Spread des Brokers",
+      "Ohne Filter und Preset rechnet V17 genau wie V16"
+     ],
+     "downloads": [
+      {
+       "label": "EX5",
+       "url": "https://github.com/VrilyaSSLuxion/VuManChu-Cipher-B-MT5/releases/download/v17/VuManChu-Cipher-B-V17.ex5",
+       "size": "400 KB"
+      },
+      {
+       "label": "MQ5",
+       "url": "https://github.com/VrilyaSSLuxion/VuManChu-Cipher-B-MT5/releases/download/v17/VuManChu-Cipher-B-V17.mq5",
+       "size": "243 KB"
+      }
+     ]
+    },
     {
      "v": "16",
      "date": "2026-12-31",
@@ -1713,9 +1761,9 @@
    "platform": "MT5",
    "requires": "MetaTrader 5",
    "status": "download",
-   "short": "Ein Signal gibt es nur, wenn VuManChu Cipher B und SMC Lite übereinstimmen. Neu in v4: Zone vom großen Chart, zum Beispiel H4, und Einstieg auf dem kleinen. Dazu ein Kerzen-Countdown.",
+   "short": "Ein Signal gibt es nur, wenn VuManChu Cipher B und SMC Lite übereinstimmen. Neu in v5: alte Signale anklicken, Knöpfe im Chart, mehr Filter und fertige Presets.",
    "created": "2026-12-29",
-   "updated": "2026-12-31",
+   "updated": "2027-01-01",
    "tags": [
     "vumanchu",
     "cipher b",
@@ -1730,23 +1778,37 @@
     "indikator",
     "ema",
     "filter",
-    "countdown"
+    "countdown",
+    "macd",
+    "rsi",
+    "stochastik",
+    "supertrend",
+    "fvg",
+    "sweep",
+    "presets"
    ],
    "description": [
     "Zwei Indikatoren in einem: VuManChu Cipher B löst aus, SMC Lite muss zustimmen. Zonen, Signale, Positions-Boxen und Tabellen stehen zusammen im Chart.",
     "Voreingestellt ist „Standard“: Long nur, wenn in den letzten 5 Kerzen eine Demand-Zone berührt wurde, Short nur an einer Supply-Zone. Alternativ entscheiden der letzte BOS, die Struktur (HH + HL oder LH + LL) oder Mischungen daraus.",
     "Beim Preset „Erst Zone, dann Signal“ gilt: SMC Lite zeichnet eine Zone, der Kurs läuft sie von außen an, sie hält, und erst danach zählt ein BUY an der Demand-Zone oder ein SELL an der Supply-Zone.",
-    "Neu in v4 ist das Preset „Zone vom großen Chart“: Eine Zone von H1, H4 oder D1 wird angelaufen und abgelehnt, danach zählt das nächste passende Signal auf dem kleinen Chart. Der Stop kann auch hinter der Zone liegen. In der Rückrechnung brachte dieses Preset keinen klaren Vorteil.",
-    "Ein verlässlicher Vorteil ist nicht nachgewiesen. Die Zonen allein haben die Ergebnisse in unseren Rückrechnungen nicht verbessert, zusammen mit den beiden EMA-Filtern war es besser, dafür bleiben nur wenige Signale übrig."
+    "Beim Preset „Zone vom großen Chart“ gilt: Eine Zone von H1, H4 oder D1 wird angelaufen und abgelehnt, danach zählt das nächste passende Signal auf dem kleinen Chart. Der Stop kann auch hinter der Zone liegen. In der Rückrechnung brachte dieses Preset keinen klaren Vorteil.",
+    "Ein verlässlicher Vorteil ist nicht nachgewiesen. Die Zonen allein haben die Ergebnisse in unseren Rückrechnungen nicht verbessert, zusammen mit den beiden EMA-Filtern war es besser, dafür bleiben nur wenige Signale übrig.",
+    "Die neuen Regeln wurden mit den VuManChu-Signalen ohne SMC-Zonen zurückgerechnet: Der Tagestrend lag auf BTC und Gold (1 bis 4 Stunden, Ziel 1:5, nur Spread, ohne Swap) im Plus, es gewann aber nur etwa jeder fünfte Trade. Zufällige Einstiege im selben Trend waren genauso gut, der Vorteil kommt also vom Trend. Der Verlustserien-Modus brachte keinen Vorteil."
    ],
    "features": [
     "Preset oben in den Einstellungen: Standard, Erst Zone dann Signal, Zone vom großen Chart, BOS, Struktur und Mischungen",
     "Zonen von bis zu drei größeren Zeitebenen, wählbar von M5 bis W1",
+    "Klick auf ein altes Signal, einen Haken oder ein X öffnet die Box mit Entry, SL und TP, der nächste Klick schließt sie",
+    "Knopfleiste im Chart: alte Signale, Box, Countdown, Zonen oder alles ausblenden, die Alarme laufen weiter",
+    "Fertige Presets: Tagestrend, Sweep und Verlustserie (am Anfang aus)",
+    "Neue Filter mit eigener Zeitebene: MACD, Stochastik, RSI, Supertrend, dazu Sweep, FVG und Inverse FVG",
+    "Verlustserien-Modus: Signal erst nach X Verlusten in Folge, die längsten Serien stehen im Dashboard",
+    "Schriftgrößen frei einstellbar, Kosten auf Wunsch mit dem aktuellen Spread des Brokers",
     "Kerzen-Countdown: zeigt neben der laufenden Kerze die Restzeit, auch für andere Zeitebenen (am Anfang aus)",
     "Boxen übersichtlicher: nur das aktuelle Signal hat eine Box mit Entry, SL und TP, alte Signale bekommen einen Haken oder ein X",
     "Auf Wunsch nur beim ersten Anlaufen einer Zone",
     "Angelaufene Zonen sind im Chart beschriftet: „DEMAND angelaufen, wartet auf Long“",
-    "Alle Filter aus VuManChu Cipher B V14, zum Beispiel die EMA 200 vom 4h-Chart",
+    "Alle elf Filter aus VuManChu Cipher B V17, zum Beispiel die EMA 200 vom 4h-Chart",
     "Dashboard und Backtest-Tabelle minimieren wie ein Windows-Fenster, die Welle unten mit einem Klick ausblenden",
     "Tooltip an jedem Signal: warum SMC Lite zugestimmt hat",
     "Positions-Boxen, Dashboard, Backtest-Tabelle und Alarme rechnen nur mit den gemeinsamen Signalen",
@@ -1754,8 +1816,12 @@
    ],
    "images": [
     {
-     "src": "img/mt5/kombi-v4-karte.jpg",
-     "caption": "Infokarte v4: Zone vom großen Chart"
+     "src": "img/mt5/kombi-v5-karte.jpg",
+     "caption": "Infokarte v5"
+    },
+    {
+     "src": "img/mt5/kombi-v5-klick.jpg",
+     "caption": "Links eine per Klick geöffnete Box, unten die Knopfleiste (ausgesuchtes Beispiel, BTC 15 Minuten)"
     },
     {
      "src": "img/mt5/kombi-v4-grosse-zone.jpg",
@@ -1776,14 +1842,14 @@
    ],
    "downloads": [
     {
-     "label": "VuManChu + SMC Kombi v4 (EX5)",
-     "url": "https://github.com/VrilyaSSLuxion/VuManChu-Cipher-B-MT5/releases/download/kombi-v4/VuManChu-SMC-Kombi-v4.ex5",
-     "size": "386 KB"
+     "label": "VuManChu + SMC Kombi v5 (EX5)",
+     "url": "https://github.com/VrilyaSSLuxion/VuManChu-Cipher-B-MT5/releases/download/kombi-v5/VuManChu-SMC-Kombi-v5.ex5",
+     "size": "453 KB"
     },
     {
-     "label": "Quellcode v4 (MQ5)",
-     "url": "https://github.com/VrilyaSSLuxion/VuManChu-Cipher-B-MT5/releases/download/kombi-v4/VuManChu-SMC-Kombi-v4.mq5",
-     "size": "240 KB"
+     "label": "Quellcode v5 (MQ5)",
+     "url": "https://github.com/VrilyaSSLuxion/VuManChu-Cipher-B-MT5/releases/download/kombi-v5/VuManChu-SMC-Kombi-v5.mq5",
+     "size": "283 KB"
     }
    ],
    "links": [
@@ -1802,9 +1868,35 @@
     "Einrichten: In MT5 auf Datei → Dateiordner öffnen klicken, die EX5-Datei nach MQL5\\Indicators legen, im Navigator „Indikatoren“ aktualisieren und in den Chart ziehen.",
     "VuManChu Cipher B und SMC Lite müssen nicht extra geladen sein, beide stecken schon drin.",
     "Preset wählen: in den Einstellungen ganz oben, zum Beispiel „Zone vom großen Chart“. Der Countdown steht unter „Kerzen-Countdown“.",
+    "Presets einschalten: in den Einstellungen unter „Preset: fertige Einstellungen“. „Tagestrend“ ist für 1 bis 4 Stunden gedacht.",
     "Lizenz: Mozilla Public License 2.0. Vorlagen von VuManChu und Pmgjiv (FluidTrades - SMC Lite). Keine Anlageberatung."
    ],
    "versions": [
+    {
+     "v": "5",
+     "date": "2027-01-01",
+     "notes": [
+      "Klick auf ein altes Signal, einen Haken oder ein X öffnet die Box mit Entry, SL und TP, der nächste Klick schließt sie",
+      "Knopfleiste im Chart: alte Signale, Box, Countdown, Zonen oder alles ausblenden, die Alarme laufen weiter",
+      "Neue Filter mit eigener Zeitebene: MACD, Stochastik, RSI, Supertrend, dazu Sweep, FVG und Inverse FVG",
+      "Fertige Presets: Tagestrend, Sweep und Verlustserie (am Anfang aus)",
+      "Verlustserien-Modus: Signal erst nach X Verlusten in Folge, die längsten Serien stehen im Dashboard",
+      "Schriftgrößen frei einstellbar, Kosten auf Wunsch mit dem aktuellen Spread des Brokers",
+      "Ohne Filter und Preset rechnet v5 genau wie v4"
+     ],
+     "downloads": [
+      {
+       "label": "EX5",
+       "url": "https://github.com/VrilyaSSLuxion/VuManChu-Cipher-B-MT5/releases/download/kombi-v5/VuManChu-SMC-Kombi-v5.ex5",
+       "size": "453 KB"
+      },
+      {
+       "label": "MQ5",
+       "url": "https://github.com/VrilyaSSLuxion/VuManChu-Cipher-B-MT5/releases/download/kombi-v5/VuManChu-SMC-Kombi-v5.mq5",
+       "size": "283 KB"
+      }
+     ]
+    },
     {
      "v": "4",
      "date": "2026-12-31",
