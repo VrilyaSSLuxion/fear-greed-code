@@ -38,6 +38,8 @@ export const FX_PEG = { AED: 3.6725, SAR: 3.75 };
 // (Ziel: Extrem-Zonen an echten Hochs/Tiefs ab 20 % Bewegung, über Zufall + Extrem-Phasen an echten Wenden), die 10 besten zu einer Formel gemittelt,
 // dann ab 01.2024 geprüft (Zeitraum, der bei der Auswahl nicht benutzt wurde). Gewichte = Anteil in den 10 besten Mischungen.
 export const KOMBI = { w: { oi90: 0.205, alt: 0.16, st: 0.12, roc30: 0.12, own: 0.12, k50: 0.065, k20: 0.045, ma200: 0.045, fund90: 0.04, bb: 0.04, stoch: 0.02, k100: 0.02 }, k: 5, g: 1.35, minW: 0.75 };
+// V26: Hoch-Signal – eigene Mischung nur für Hochs (Gier-Seite); 10 beste Mischungen aus 60.420, ausgewählt nur mit 10.2020–12.2023
+export const HOCH = { w: {"oi90":0.2583,"rng365":0.1917,"k20":0.1,"kombi":0.1,"stoch":0.0917,"alt":0.0917,"k50":0.0667,"bb":0.05,"k100":0.025,"oi30":0.025}, k: 3, g: 1.52, minW: 0.75, filterKombi: 60 };
 function kombiCalc(kl, fundM, oiM, altM, ownM) {
   // kl: [{d,o,h,l,c}] aufsteigend (Binance Tageskerzen ab 2019, heute live); alle Bausteine nur mit Daten bis zum jeweiligen Tag
   const n = kl.length; if (n < 400) return null;
@@ -54,6 +56,9 @@ function kombiCalc(kl, fundM, oiM, altM, ownM) {
   P.fund90 = pctRank(d.map(x => fundM?.get(x) ?? null), 90, 30);
   P.oi90 = pctRank(d.map(x => oiM?.get(x) ?? null), 90, 30);
   P.alt = d.map(x => altM?.get(x) ?? null); P.own = d.map(x => ownM?.get(x) ?? null);
+  // V26: weitere Bausteine für das Hoch-Signal
+  { const a = nul(); for (let i = 364; i < n; i++) { let lo = Infinity, hi = -Infinity; for (let j = i - 364; j <= i; j++) { lo = Math.min(lo, l[j]); hi = Math.max(hi, h[j]); } a[i] = hi > lo ? (c[i] - lo) / (hi - lo) * 100 : 50; } P.rng365 = a; }
+  P.oi30 = pctRank(d.map(x => oiM?.get(x) ?? null), 30, 20);
   const W = KOMBI.w, raw = nul();
   for (let i = 0; i < n; i++) { let t = 0, ws = 0; for (const k in W) { const x = P[k][i]; if (x == null) continue; t += x * W[k]; ws += W[k]; } if (ws >= KOMBI.minW) raw[i] = t / ws; }
   const sm = smaA(raw, KOMBI.k), st = x => x == null ? null : clampK(50 + (x - 50) * KOMBI.g);
@@ -62,6 +67,11 @@ function kombiCalc(kl, fundM, oiM, altM, ownM) {
   const li = n - 1, l7 = n - 8;
   out.parts = Object.keys(W).map(k => ({ id: k, w: W[k], score: P[k][li] == null ? null : Math.round(P[k][li]), d7: P[k][li] != null && P[k][l7] != null ? Math.round(P[k][li] - P[k][l7]) : null }));
   out.missing = out.parts.filter(p => p.score == null).map(p => p.id);
+  // V26: Hoch-Signal (nutzt die ungerundete Kombi als Baustein)
+  { P.kombi = sm.map(x => x == null ? null : st(x)); const HWm = HOCH.w, r2 = nul();
+    for (let i = 0; i < n; i++) { let t = 0, ws = 0; for (const k in HWm) { const x = P[k]?.[i]; if (x == null) continue; t += x * HWm[k]; ws += HWm[k]; } if (ws >= HOCH.minW) r2[i] = t / ws; }
+    const s2 = smaA(r2, HOCH.k); out.hoch = new Map(); for (let i = 0; i < n; i++) if (s2[i] != null) out.hoch.set(d[i], Math.round(clampK(50 + (s2[i] - 50) * HOCH.g)));
+    out.hochParts = Object.keys(HWm).map(k => ({ id: k, w: HWm[k], score: P[k]?.[li] == null ? null : Math.round(P[k][li]) })); }
   return out;
 }
 export const zoneOf = v => ZONES.find(([t]) => v >= t)[1];
@@ -882,7 +892,8 @@ export async function collect(opt = {}) {
     result.modes.kombi = { index: ix, live: ok(KB.daily.get(today)) ? Math.round(KB.daily.get(today)) : ix, zone: z, window: 'kombi',
       past: { d1: KB.d7.get(addDays(today, -1)) ?? null, d7: KB.d7.get(addDays(today, -7)) ?? null, d30: KB.d7.get(addDays(today, -30)) ?? null },
       components: result.modes.binance?.components || [], backtest30: bt30, backtest1: bt1, outlook: ok(prob) ? Math.round(prob) : null, extremes: extremes(KB.d7),
-      kombi: { parts: KB.parts, missing: KB.missing, k: KOMBI.k, g: KOMBI.g } };
+      kombi: { parts: KB.parts, missing: KB.missing, k: KOMBI.k, g: KOMBI.g },
+      hoch: { index: KB.hoch?.get(today) ?? KB.hoch?.get(addDays(today, -1)) ?? null, parts: KB.hochParts, k: HOCH.k, g: HOCH.g, filterKombi: HOCH.filterKombi } };
     result.variants.push({ key: 'kombi', src: 'kombi', W: 'kombi' });
   }
   // Verlauf (kompakt): [0 Datum, 1 Index7 Binance, 2 Index7 Multi, 3 BTC, 4 alternative.me, 5 CMC, 6 CFGI, 7 CoinGlass, 8 EURUSD,
@@ -897,14 +908,14 @@ export async function collect(opt = {}) {
   const NEWV = VARIANTS.filter(v => !BASE_VARIANTS.some(b => b.key === v.key));
   result.vcols = { binance: { d7: 1, raw: 12 }, multi: { d7: 2, raw: 13 }, binance90: { d7: 14, raw: 16 }, multi90: { d7: 15, raw: 17 } };
   NEWV.forEach((v, i) => result.vcols[v.key] = { d7: 24 + i * 2, raw: 25 + i * 2 });
-  if (result.modes.kombi) result.vcols.kombi = { d7: 24 + NEWV.length * 2, raw: 25 + NEWV.length * 2 };   // V25: Kombi ganz hinten
+  if (result.modes.kombi) { result.vcols.kombi = { d7: 24 + NEWV.length * 2, raw: 25 + NEWV.length * 2 }; result.vcols.hoch = 26 + NEWV.length * 2; }   // V25: Kombi ganz hinten, V26: Hoch-Signal danach
   const fxLast = {}, fxAt = (k, d) => { const v = fxM[k].get(d); if (ok(v)) fxLast[k] = v; return ok(fxLast[k]) ? Math.round(fxLast[k] * 1e4) / 1e4 : null; };
   result.history = allDays.map(d => { const k = ohlc.get(d); return [d, M.binance.d7.get(d) ?? null, M.multi.d7.get(d) ?? null, ok(btc.get(d)) ? Math.round(btc.get(d)) : null,
     alt.get(d) ?? null, H.cmc?.get(d) ?? null, cfgiHist.get(d) ?? null, H.cgFng?.get(d) ?? null, r4(eurM.get(d)),
     R(k?.o), R(k?.h), R(k?.l), R(M.binance.daily.get(d)), R(M.multi.daily.get(d)),
     M.binance90.d7.get(d) ?? null, M.multi90.d7.get(d) ?? null, R(M.binance90.daily.get(d)), R(M.multi90.daily.get(d)), ok(k?.v) ? Math.round(k.v) : null,
     crHist.get(d) ?? null, fxAt('GBP', d), fxAt('CHF', d), fxAt('JPY', d), fxAt('TRY', d),
-    ...NEWV.flatMap(v => [M[v.key].d7.get(d) ?? null, R(M[v.key].daily.get(d))]), ...(result.modes.kombi ? [KB.d7.get(d) ?? null, R(KB.daily.get(d))] : [])]; });
+    ...NEWV.flatMap(v => [M[v.key].d7.get(d) ?? null, R(M[v.key].daily.get(d))]), ...(result.modes.kombi ? [KB.d7.get(d) ?? null, R(KB.daily.get(d)), KB.hoch?.get(d) ?? null] : [])]; });
   result.hourly = (L.hourly || []).map(x => [x[0], Math.round(x[1]), Math.round(x[2]), Math.round(x[3]), Math.round(x[4]), Math.round(x[5] || 0)]);
   state.lastRun = now;
   if (opt.debug) result.debug = out.debug;

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>8 EMA Trend Continuation EA · MT4 · VrilyaSS</title>
+<meta name="description" content="8EMATC – Expert Advisor für MetaTrader 4: Erklärung mit Bildern, alle Versionen, 474 nummerierte Backtests mit Set-Dateien und Berichten.">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../links.css">
+<link rel="stylesheet" href="../../nav.css">
+<style>
+/* 14.12.2026: dunkel, auch wenn links.css nicht geladen wird (z. B. Datei-Vorschau) */
+:root{color-scheme:dark;--bg:#0c0610;--panel:#160b1b;--panel2:#1c0f24;--line:#2a1b33;--line2:#3a2747;--text:#f4eef8;--muted:#a397ae;--dim:#6f6479;--pink:#d65ac9;--gold2:#f6c453}html{background:var(--bg);color:#f4eef8;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+/* ---- 8EMATC EA – Übersicht ---- */
+.ov-backs{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+.ov-back{display:inline-block;border:2px solid var(--gold2);color:var(--gold2);font-weight:800;border-radius:10px;padding:6px 14px;text-decoration:none}
+.ov-back:hover{background:var(--gold2);color:#160b1b}
+.ov-head{display:grid;grid-template-columns:1.15fr 1fr;gap:22px;align-items:center;border:3px solid var(--frame,#fff);border-radius:18px;background:var(--panel);padding:20px 22px;margin-top:14px}
+@media (max-width:900px){.ov-head{grid-template-columns:1fr}}
+.ov-head h1{font-size:34px;margin:0 0 8px}.ov-head h1 span{color:var(--gold2)}
+.ov-tags{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.ov-tags span{border:2px solid var(--gold2);border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:800;color:var(--gold2);background:rgba(246,196,83,.07)}
+.ov-head p{color:#d9cfe2;font-size:15px;line-height:1.55}
+.ov-head img{width:100%;border:2px solid #fff;border-radius:12px;cursor:zoom-in;display:block}
+.ov-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ov-btn{display:inline-flex;flex-direction:column;padding:10px 16px;border-radius:12px;text-decoration:none;font-weight:800;border:2px solid var(--gold2);color:var(--gold2)}
+.ov-btn.primary{background:linear-gradient(135deg,#8a3fb8,#b34fae);border-color:#fff;color:#fff}
+.ov-btn small{font-weight:600;opacity:.85;font-size:12px}
+.ov-sec{margin-top:26px}
+.ov-sec>h2{font-size:22px;margin:0 0 12px;display:inline-block;border:2px solid var(--gold2);border-radius:10px;padding:3px 14px;color:var(--gold2)}
+.ov-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.ov-card{border:2px solid var(--frame,#fff);border-radius:14px;background:var(--panel);padding:14px 16px}
+.ov-card h3{font-size:16px;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.ov-card h3 b.n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold2);color:#1a0d14;font-weight:800;flex:none}
+.ov-card p,.ov-card li{color:#d9cfe2;font-size:13.5px;line-height:1.5}
+.ov-card ul{margin:6px 0 0 18px}
+.ov-card svg{width:100%;height:auto;display:block;margin-top:10px;border:1.5px solid var(--line2);border-radius:10px;background:#0d0710}
+table.ov-tf{width:100%;border-collapse:collapse;font-size:14px}
+table.ov-tf th,table.ov-tf td{border:1.5px solid var(--line2);padding:8px 10px;text-align:left}
+table.ov-tf th{background:var(--panel2);color:var(--gold2)}
+table.ov-tf td b{color:#fff}
+.ov-shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.ov-shots figure{margin:0;border:2px solid var(--frame,#fff);border-radius:14px;overflow:hidden;background:var(--panel)}
+.ov-shots img{width:100%;display:block;cursor:zoom-in;border-bottom:2px solid var(--frame,#fff)}
+.ov-shots figcaption{padding:10px 12px;color:#d9cfe2;font-size:13px}
+.ov-shots figcaption b{color:var(--gold2)}
+.ov-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:760px){.ov-stats{grid-template-columns:repeat(2,1fr)}}
+.ov-stats div{border:2px solid var(--line2);border-radius:12px;padding:10px;text-align:center;background:var(--panel)}
+.ov-stats b{display:block;font-size:24px;color:var(--gold2)}.ov-stats small{color:var(--muted)}
+.ov-best{margin-top:12px;border:2px solid var(--gold2);border-radius:12px;padding:12px 14px;background:rgba(246,196,83,.06);color:#d9cfe2}
+.ov-best b.nr{color:var(--gold2);font-size:18px;margin-right:6px}.pos{color:#33d39a}
+.ov-warn{margin-top:10px;font-size:13px;color:var(--muted)}
+.ov-vers{display:flex;flex-direction:column;gap:6px}
+.ov-vers div{display:flex;gap:12px;align-items:baseline;border-bottom:1px dashed var(--line2);padding-bottom:6px;color:#d9cfe2;font-size:13.5px}
+.ov-vers b{min-width:40px;text-align:center;border-radius:7px;background:var(--line2);color:#fff;padding:1px 8px;font-size:12.5px}
+.ov-vers div:first-child b{background:var(--gold2);color:#160b1b}
+#lb{position:fixed;inset:0;background:rgba(5,2,8,.92);display:none;align-items:center;justify-content:center;z-index:99;cursor:zoom-out;padding:20px}
+#lb img{max-width:100%;max-height:100%;border:2px solid #fff;border-radius:10px}
+#lb.on{display:flex}
+.ov-shots img.wide{grid-column:1/-1}
+.ov-note{border-left:4px solid var(--gold2);padding:8px 12px;background:rgba(246,196,83,.06);border-radius:8px;color:#d9cfe2;font-size:13.5px;margin-top:12px}
+.neg{color:#ff7b85}
+
+.kz{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}.kz span{border:1.5px solid var(--line2);border-radius:9px;padding:5px 10px;font-size:12px;color:var(--muted);background:#120916}.kz b{display:block;font-size:15px;color:#fff}.kz b.pos{color:#33d39a}.kz b.neg{color:#ff7b85}
+.mo{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.mo span{font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 7px;background:#120916;border:1px solid var(--line2)}
+.ov-card h3 b.nr{background:var(--gold2);color:#1a0d14;border-radius:8px;padding:2px 9px;flex:none}.ov-card .ov-btn small{word-break:break-all}.ov-card .kontr{margin-top:8px}.ov-card p b{color:#fff}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}.tw{overflow-x:auto}td.r,th.r{text-align:right!important;font-variant-numeric:tabular-nums}
+.ov-shots.dash{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}@media(max-width:900px){.ov-shots.dash{grid-template-columns:1fr}}</style>
+</head>
+<body>
+<div class="page">
+  <nav class="apptabs" id="siteNav" data-page="tools"></nav>
+  <div class="ov-backs"><a class="ov-back" href="../?bereich=mtbacktest#cat-mtbacktest">← Trading Tools · MetaTrader + Backtests</a></div>
+
+  <section class="ov-head">
+    <div>
+      <h1>🤖 8 EMA <span>Trend Continuation EA</span></h1>
+      <div class="ov-tags"><span>MetaTrader 4</span><span>Expert Advisor</span><span>Gold + BTC</span><span>v1 bis v18</span><span>474 Backtests</span></div>
+      <p>Der EA handelt <b>mit dem Trend an der EMA 8</b>: Der Kurs läuft zurück an die Linie, eine Kerze berührt sie mit dem Docht und wird abgewiesen – dann steigt der EA in Trendrichtung ein. Auf Wunsch muss dazu ein <b>Kerzenmuster</b> kommen (Hammer, Engulfing, Morning Star …).
+        Stop-Loss nach ATR, Ziel nach Chance/Risiko. Dazu gibt es eine komplette Verwaltung: Break-Even in Stufen, Teil-Schlüsse, Trailing, Martingale und ein Dashboard im Chart.</p>
+      <div class="ov-btns">
+        <a class="ov-btn primary" href="https://github.com/VrilyaSSLuxion/8EMATC-MT4-EA" target="_blank" rel="noopener">💾 Alles auf GitHub<small>EAs v1–v18, Sets, Berichte, Code</small></a>
+        <a class="ov-btn primary" href="bestenliste.html">🔴 Live-Bestenliste mit Kontokurven<small>alle Einstellungen, gleiche 2 Jahre</small></a><a class="ov-btn" href="liste.html">📈 Alle 474 Backtests<small>sortieren, filtern, Kurven</small></a>
+        <a class="ov-btn" href="#so">So funktioniert's<small>in 4 Schritten</small></a>
+        <a class="ov-btn" href="#bilder">Bilder<small>echte Trades im MT4-Chart</small></a>
+        <a class="ov-btn" href="#sets">Beste Sets<small>mit Kontokurven</small></a>
+        <a class="ov-btn" href="#langzeit">Langzeit-Test<small>bis zu 21 Jahre</small></a>
+      </div>
+    </div>
+    <img src="img/btc-long.jpg" alt="BTC M15 im MT4-Chart: Signalkerze an der EMA 13, Einstieg, Stop und Ziel" data-big>
+  </section>
+
+  <section class="ov-sec" id="so">
+    <h2>So funktioniert's</h2>
+    <div class="ov-grid">
+      <div class="ov-card"><h3><b class="n">1</b>Richtung: Kurs zur EMA</h3>
+        <p>Schließt die Kerze <b>über der EMA</b>, sind nur Longs erlaubt, <b>darunter</b> nur Shorts. Die EMA hat normal die Periode 8, die besten BTC-Sets nutzen 13. Zusätzlich lassen sich Trend-, Struktur- und Tagesfilter einschalten.</p>
+        <svg viewBox="0 0 260 130" aria-label="Skizze: Kurs über der EMA, nur Long erlaubt"><polyline points="8,112 50,98 95,84 140,66 185,50 250,28" fill="none" stroke="#f6c453" stroke-width="3"/><polyline points="8,96 34,72 60,86 92,50 120,66 150,32 182,44 214,14 250,20" fill="none" stroke="#e6e0ea" stroke-width="2"/><text x="150" y="104" fill="#33d39a" font-size="13" font-weight="800">▲ nur Long</text><text x="10" y="126" fill="#f6c453" font-size="11" font-weight="700">EMA 8</text></svg></div>
+      <div class="ov-card"><h3><b class="n">2</b>Signalkerze: Rejection</h3>
+        <p>Der Kurs kommt zurück, der <b>Docht berührt oder durchsticht die EMA</b>. Höchstens <b>25 % des Kerzenkörpers</b> dürfen auf der falschen Seite liegen. Ob die Kerze grün oder rot ist, spielt keine Rolle.</p>
+        <svg viewBox="0 0 260 130" aria-label="Skizze: Kerze mit langem Docht, der durch die EMA sticht, Körper darüber"><polyline points="0,92 90,84 170,74 260,60" fill="none" stroke="#f6c453" stroke-width="3"/><g stroke="#e6e0ea" stroke-width="1.5"><line x1="60" y1="20" x2="60" y2="72"/><rect x="53" y="30" width="14" height="34" fill="#ef4d5a" stroke="none"/><line x1="92" y1="38" x2="92" y2="80"/><rect x="85" y="46" width="14" height="26" fill="#ef4d5a" stroke="none"/><line x1="128" y1="44" x2="128" y2="112"/><rect x="121" y="50" width="14" height="20" fill="#26a69a" stroke="none"/></g><text x="140" y="112" fill="#33d39a" font-size="11" font-weight="800">Docht durch die EMA</text><text x="142" y="40" fill="#e6e0ea" font-size="11">Körper darüber</text></svg></div>
+      <div class="ov-card"><h3><b class="n">3</b>Kerzenmuster (wahlweise)</h3>
+        <p>Je nach Set reicht die Rejection, reicht ein Muster oder es braucht <b>beides</b>. Erkannt werden 10 Musterarten für beide Richtungen, darunter Hammer, Shooting Star, Engulfing, Piercing Line, Morning Star, Harami und Marubozu.</p>
+        <svg viewBox="0 0 260 130" aria-label="Skizze: Hammer, Engulfing und Morning Star"><g stroke="#e6e0ea" stroke-width="1.5"><line x1="40" y1="30" x2="40" y2="100"/><rect x="32" y="32" width="16" height="16" fill="#26a69a" stroke="none"/><line x1="112" y1="42" x2="112" y2="86"/><rect x="105" y="50" width="14" height="26" fill="#ef4d5a" stroke="none"/><line x1="134" y1="26" x2="134" y2="96"/><rect x="126" y="36" width="16" height="50" fill="#26a69a" stroke="none"/><line x1="196" y1="26" x2="196" y2="84"/><rect x="189" y="34" width="14" height="42" fill="#ef4d5a" stroke="none"/><line x1="216" y1="78" x2="216" y2="102"/><rect x="209" y="88" width="14" height="4" fill="#e6e0ea" stroke="none"/><line x1="236" y1="30" x2="236" y2="88"/><rect x="229" y="40" width="14" height="40" fill="#26a69a" stroke="none"/></g><text x="18" y="122" fill="#f6c453" font-size="11" font-weight="700">Hammer</text><text x="94" y="122" fill="#f6c453" font-size="11" font-weight="700">Engulfing</text><text x="176" y="122" fill="#f6c453" font-size="11" font-weight="700">Morning Star</text></svg></div>
+      <div class="ov-card"><h3><b class="n">4</b>Trade: Stop und Ziel</h3>
+        <p>Einstieg mit der nächsten Kerze. <b>Stop = ATR(14) × Faktor</b> (getestet 1,5 bis 4). <b>Ziel = Stop-Abstand × CRV</b> (getestet 1:1 bis 1:10). Das Lot richtet sich nach dem Risiko in Prozent vom Konto, immer nur ein Trade gleichzeitig.</p>
+        <svg viewBox="0 0 260 130" aria-label="Skizze: Ziel dreimal so weit wie der Stop"><rect x="60" y="10" width="190" height="80" fill="rgba(38,166,154,.35)" stroke="#26a69a"/><rect x="60" y="90" width="190" height="27" fill="rgba(239,77,90,.3)" stroke="#ef4d5a"/><text x="70" y="30" fill="#33d39a" font-size="12" font-weight="800">Ziel: 3 × Risiko (CRV 1:3)</text><text x="70" y="84" fill="#e6e0ea" font-size="12">Einstieg</text><text x="70" y="109" fill="#ff7b85" font-size="12" font-weight="800">Stop: 3 × ATR</text></svg></div>
+    </div>
+    <div class="ov-grid" style="margin-top:14px">
+      <div class="ov-card"><h3>🚪 7 Einstiegslogiken</h3><ul><li>0 nur Rejection</li><li>1 EMA-Kreuz (Schlusskurs wechselt die Seite)</li><li>2 nur Kerzenmuster</li><li>3 Rejection oder Kreuz</li><li><b>4 Rejection und Muster</b> (beste für Gold)</li><li><b>5 Rejection oder Muster</b> (beste für BTC)</li><li>6 alle zusammen</li></ul></div>
+      <div class="ov-card"><h3>🧹 Filter</h3><ul><li>Trendfilter EMA 20/50 auf H1 und H4</li><li>großer Trend: EMA 200 auf H1 oder H4</li><li>Marktstruktur (höhere Hochs / tiefere Tiefs)</li><li>Ausrichtung mehrerer Zeitrahmen</li><li>Tagesfilter EMA 21, Spread, Uhrzeit</li></ul></div>
+      <div class="ov-card"><h3>🛠 Verwaltung</h3><ul><li>10 Break-Even-Stufen mit Teil-Schluss</li><li>10 Trailing-Stufen</li><li>festes Lot, Risiko in % oder Geldbetrag</li><li>Martingale mit bis zu 20 Stufen</li><li>Tagesverlust-Bremse</li></ul></div>
+    </div>
+  </section>
+
+  <section class="ov-sec" id="bilder">
+    <h2>Bilder: echte Trades im MT4-Chart</h2>
+    <p class="ov-note" style="margin:0 0 12px">Alle Bilder sind MT4-Charts. Eingezeichnet sind Trades aus den Backtest-Berichten mit den Original-Preisen. Gelb: die EMA, goldenes Feld: die Signalkerze, grün: Ziel, rot: Stop.</p>
+    <div class="ov-shots">
+      <figure><img src="img/gold-long.jpg" alt="Gold M15 Long, Ziel erreicht" data-big><figcaption><b>Gold, Long (Nr. 451):</b> Die Signalkerze sticht mit langem Docht durch die EMA 8. Der Kurs läuft erst noch Richtung Stop und erreicht dann das Ziel beim Dreifachen des Risikos: <b>+756 $</b>.</figcaption></figure>
+      <figure><img src="img/gold-short.jpg" alt="Gold M15 Short, Ziel erreicht" data-big><figcaption><b>Gold, Short (Nr. 451):</b> Rücklauf von unten an die EMA 8, Abweisung, dann elf Stunden Abwärtslauf bis ins Ziel: <b>+813 $</b>.</figcaption></figure>
+      <figure><img src="img/btc-long.jpg" alt="BTC M15 Long, Ziel erreicht" data-big><figcaption><b>BTC, Long (Nr. 470):</b> Einstieg an der EMA 13, Ziel beim Doppelten des Risikos nach gut drei Stunden: <b>+481 $</b>.</figcaption></figure>
+      <figure><img src="img/btc-short.jpg" alt="BTC M15 Short, Ziel erreicht" data-big><figcaption><b>BTC, Short (Nr. 470):</b> dieselbe Regel nach unten: <b>+342 $</b>.</figcaption></figure>
+      <figure><img src="img/btc-verlust.jpg" alt="BTC M15 Short, Stop getroffen" data-big><figcaption><b>So sieht ein Verlust aus (Nr. 470):</b> Signal sauber, der Kurs dreht trotzdem und trifft den Stop: <b>−200 $</b>. Das passiert bei diesem Set öfter als ein Treffer, der Gewinn kommt aus dem größeren Ziel.</figcaption></figure>
+      <figure><img src="img/woche.jpg" alt="BTC M15: alle Trades von Nr. 470 in einer Woche im August 2026" data-big><figcaption><b>Eine Woche am Stück (Nr. 470, August 2026):</b> Linie vom Einstieg zum Ausstieg, grün im Ziel, rot im Stop. Eine starke Trendwoche, so gut läuft es nicht immer.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="ov-sec">
+    <h2>Das Dashboard</h2>
+    <div class="ov-shots dash">
+      <figure><img src="img/dashboard.jpg" alt="Dashboard des EA v16 auf dem BTC-Chart" data-big><figcaption><b>EA v16 mit Set Nr. 470</b> auf BTCUSD M15, aufgenommen ohne Konto-Verbindung.</figcaption></figure>
+      <div class="ov-card"><h3>Was es zeigt</h3><ul><li><b>Knöpfe:</b> Handel an/aus, Break-Even, Trailing, Reset, einklappen</li><li>Spread, ATR, Tagesspanne, Magic-Nummer</li><li>Trades, Trefferquote, Profitfaktor, Drawdown</li><li>Einstiegslogik, Risiko und EMA-Abstand</li><li><b>Filter-Übersicht:</b> Warum ist gerade Long oder Short erlaubt oder gesperrt?</li><li>Richtung je Zeitrahmen, auch M3 (kennt MT4 selbst nicht)</li></ul></div>
+    </div>
+  </section>
+
+  <section class="ov-sec" id="sets">
+    <h2>Die besten Sets</h2>
+    <p class="ov-note" style="margin:0 0 12px">Ausgewählt, weil sie <b>auf mehr als einem Zeitraum</b> im Plus lagen. Andere Tests zeigen höhere Gewinne, haben die Kontrolle aber nicht bestanden. Noch nicht live bestätigt, also erst im Demo-Konto laufen lassen.</p>
+    <div class="g2">
+      <div class="ov-card"><h3><b class="nr">Nr. 470</b>BTC · M15</h3><p>Rejection oder Muster · EMA 13 · Stop 3 × ATR · CRV 1:2 · Risiko 2 %</p><svg viewBox="0 0 560 170" role="img" aria-label="Kontokurve Test Nr. 470: von 10.000 auf 20.362 Dollar"><line x1="8" x2="498" y1="144.3" y2="144.3" stroke="#6f6479" stroke-dasharray="4 4"/><text x="502" y="148.3" fill="#a397ae" font-size="11">10.000 $</text><polyline points="8.0,144.3 13.1,141.1 19.8,138.1 22.4,135.3 24.1,139.9 34.3,144.6 36.2,141.8 38.0,140.2 40.7,144.2 42.2,148.0 45.1,145.5 53.4,136.3 54.8,134.4 62.7,127.4 64.6,125.8 66.0,130.7 72.3,127.9 74.7,124.3 77.4,122.5 82.7,128.2 84.6,125.8 87.6,122.8 93.8,128.1 99.4,133.7 105.3,138.6 107.2,128.3 108.7,125.9 116.5,131.0 118.5,135.9 120.0,140.9 132.9,137.8 134.6,136.2 139.4,128.4 144.9,118.3 151.8,117.4 157.8,122.7 161.6,120.7 172.5,110.4 178.6,98.9 185.4,96.6 186.4,103.3 191.8,109.6 197.5,108.4 200.3,114.2 223.5,111.4 230.5,108.8 232.1,97.7 234.2,95.6 235.4,92.3 238.1,89.3 241.3,86.2 249.3,93.6 260.3,100.5 261.9,97.2 268.8,85.0 269.7,91.0 270.4,97.3 272.4,103.9 273.6,110.3 276.3,116.4 278.0,121.9 280.8,127.8 281.5,125.5 288.2,122.8 292.7,120.4 298.6,118.2 300.7,115.3 301.3,112.3 307.7,118.2 309.7,105.8 315.4,102.7 321.2,108.1 325.1,104.9 326.3,91.3 327.4,98.6 327.7,105.3 329.5,102.2 334.6,99.3 336.5,96.1 339.5,81.8 347.5,89.4 349.0,85.8 356.7,72.5 359.4,59.2 379.9,64.7 382.9,60.3 386.3,55.9 390.2,63.6 393.1,59.7 397.9,54.9 410.4,39.4 412.1,48.2 413.0,56.4 415.8,52.4 423.9,59.7 425.4,55.9 426.7,63.9 428.3,59.1 430.1,42.6 430.6,50.4 435.7,57.2 438.5,41.1 447.6,25.9 449.0,34.9 452.5,43.0 465.4,39.7 466.5,48.1 467.8,55.5 469.5,38.6 472.0,34.2 475.4,28.3 477.9,36.9 484.0,31.4 486.2,40.5 490.2,23.3 493.3,19.0 498.0,8.0 498.0,8.0" fill="none" stroke="#33d39a" stroke-width="2.2"/><text x="502" y="12.0" fill="#33d39a" font-size="11.5" font-weight="800">20.362 $</text><text x="8" y="165" fill="#a397ae" font-size="11">18.04.2026</text><text x="498" y="165" text-anchor="end" fill="#a397ae" font-size="11">10.10.2026</text></svg>
+      <div class="kz"><span><b class="pos">+10.362 $</b>aus 10.000 $</span><span><b>1,31</b>Profitfaktor</span><span><b>26 %</b>größter Rückgang</span><span><b>1,3</b>Trades/Tag</span><span><b>6 von 7</b>Monate im Plus</span></div>
+      <div class="mo"><span class="neg">Apr −4 %</span><span class="pos">Mai +11 %</span><span class="pos">Jun +15 %</span><span class="pos">Jul +1 %</span><span class="pos">Aug +32 %</span><span class="pos">Sep +12 %</span><span class="pos">Okt +11 %</span></div><p class="kontr"><b>Kontrolle auf anderem Zeitraum:</b> Die Regel wurde im Zeitraum ab 28.07. gefunden. Davor (18.04.–27.07., 1 % Risiko, Nr. 459): <b class='pos'>+1.020 $</b>, Profitfaktor 1,15.</p><p>Ältere 1-Minuten-Daten gibt es für BTC nicht. Bis 27.07. sind die Ticks aus M5-Kerzen erzeugt, also ungenauer. Mit 3 % Risiko (Nr. 472): +17.074 $ bei 38 % Rückgang.</p>
+      <div class="ov-btns"><a class="ov-btn" href="/8EMATC-MT4-EA/Sets/470-BTC-M15-RejOderMuster-EMA13-SL3-CRV2-Risiko2Pz.set" download="470-BTC-M15-RejOderMuster-EMA13-SL3-CRV2-Risiko2Pz.set">⬇ Set-Datei herunterladen<small>470-BTC-M15-RejOderMuster-EMA13-SL3-CRV2-Risiko2Pz.set</small></a><a class="ov-btn" href="/8EMATC-MT4-EA/Backtests/Berichte/470.htm" target="_blank" rel="noopener">MT4-Bericht<small>Original aus dem Strategietester</small></a></div></div>
+      <div class="ov-card"><h3><b class="nr">Nr. 383</b>Gold · M15 · mehr Trades</h3><p>Rejection und Muster · EMA 8 · Stop 2 × ATR · CRV 1:3 · Manager-Stufen an. Gleiche Einstellung wie Nr. 338.</p><svg viewBox="0 0 560 170" role="img" aria-label="Kontokurve Test Nr. 383: von 10.000 auf 20.757 Dollar"><line x1="8" x2="498" y1="140.2" y2="140.2" stroke="#6f6479" stroke-dasharray="4 4"/><text x="502" y="144.2" fill="#a397ae" font-size="11">10.000 $</text><polyline points="8.0,140.2 11.1,138.7 18.6,131.1 22.0,121.7 26.3,133.1 34.7,127.1 38.9,136.5 43.0,146.3 51.9,144.7 57.8,136.6 65.1,148.0 69.7,144.9 72.9,132.6 82.8,94.7 93.4,97.0 97.6,84.2 109.3,97.0 113.9,95.7 123.2,97.1 128.1,103.0 137.8,107.0 142.9,96.0 152.6,98.2 155.7,98.5 166.0,86.6 171.1,80.7 180.6,82.0 184.5,75.0 189.8,71.0 200.9,66.9 205.1,71.9 214.4,80.5 218.8,74.7 228.1,74.8 233.4,73.0 242.4,80.8 247.4,74.6 254.9,70.9 259.9,70.9 271.3,66.4 275.3,68.5 286.0,63.4 289.6,53.6 298.5,54.3 305.2,48.4 315.5,51.6 320.7,52.7 322.9,55.3 334.3,56.7 344.0,51.5 347.8,54.0 350.3,53.8 361.3,46.2 365.2,46.2 374.9,54.5 379.5,62.7 388.2,62.7 391.7,61.7 396.4,41.8 408.1,40.4 418.2,26.5 421.5,25.1 425.6,21.0 434.4,21.8 438.5,20.1 446.0,17.4 451.7,14.1 462.7,16.2 468.0,8.0 478.1,11.3 480.8,20.4 490.4,25.4 495.5,24.4 498.0,29.2" fill="none" stroke="#33d39a" stroke-width="2.2"/><text x="502" y="33.2" fill="#33d39a" font-size="11.5" font-weight="800">20.757 $</text><text x="8" y="165" fill="#a397ae" font-size="11">18.02.2026</text><text x="498" y="165" text-anchor="end" fill="#a397ae" font-size="11">09.10.2026</text></svg>
+      <div class="kz"><span><b class="pos">+10.757 $</b>aus 10.000 $</span><span><b>1,20</b>Profitfaktor</span><span><b>28 %</b>größter Rückgang</span><span><b>1,9</b>Trades/Tag</span><span><b>8 von 9</b>Monate im Plus</span></div>
+      <div class="mo"><span class="pos">Feb +2 %</span><span class="pos">Mär +42 %</span><span class="pos">Apr +3 %</span><span class="pos">Mai +8 %</span><span class="pos">Jun +6 %</span><span class="pos">Jul +8 %</span><span class="pos">Aug +13 %</span><span class="pos">Sep +3 %</span><span class="neg">Okt −4 %</span></div><p class="kontr"><b>Kontrolle auf anderem Zeitraum:</b> Juni–Dezember 2025 (Nr. 380): <b class='pos'>+1.320 $</b>, Profitfaktor nur 1,04, Rückgang 36 %. Fast alles kam aus dem Oktober.</p><p>Mit festen 0,2 Lot (Nr. 385): +21.693 $, aber 47 % Rückgang.</p>
+      <div class="ov-btns"><a class="ov-btn" href="/8EMATC-MT4-EA/Sets/383-GOLD-M15-RejUndMuster-Stufen-SL2-CRV3-Risiko1Pz.set" download="383-GOLD-M15-RejUndMuster-Stufen-SL2-CRV3-Risiko1Pz.set">⬇ Set-Datei herunterladen<small>383-GOLD-M15-RejUndMuster-Stufen-SL2-CRV3-Risiko1Pz.set</small></a><a class="ov-btn" href="/8EMATC-MT4-EA/Backtests/Berichte/383.htm" target="_blank" rel="noopener">MT4-Bericht<small>Original aus dem Strategietester</small></a></div></div>
+      <div class="ov-card"><h3><b class="nr">Nr. 451</b>Gold · M15 · weiter Stop</h3><p>Rejection und Muster · EMA 8 · Stop 3 × ATR · CRV 1:3 · ohne Manager-Stufen</p><svg viewBox="0 0 560 170" role="img" aria-label="Kontokurve Test Nr. 451: von 10.000 auf 24.292 Dollar"><line x1="8" x2="498" y1="148.0" y2="148.0" stroke="#6f6479" stroke-dasharray="4 4"/><text x="502" y="152.0" fill="#a397ae" font-size="11">10.000 $</text><polyline points="8.0,148.0 10.2,141.0 11.2,145.2 14.1,140.5 20.8,135.1 22.8,129.3 28.2,137.5 34.0,133.6 36.8,97.5 39.1,106.3 40.2,114.9 41.9,112.1 48.1,119.9 69.7,110.5 81.7,98.3 85.3,95.0 86.7,103.7 92.2,110.4 98.7,97.3 112.5,86.1 122.7,75.0 126.6,68.4 128.1,73.6 139.8,80.4 141.6,86.5 144.3,84.3 145.1,89.7 154.3,77.4 160.9,84.1 170.2,90.7 173.7,87.7 182.7,94.9 184.5,92.0 189.1,87.4 195.2,83.2 196.7,91.2 216.7,77.6 218.6,71.2 224.7,77.3 229.8,74.7 233.8,80.4 242.8,85.2 244.5,80.5 247.4,76.1 255.9,62.7 257.6,66.1 259.7,69.7 274.3,42.7 276.5,51.6 286.0,57.3 288.1,64.3 292.3,57.2 298.3,60.7 303.4,57.3 304.3,64.2 314.6,61.0 318.6,58.1 330.3,56.5 331.6,59.8 345.6,55.3 348.3,59.7 352.2,59.3 362.6,54.2 366.3,58.4 380.6,55.6 386.9,52.9 388.0,57.1 390.6,55.7 392.8,51.1 395.8,44.7 406.0,49.4 419.5,26.7 420.5,31.8 422.7,28.6 425.8,34.4 433.7,31.9 436.6,37.4 453.1,16.9 478.3,8.0 484.9,12.7 490.1,15.9 491.1,19.2 494.3,23.1 495.6,21.3 498.0,22.7 498.0,22.7" fill="none" stroke="#33d39a" stroke-width="2.2"/><text x="502" y="26.7" fill="#33d39a" font-size="11.5" font-weight="800">24.292 $</text><text x="8" y="165" fill="#a397ae" font-size="11">18.02.2026</text><text x="498" y="165" text-anchor="end" fill="#a397ae" font-size="11">09.10.2026</text></svg>
+      <div class="kz"><span><b class="pos">+14.292 $</b>aus 10.000 $</span><span><b>1,35</b>Profitfaktor</span><span><b>30 %</b>größter Rückgang</span><span><b>0,7</b>Trades/Tag</span><span><b>8 von 9</b>Monate im Plus</span></div>
+      <div class="mo"><span class="pos">Feb +12 %</span><span class="pos">Mär +28 %</span><span class="pos">Apr +23 %</span><span class="pos">Mai +5 %</span><span class="pos">Jun +7 %</span><span class="pos">Jul +1 %</span><span class="pos">Aug +9 %</span><span class="pos">Sep +19 %</span><span class="neg">Okt −6 %</span></div><p class="kontr"><b>Kontrolle auf anderem Zeitraum:</b> Juni–Dezember 2025 (Nr. 467): <b class='pos'>+2.429 $</b>, aber nur 3 von 7 Monaten im Plus. Der Oktober (+61 %) trägt das ganze Ergebnis.</p><p>Das kleinste Lot (0,1) riskiert hier schon gut 2 % von 10.000 $.</p>
+      <div class="ov-btns"><a class="ov-btn" href="/8EMATC-MT4-EA/Sets/451-GOLD-M15-RejUndMuster-SL3-CRV3-Risiko1Pz.set" download="451-GOLD-M15-RejUndMuster-SL3-CRV3-Risiko1Pz.set">⬇ Set-Datei herunterladen<small>451-GOLD-M15-RejUndMuster-SL3-CRV3-Risiko1Pz.set</small></a><a class="ov-btn" href="/8EMATC-MT4-EA/Backtests/Berichte/451.htm" target="_blank" rel="noopener">MT4-Bericht<small>Original aus dem Strategietester</small></a></div></div>
+    </div>
+  </section>
+
+  <section class="ov-sec" id="backtests">
+    <h2>Backtests</h2>
+    <div class="ov-stats"><div><b>474</b><small>nummerierte Tests</small></div><div><b>117.625</b><small>Trades zusammen</small></div><div><b>180</b><small>im Plus (38 %)</small></div><div><b>96</b><small>abgebrochen (Konto halbiert*)</small></div></div>
+    <p class="ov-warn">MT4-Strategietester, „Jeder Tick“ aus M1-Daten, Startkapital 10.000 $, Spread fest 0,30 $ bei Gold und 15 $ bei BTC. Gold Juni 2025 – Oktober 2026, BTC April – Oktober 2026. * Elf Martingale-Tests liefen bis −90 %.</p>
+    <div class="ov-grid" style="margin-top:12px">
+      <div class="ov-card"><h3>👍 Was geholfen hat</h3><ul><li><b>Weiter Stop</b> (2–3 × ATR): Der Spread fällt weniger ins Gewicht</li><li><b>M15</b> statt M1 und M5</li><li>Kerzenmuster zusätzlich zur Rejection (Gold)</li><li>Festes CRV 1:2 bis 1:3</li></ul></div>
+      <div class="ov-card"><h3>👎 Was nicht funktioniert hat</h3><ul><li><b>Martingale und Leiter:</b> 124 Tests, 47 davon abgebrochen. Top-Ergebnisse brachen auf anderem Zeitraum zusammen</li><li><b>EMA-Kreuz</b> als Einstieg, auf fast jedem Zeitrahmen im Minus</li><li>CRV 1:10: mal gut, mal schlecht, nicht verlässlich</li><li>Trendfilter und Verlust-Ausgleich bei BTC: keine Verbesserung</li></ul></div>
+      <div class="ov-card"><h3>⚖️ Wie belastbar?</h3><ul><li>Bei 474 Versuchen sehen einige <b>allein durch Zufall</b> gut aus</li><li>Von 31 Kontrolltests auf anderen Zeiträumen waren nur <b>10 im Plus</b></li><li>Keine Einstellung mit 5 oder mehr Trades am Tag blieb stabil im Plus</li></ul></div>
+    </div>
+    <h3 style="margin:18px 0 8px">Welcher Zeitrahmen? Alle 7 Einstiegslogiken mit gleicher Grundeinstellung</h3>
+    <div class="tw"><table class="ov-tf"><tr><th>Zeitrahmen</th><th class="r">Gold im Plus</th><th class="r">abgebrochen</th><th class="r">BTC im Plus</th><th class="r">abgebrochen</th><th>Warum</th></tr><tr><td><b>M1</b></td><td class="r">0 von 7</td><td class="r">7</td><td class="r">0 von 7</td><td class="r">7</td><td>Der Spread frisst den Vorteil: bei BTC rund ein Drittel des Stops</td></tr><tr><td><b>M5</b></td><td class="r">1 von 7</td><td class="r">4</td><td class="r">0 von 7</td><td class="r">7</td><td>zu viele Trades, zu enger Stop</td></tr><tr><td><b>M15</b></td><td class="r">2 von 7</td><td class="r">3</td><td class="r">1 von 7</td><td class="r">0</td><td>bester Kompromiss, hier liegen die empfohlenen Sets</td></tr><tr><td><b>M30</b></td><td class="r">4 von 7</td><td class="r">1</td><td class="r">1 von 7</td><td class="r">0</td><td>wenige Trades, meist nahe null</td></tr><tr><td><b>H1</b></td><td class="r">5 von 7</td><td class="r">0</td><td class="r">2 von 7</td><td class="r">0</td><td>Gold gut im ersten Zeitraum, im zweiten nicht bestätigt</td></tr></table></div>
+    <div class="ov-btns"><a class="ov-btn primary" href="bestenliste.html">🔴 Live-Bestenliste mit Kontokurven<small>alle Einstellungen, gleiche 2 Jahre</small></a><a class="ov-btn" href="liste.html">📈 Alle 474 Backtests ansehen<small>mit Kontokurve, Monaten, Set-Datei und Bericht</small></a><a class="ov-btn" href="https://github.com/VrilyaSSLuxion/8EMATC-MT4-EA/tree/main/Sets" target="_blank" rel="noopener">⚙ Alle Set-Dateien<small>Nr. 1–474, jede mit eigener Magic-Nummer</small></a></div>
+    <p class="ov-note">Backtests zeigen die Vergangenheit und sind keine Zusage für die Zukunft. Keine Anlageberatung.</p>
+  </section>
+
+  <section class="ov-sec" id="langzeit">
+    <h2>Langzeit-Test: hält das auch über viele Jahre?</h2>
+    <p class="ov-note" style="margin:0 0 12px"><b>Kurz gesagt: nein, bisher nicht verlässlich.</b> Eine einfache Grundeinstellung (Rejection und Muster, EMA 8, Stop 1 bis 1,5 × ATR, ohne Verwaltung) wurde auf bis zu 21 Jahren geprüft. Nur Gold H4 kommt in die Nähe eines Vorteils. Die Sets Nr. 383, 451 und 470 von oben haben andere Stops, ihre Prüfung steht weiter unten.</p>
+    <div class="tw"><table class="ov-tf"><tr><th>Markt</th><th>Neuere Jahre (Auswahl)</th><th>Andere Jahre (Gegenprobe)</th><th>Urteil</th></tr>
+      <tr><td><b>Gold H4</b></td><td class="pos">alle 8 Varianten im Plus (2020 – Mai 2026)</td><td>2005–2019 etwa null, Profitfaktor 0,89 bis 1,02</td><td>schwacher Kandidat, nur Demo</td></tr>
+      <tr><td><b>Gold H1</b></td><td>etwa null, 3 von 8 Konten leer</td><td class="neg">2005–2019 Konto leer</td><td>nein</td></tr>
+      <tr><td><b>Gold M30</b></td><td class="neg">alle 8 Konten leer</td><td>nicht geprüft</td><td>nein</td></tr>
+      <tr><td><b>Gold M15</b></td><td>4 von 8 im Plus, 3 Konten leer (ab Juni 2023)</td><td class="neg">Juni 2022 – Mai 2023: alle 4 im Minus</td><td>nein</td></tr>
+      <tr><td><b>Gold M5</b></td><td class="pos">Dez. 2025 – Sep. 2026 stark im Plus</td><td class="neg">2013–2024 in jedem einzelnen Jahr Konto leer</td><td>nein</td></tr>
+      <tr><td><b>BTC H1 + M30</b></td><td class="neg">17 von 18 im Minus (2021 – Jan. 2024)</td><td class="neg">H1 Juli 2018 – 2020: Konto leer</td><td>nein</td></tr></table></div>
+    <div class="ov-grid" style="margin-top:12px">
+      <div class="ov-card"><h3>Beste Einstellung: Gold H4</h3><p>Stop 1,5 × ATR, CRV 1:5, jeder Trade riskiert gleich viel (1 R).</p><div class="kz"><span><b>13 von 21</b>Jahre im Plus</span><span><b class="pos">+47 R</b>Summe 2005–2025</span><span><b>6 von 6</b>Jahre im Plus ab 2020</span></div><p>Das sind 21 einzelne Jahresläufe. In einem Stück gerechnet bleiben nur rund +28 R. Ein kleiner und unsicherer Vorteil.</p></div>
+      <div class="ov-card"><h3>Was man daraus lernt</h3><ul><li>Neun gute Monate sagen wenig: Gold M5 lief 2026 glänzend und davor zwölf Jahre lang gar nicht</li><li>Je kleiner der Zeitrahmen, desto mehr frisst der Spread vom Stop</li><li>Darum zählt hier nur, was auch auf <b>nicht benutzten Jahren</b> hält</li></ul></div>
+      <div class="ov-card" id="sets-alt"><h3>Die empfohlenen Sets auf älteren Jahren</h3><ul><li><b>Nr. 383 (Gold M15):</b> <span class="neg">Juli 2022 – Mai 2025 durchgehend im Minus</span> (−92, −26 und −16 R). Der Gewinn stammt nur aus dem jüngsten Zeitraum</li><li><b>Nr. 451 (Gold M15):</b> bis Mitte 2024 im Minus (−21 und −7 R), danach im Plus (+34 und +22 R)</li><li><b>Nr. 470 (BTC M15):</b> Dez. 2022 – Jan. 2024 leicht im Plus (+10 R, Profitfaktor 1,05)</li></ul></div>
+      <div class="ov-card"><h3>Hilft ein Trendfilter? (neu in v18)</h3><p>23 Filter gegen Seitwärtsphasen, ausgewählt auf 2005–2015 und geprüft auf 2016–2025. Der Sieger <b>ADX(14) über 20</b> brachte in der Gegenprobe <b>+13 R statt +5 R</b> ohne Filter. Besser, aber bei gut 1 R im Jahr noch kein belastbarer Vorteil.</p></div>
+    </div>
+    <p class="ov-warn">240 Läufe im MT4-Strategietester, Modell „Kontrollpunkte“ (gröber als „Jeder Tick“), Startkapital 10.000 $ (Filter- und Set-Prüfung: 100.000 $), 100 $ Risiko je Trade, Spread fest 0,30 $ bei Gold und 20 $ bei BTC (Nr. 470: 15 $). „Konto leer“ heißt: Die 10.000 $ waren verbraucht und der Test endete vorzeitig.</p>
+    <div class="ov-btns"><a class="ov-btn" href="https://github.com/VrilyaSSLuxion/8EMATC-MT4-EA/blob/main/Zeitrahmen_Test_Gold_BTC/BERICHT.md" target="_blank" rel="noopener">📄 Bericht und alle Ergebnisse<small>auf GitHub, mit Testskripten und Set-Datei</small></a><a class="ov-btn" href="https://github.com/VrilyaSSLuxion/8EMATC-MT4-EA/blob/main/Phasenfilter_Test_v18/BERICHT.md" target="_blank" rel="noopener">🌊 Bericht Filter und Sets<small>alle 23 Filter im Vergleich</small></a></div>
+  </section>
+
+  <section class="ov-sec">
+    <h2>Installieren</h2>
+    <div class="ov-card"><ul><li>EA herunterladen: <a class="pos" href="/8EMATC-MT4-EA/EA/8EMATC_EA_GOLD_v16.00.ex4" download>Gold v16</a> · <a class="pos" href="/8EMATC-MT4-EA/EA/8EMATC_EA_BTC_v16.00.ex4" download>BTC v16</a> · <a class="pos" href="/8EMATC-MT4-EA/EA/8EMATC_EA_UNIVERSAL_v16.00.ex4" download>Universal v16</a></li><li>In MT4: Datei → Datenordner öffnen → <b>MQL4\Experts</b>, dann im Navigator „Aktualisieren“</li><li>EA auf den Chart ziehen (XAUUSD oder BTCUSD, M15) → Eingaben → <b>Laden</b> → Set-Datei wählen</li><li>Mehrere Sets laufen nebeneinander: Die Magic-Nummer endet auf die Set-Nummer, zum Beispiel 8010470</li></ul></div>
+  </section>
+
+  <section class="ov-sec">
+    <h2>Versionen</h2>
+    <div class="ov-card ov-vers">
+      <div><b>v18</b>Marktphasen-Filter mit 10 Methoden gegen Seitwärtsphasen, in der Vorgabe aus</div>
+      <div><b>v17</b>Zusätzliche Eingaben nur für den Kamikaze-Test</div>
+      <div><b>v16</b>Rückfrage beim Knopfdruck, Magic-Nummer und Rahmen im Dashboard – mit dieser Version sind die nummerierten Backtests gemacht</div>
+      <div><b>v15</b>Fehler behoben: Der Manager löschte das Ziel des Einstiegs</div>
+      <div><b>v14</b>Linien vergangener Trades bleiben stehen, vierter Modus für den SL-Halter</div>
+      <div><b>v13</b>R-Linien im Chart, Stop wird auf seiner Linie gehalten</div>
+      <div><b>v12</b>Roh-Modus „nur EMA 8“, Stop-Auswahl aus mehreren Levels, Chart-Linien</div>
+      <div><b>v11</b>Order-Kommentar aus Bausteinen</div>
+      <div><b>v10</b>Filter-Übersicht im Dashboard</div>
+      <div><b>v9</b>Filter für den großen Trend (EMA 200), Anzeige warum eine Richtung gesperrt ist</div>
+      <div><b>v4–v8</b>drei Varianten Gold, BTC, Universal, Dashboard und Verwaltung vollständig</div>
+      <div><b>v3</b>Verwaltung mit Break-Even- und Trailing-Stufen als Grundgerüst</div>
+      <div><b>v2</b>Rejection-Logik, Kerzenmuster, Marktstruktur, mehrere Zeitrahmen</div>
+      <div><b>v1</b>erste Version</div>
+    </div>
+    <div class="ov-btns"><a class="ov-btn" href="https://github.com/VrilyaSSLuxion/8EMATC-MT4-EA/tags" target="_blank" rel="noopener">Alle Versionen herunterladen<small>Quellcode (.mq4) und fertige EAs (.ex4)</small></a></div>
+  </section>
+  <div style="height:40px"></div>
+</div>
+<script src="../../nav.js"></script>
+<script src="zoom.js"></script>
+</body>
+</html>

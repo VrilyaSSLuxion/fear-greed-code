@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mathe-Tafeln · VrilyaSS</title>
+<meta name="description" content="35 Mathe-Tafeln für die 1. Klasse zum Ausdrucken: Zahlen 0–20, Zahlenhäuser, Plus und Minus bis 10, größer und kleiner.">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../links.css">
+<link rel="stylesheet" href="../../nav.css">
+<style>
+/* 18.12.2026: Mathe-Tafeln. PDFs und Bilder liegen im Repo Kinder-Lerntafeln (GitHub Pages), nicht in der Website. */
+:root{color-scheme:dark}
+.ov-back{display:inline-block;border:2px solid var(--gold2);color:var(--gold2);font-weight:800;border-radius:10px;padding:6px 14px;text-decoration:none}
+.ov-back:hover{background:var(--gold2);color:#160b1b}
+.box{border:3px solid var(--frame,#fff);border-radius:18px;background:var(--panel);padding:20px 22px}
+.kopf p{color:#d9cfe2;font-size:15px;margin:8px 0 14px;max-width:820px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;flex-direction:column;padding:9px 16px;border-radius:12px;text-decoration:none;font:800 14px 'Plus Jakarta Sans',system-ui,sans-serif;border:2px solid var(--gold2);color:var(--gold2);background:none;cursor:pointer}
+.btn small{font-weight:600;opacity:.85;font-size:12px}
+.btn.voll{background:linear-gradient(135deg,#8a3fb8,#b34fae);border-color:#fff;color:#fff}
+.btn:hover{border-color:#fff;box-shadow:0 0 14px #f6c45355}
+.karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.karte{border:2px solid var(--frame,#fff);border-radius:14px;background:var(--panel);overflow:hidden;display:flex;flex-direction:column}
+.karte:hover{border-color:var(--gold2)}
+.karte .bild{display:flex;gap:8px;justify-content:center;background:#241530;padding:14px;border:0;border-bottom:2px solid var(--line2);cursor:pointer;width:100%}
+.karte .bild img{width:30%;height:auto;border-radius:5px;background:#fff;display:block}
+.karte .txt{padding:12px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.karte h3{font-size:17px}.karte p{color:#d9cfe2;font-size:13.5px;flex:1}
+.anz{color:var(--gold2);font-weight:700;font-size:12.5px}
+.gruppe{scroll-margin-top:16px}
+.gkopf{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:10px}.gkopf h2{margin:0}.gkopf span{color:var(--muted);font-size:13px}
+.blaetter{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.blatt{display:flex;flex-direction:column;border:2px solid #8f78a0;border-radius:11px;background:#1a0e20;overflow:hidden}
+.blatt[hidden]{display:none}
+.blatt:hover{border-color:var(--gold2)}
+.blatt button{border:0;padding:0;background:#fff;cursor:zoom-in;display:block}
+.blatt img{width:100%;height:auto;aspect-ratio:210/297;display:block}
+.blatt div{padding:7px 9px 9px;display:flex;flex-direction:column;gap:4px;flex:1;justify-content:space-between}
+.blatt b{font-size:12.5px;line-height:1.35;font-weight:700}
+.blatt a{font-size:12px;font-weight:700;color:var(--gold2);text-decoration:none}.blatt a:hover{text-decoration:underline}
+.mehr{margin-top:12px}
+#gross{position:fixed;inset:0;z-index:2000;background:rgba(5,2,8,.95);display:none;flex-direction:column}
+#gross.an{display:flex}
+#gross .leiste{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:9px;background:#160b1b;border-bottom:2px solid var(--gold2)}
+#gross .leiste .btn{padding:6px 13px}
+#gross .titel{flex:1 1 100%;text-align:center;font-weight:800}
+#gross .flaeche{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px}
+#gross img{max-width:100%;max-height:100%;border-radius:8px;background:#fff}
+:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="apptabs" id="siteNav" data-page="lernen"></nav>
+  <div><a class="ov-back" href="../">← Lernen</a></div>
+  <section class="box kopf">
+    <h1>🔢 Mathe-<span>Tafeln</span></h1>
+    <p>35 Blätter in DIN A4 zum Ausdrucken und Aufhängen, gemacht für die 1. Klasse. Zahlen bis 20, Zahlenhäuser, Plus und Minus bis 10. Ein Klick auf ein Bild zeigt das Blatt groß.</p>
+    <div class="btns" id="alles"></div>
+  </section>
+  <section><h2>Alle Pakete</h2><div class="karten" id="karten"></div></section>
+  <div id="gruppen" style="display:flex;flex-direction:column;gap:30px"></div>
+  <footer>Drucken: Papierformat A4, Skalierung „Tatsächliche Größe“ oder 100 %. Für den privaten Gebrauch zu Hause und in der Schule. © VrilyaSS</footer>
+</div>
+<div id="gross" role="dialog" aria-modal="true" aria-label="Blatt groß ansehen">
+  <div class="leiste"><span class="titel"></span><button class="btn" data-z="-1">← Zurück</button><button class="btn" data-z="1">Weiter →</button><a class="btn voll" id="gLaden">⬇ PDF laden</a><a class="btn" id="gDruck" target="_blank" rel="noopener">🖨 Öffnen und drucken</a><button class="btn" data-z="x">✕ Schließen</button></div>
+  <div class="flaeche"><img alt=""></div>
+</div>
+<script>
+const BASIS = 'https://vrilyassluxion.github.io/Kinder-Lerntafeln/mathe/';
+const DATEN = [{"key": "poster", "pdf": "M1_Zahlen-Poster.pdf", "mb": 0.2, "blaetter": [["poster-01", "Zahlen 0 bis 20"], ["poster-02", "Zahlwörter und Zahlenstrahl"]]}, {"key": "zahlen", "pdf": "M2_Zahlen_0-10.pdf", "mb": 0.9, "blaetter": [["zahlen-01", "Die Zahl 0 (null)"], ["zahlen-02", "Die Zahl 1 (eins)"], ["zahlen-03", "Die Zahl 2 (zwei)"], ["zahlen-04", "Die Zahl 3 (drei)"], ["zahlen-05", "Die Zahl 4 (vier)"], ["zahlen-06", "Die Zahl 5 (fünf)"], ["zahlen-07", "Die Zahl 6 (sechs)"], ["zahlen-08", "Die Zahl 7 (sieben)"], ["zahlen-09", "Die Zahl 8 (acht)"], ["zahlen-10", "Die Zahl 9 (neun)"], ["zahlen-11", "Die Zahl 10 (zehn)"]]}, {"key": "haeuser", "pdf": "M3_Zahlenhaeuser.pdf", "mb": 0.3, "blaetter": [["haeuser-01", "Zahlenhaus 2"], ["haeuser-02", "Zahlenhaus 3"], ["haeuser-03", "Zahlenhaus 4"], ["haeuser-04", "Zahlenhaus 5"], ["haeuser-05", "Zahlenhaus 6"], ["haeuser-06", "Zahlenhaus 7"], ["haeuser-07", "Zahlenhaus 8"], ["haeuser-08", "Zahlenhaus 9"], ["haeuser-09", "Zahlenhaus 10"], ["haeuser-10", "Verliebte Zahlen"]]}, {"key": "rechnen", "pdf": "M4_Plus_Minus_bis_10.pdf", "mb": 0.9, "blaetter": [["rechnen-01", "Plus bis 5 · Blatt 1"], ["rechnen-02", "Plus bis 6 · Blatt 2"], ["rechnen-03", "Plus bis 7 · Blatt 3"], ["rechnen-04", "Plus bis 8 · Blatt 4"], ["rechnen-05", "Plus bis 10 · Blatt 5"], ["rechnen-06", "Minus bis 5 · Blatt 1"], ["rechnen-07", "Minus bis 6 · Blatt 2"], ["rechnen-08", "Minus bis 7 · Blatt 3"], ["rechnen-09", "Minus bis 8 · Blatt 4"], ["rechnen-10", "Minus bis 10 · Blatt 5"]]}, {"key": "vergleichen", "pdf": "M5_Groesser_Kleiner.pdf", "mb": 0.7, "blaetter": [["vergleichen-01", "Größer, kleiner, gleich (Bilder)"], ["vergleichen-02", "Größer, kleiner, gleich bis 20"]]}];
+const INFO = {
+  poster: ['🔢 Zahlen-Poster', 'Die Zahlen 0 bis 20 mit Punkten, dazu die Zahlwörter und der Zahlenstrahl.'],
+  zahlen: ['🍎 Zahlen 0–10', 'Für jede Zahl ein Blatt: Bilder zum Zählen, Zehnerfeld, Würfel, Striche und die Zahl zum Nachspuren.'],
+  haeuser: ['🏠 Zahlenhäuser', 'Zahlenhäuser von 2 bis 10 mit roten und blauen Punkten, dazu die verliebten Zahlen (zusammen 10).'],
+  rechnen: ['➕ Plus und Minus bis 10', 'Übungsblätter mit Bildern zum Ausfüllen, von leicht bis schwer. Die Lösungen stehen klein auf dem Kopf unten.'],
+  vergleichen: ['🐊 Größer, kleiner, gleich', 'Das Krokodil frisst immer die größere Zahl: einmal mit Bildern, einmal mit Zahlen bis 20.']
+};
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const $ = s => document.querySelector(s), zahl = x => String(x).replace('.', ',');
+const anz = n => n === 1 ? '1 Blatt' : n + ' Blätter', ERST = 14;
+const ALLE = DATEN.flatMap(g => g.blaetter.map(b => ({ n: b[0], t: b[1] })));
+$('#alles').innerHTML = `<a class="btn voll" href="${BASIS}pdf/0_ALLES_Mathe_35_Blaetter.pdf" download>⬇ Alles in einer PDF<small>35 Blätter, ca. 2,2 MB</small></a><a class="btn" href="${BASIS}sw/0_ALLES_Mathe_35_Blaetter_SW.pdf" download>⬇ Alles in Schwarz-Weiß<small>35 Blätter, spart Druckerfarbe</small></a>
+  <a class="btn" href="https://github.com/VrilyaSSLuxion/Kinder-Lerntafeln/tree/main/mathe" target="_blank" rel="noopener">💾 Alle Dateien auf GitHub<small>PDFs und Bilder</small></a>`;
+let start = 0;
+DATEN.forEach(g => {
+  const [name, text] = INFO[g.key], n = g.blaetter.length, off = start; start += n;
+  const mitte = n > 3 ? [0, Math.floor(n / 2), n - 1] : g.blaetter.map((_, i) => i);
+  const mb = `${g.mb < 0.1 ? 'unter 0,1' : 'ca. ' + zahl(g.mb)} MB`;
+  $('#karten').insertAdjacentHTML('beforeend', `<article class="karte"><button class="bild" data-zu="${g.key}" aria-label="${esc(name)}: Blätter ansehen">${mitte.map(i => `<img src="${BASIS}bilder/klein/${g.blaetter[i][0]}.webp" alt="" width="340" height="481">`).join('')}</button>
+    <div class="txt"><h3>${name}</h3><span class="anz">${anz(n)} · ${mb}</span><p>${text}</p><div class="btns"><a class="btn voll" href="${BASIS}pdf/${g.pdf}" download>⬇ PDF bunt</a><a class="btn" href="${BASIS}sw/${g.pdf.replace('.pdf', '_SW.pdf')}" download>⬇ Schwarz-Weiß</a><button class="btn" data-zu="${g.key}">👁 Ansehen</button></div></div></article>`);
+  $('#gruppen').insertAdjacentHTML('beforeend', `<section class="gruppe" id="${g.key}"><div class="gkopf"><h2>${name}</h2><span>${anz(n)}</span></div><div class="blaetter">${g.blaetter.map((b, i) => `<div class="blatt"${i >= ERST && n > 30 ? ' hidden' : ''}><button data-i="${off + i}" aria-label="${esc(b[1])} groß ansehen"><img loading="lazy" src="${BASIS}bilder/klein/${b[0]}.webp" alt="" width="340" height="481"></button><div><b>${g.key === 'saetze' ? (i + 1) + '. ' : ''}${esc(b[1])}</b><a href="${BASIS}einzeln/${b[0]}.pdf" download>⬇ PDF</a></div></div>`).join('')}</div>${n > 30 ? `<button class="btn mehr">Alle ${n} zeigen</button>` : ''}</section>`);
+});
+let akt = 0, vorher = null;
+function zeige(i) {
+  akt = (i + ALLE.length) % ALLE.length; const b = ALLE[akt], pdf = `${BASIS}einzeln/${b.n}.pdf`;
+  $('#gross img').src = `${BASIS}bilder/gross/${b.n}.webp`; $('#gross img').alt = b.t;
+  $('#gross .titel').textContent = `${b.t} (${akt + 1} von ${ALLE.length})`;
+  $('#gLaden').href = pdf; $('#gLaden').setAttribute('download', ''); $('#gDruck').href = pdf;
+}
+function zu() { $('#gross').classList.remove('an'); document.body.style.overflow = ''; if (vorher) vorher.focus(); }
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); 
+  if (!t) { if (e.target.classList.contains('flaeche')) zu(); return; }
+  if (t.dataset.zu) document.getElementById(t.dataset.zu).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+  else if (t.dataset.i) { vorher = t; zeige(+t.dataset.i); $('#gross').classList.add('an'); document.body.style.overflow = 'hidden'; $('#gross [data-z="x"]').focus(); }
+  else if (t.dataset.z === 'x') zu();
+  else if (t.dataset.z) zeige(akt + +t.dataset.z);
+  else if (t.classList.contains('mehr')) { t.previousElementSibling.querySelectorAll('[hidden]').forEach(x => x.hidden = false); t.remove(); }
+});
+document.addEventListener('keydown', e => { if (!$('#gross').classList.contains('an')) return; if (e.key === 'Escape') zu(); if (e.key === 'ArrowRight') zeige(akt + 1); if (e.key === 'ArrowLeft') zeige(akt - 1); });
+</script>
+<script src="../../nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Windows Tools · VrilyaSS</title>
+<meta name="description" content="Programme und Web-Apps von VrilyaSS für Windows und Handy – z. B. AAACHILM, die Smartphone-App-Übersicht.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='4' width='11' height='11' rx='2' fill='%23f6c453'/%3E%3Crect x='17' y='4' width='11' height='11' rx='2' fill='%23d65ac9'/%3E%3Crect x='4' y='17' width='11' height='11' rx='2' fill='%23d65ac9'/%3E%3Crect x='17' y='17' width='11' height='11' rx='2' fill='%23f6c453'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!--
+  Windows Tools (neu 07.12.2026): eigene Seite neben „Trading Tools“ für Programme und Web-Apps,
+  die nichts mit Trading zu tun haben. Einträge stehen unten in TOOLS (ein Objekt je Programm).
+  Gleicher Stil wie tools/index.html; Sprache DE/EN/AR über die gemeinsame Reiter-Leiste (nav.js, Ereignis „sitelang“).
+-->
+<style>
+  :root{
+    --bg:#0c0610; --panel:#160b1b; --panel2:#1c0f24; --line:#2a1b33; --line2:#3a2747;
+    --text:#f4eef8; --muted:#a397ae; --dim:#6f6479;
+    --pink:#d65ac9; --violet:#a35bd6; --teal:#3fd6c3; --green:#33d39a; --gold:#f6b860; --gold2:#f6c453;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:14px;line-height:1.5;
+    padding:18px 16px 80px;-webkit-font-smoothing:antialiased;min-height:100vh;
+    background-image:radial-gradient(ellipse 80% 50% at 30% 0%,rgba(120,40,110,.18),transparent 70%)}
+  a{color:inherit}
+  button{font-family:inherit;cursor:pointer}
+  .page{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+  .apptabs{display:flex;gap:4px;padding:4px;border:1px solid var(--line2);border-radius:12px;background:#140a18;width:max-content;max-width:100%;overflow-x:auto}
+  .apptabs>*{padding:7px 16px;border-radius:9px;font-weight:800;font-size:14px;color:#cbb8d8;text-decoration:none;letter-spacing:.02em;white-space:nowrap}
+  .apptabs>.on{background:var(--gold2);color:#160b1b}
+  .apptabs>a:hover{background:#2a1a33;color:#fff}
+  .hero h1{font-size:30px;font-weight:800;letter-spacing:-.01em;line-height:1.15}
+  .hero h1 span{color:var(--gold2)}
+  .hero p{color:var(--muted);margin-top:6px;max-width:700px}
+  .hero{margin-bottom:26px}   /* 07.12.2026: mehr Abstand zwischen Untertitel und Karten */
+  .back{margin-bottom:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+  .card{display:flex;flex-direction:column;border:1.5px solid rgba(255,255,255,.75);border-radius:14px;background:var(--panel);overflow:hidden;text-decoration:none;transition:border-color .15s,transform .15s;text-align:left;color:var(--text);padding:0}
+  .card:hover{border-color:var(--gold2);transform:translateY(-2px)}
+  .thumb{aspect-ratio:16/9;background:#0a050d center top/cover no-repeat;border-bottom:1px solid var(--line)}
+  .card-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .card-body h3{font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px}
+  .card-body h3 img{width:28px;height:28px}
+  .card-body p{color:var(--muted);font-size:13px;flex:1}
+  .meta{display:flex;gap:6px;flex-wrap:wrap}
+  .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;border:1px solid var(--line2);color:#cbb8d8;white-space:nowrap}
+  .badge.ok{border-color:rgba(51,211,154,.6);color:var(--green)}
+  .badge.plat{background:var(--panel2)}
+  .back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;font-weight:700;border:0;background:none;font-size:14px}
+  .back:hover{color:var(--gold2)}
+  .detail{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
+  .detail h1{font-size:28px;font-weight:800;line-height:1.2;display:flex;align-items:center;gap:12px}
+  h1 img{width:54px;height:54px;flex:none}
+  h1{display:flex;align-items:center;gap:12px;font-size:28px;font-weight:800;line-height:1.2}
+  .sub{color:var(--muted);margin-top:4px}
+  .col{display:flex;flex-direction:column;gap:14px}
+  .box{border:1px solid var(--line2);border-radius:14px;background:var(--panel);padding:16px 18px}
+  .box h2{font-size:15px;font-weight:800;color:var(--gold2);margin-bottom:10px;letter-spacing:.02em}
+  .gallery .main{width:100%;aspect-ratio:16/10;border-radius:12px;border:1px solid var(--line2);background:#0a050d center top/contain no-repeat;cursor:zoom-in;display:block}
+  .gallery .cap{color:var(--muted);font-size:13px;margin:8px 2px 10px}
+  .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px}
+  .thumbs button{height:52px;border-radius:8px;border:2px solid var(--line2);background:#0a050d center top/cover no-repeat;padding:0}
+  .thumbs button.on{border-color:var(--gold2)}
+  .desc p{margin-bottom:10px}
+  ul.feat{list-style:none;display:flex;flex-direction:column;gap:7px}
+  ul.feat li{padding-left:20px;position:relative}
+  ul.feat li::before{content:"";position:absolute;left:3px;top:8px;width:7px;height:7px;border-radius:2px;background:var(--pink)}
+  .facts{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13.5px}
+  .facts dt{color:var(--muted)} .facts dd{font-weight:700}
+  .actions{display:flex;flex-direction:column;gap:8px}
+  .btn{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:11px;text-decoration:none;font-weight:800;border:1.5px solid rgba(255,255,255,.75);background:var(--panel2)}
+  .btn:hover{border-color:var(--gold2)}
+  .btn.primary{background:linear-gradient(135deg,#8a3fb8,#b34fae);color:#fff}
+  .btn small{font-weight:600;opacity:.8}
+  .hint{border-left:3px solid var(--gold);padding:10px 12px;background:rgba(246,184,96,.07);border-radius:0 10px 10px 0;color:#e9dcc6;font-size:13px}
+  .ver{position:relative;padding-left:18px;border-left:2px solid var(--line2)}
+  .ver::before{content:"";position:absolute;left:-6px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--gold2)}
+  .ver h3{font-size:14px;font-weight:800} .ver h3 span{color:var(--muted);font-weight:600;margin-left:6px}
+  .ver ul{margin:6px 0 0 16px;color:#d9cfe2;font-size:13px}
+  .lightbox{position:fixed;inset:0;background:rgba(5,2,8,.92);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50;cursor:zoom-out}
+  .lightbox img{max-width:100%;max-height:100%;border-radius:8px}
+  .hidden{display:none!important}
+  footer{color:var(--dim);font-size:12.5px;border-top:1px solid var(--line);padding-top:14px}
+  /* 07.12.2026b: deutlichere Rahmen, Name im Rahmen, Zurück-Knopf deutlich, mehr Abstand */
+  .card{border:3px solid #fff}
+  .thumb{border-bottom:2px solid #fff}
+  .card-body h3{align-self:flex-start;border:2px solid var(--gold2);border-radius:9px;padding:3px 11px;background:rgba(246,196,83,.08)}
+  .grid{gap:18px}
+  .box{border:2px solid rgba(255,255,255,.8)}
+  .back{align-self:flex-start;display:inline-flex;border:2px solid var(--gold2);border-radius:10px;padding:6px 14px;color:var(--gold2);background:rgba(246,196,83,.08);font-weight:800;margin-bottom:18px}
+  .back:hover{background:var(--gold2);color:#160b1b}
+  .sub{margin-bottom:22px}
+  .detail{gap:22px}
+  [dir=rtl] .ver{padding-left:0;padding-right:18px;border-left:0;border-right:2px solid var(--line2)}
+  @media (max-width:860px){ .detail{grid-template-columns:1fr} }
+  @media (max-width:520px){ .apptabs{flex-wrap:wrap;width:auto} .hero h1{font-size:24px} .detail h1{font-size:22px} .grid{grid-template-columns:1fr} }
+  /* 08.12.2026 Vorschau: Bild nur im weißen Kasten, rundherum dunkler Rand (wie vom Nutzer markiert) */
+  .thumb{margin:10px;border:2px solid #fff;border-radius:8px;background-color:#0a050d}
+  .thumb{border-bottom:2px solid #fff}
+  .card-body{border-top:2px solid #fff}
+</style>
+<link rel="stylesheet" href="../nav.css">
+</head>
+<body>
+<div class="page">
+  <nav class="apptabs" id="siteNav" data-page="windows-tools"></nav>
+  <main id="app"></main>
+  <footer id="foot"></footer>
+</div>
+<div class="lightbox hidden" id="lightbox"><img alt=""></div>
+<script src="../nav.js"></script>
+<script>
+/* Einträge der Seite Windows Tools. Texte je Sprache: [Deutsch, Englisch, Arabisch]. Neueste Programme zuerst. */
+var TOOLS = [
+  /* signal-bot */
+  {
+    "id": "signal-bot",
+    "name": "Signal-Bot",
+    "title": [
+      "Signal-Bot – YouTube-Signale lesen und auf Demo handeln",
+      "Signal-Bot – read YouTube signals and trade them on demo",
+      "Signal-Bot – قراءة إشارات يوتيوب والتداول على حساب تجريبي"
+    ],
+    "icon": "img/signal-bot/logo.svg",
+    "full": "Windows-Programm (Python) · V4.6",
+    "short": [
+      "Beobachtet viele YouTube-Signal-Streams gleichzeitig, liest Einstieg, Stop-Loss und Ziele aus dem Bild und handelt sie auf Wunsch in MetaTrader 5 – nur auf einem Demo-Konto.",
+      "Watches many YouTube signal streams at once, reads entry, stop-loss and targets from the picture and trades them in MetaTrader 5 if you want – demo accounts only.",
+      "يراقب عدة بثوث إشارات على يوتيوب ويقرأ الدخول ووقف الخسارة والأهداف، ويتداولها اختياريًا في ميتاتريدر 5 على حساب تجريبي فقط."
+    ],
+    "platform": [
+      "Windows 10 / 11",
+      "Windows 10 / 11",
+      "ويندوز 10 / 11"
+    ],
+    "badges": [
+      [
+        "Kostenlos",
+        "Free",
+        "مجاني",
+        "ok"
+      ],
+      [
+        "Nur Demo",
+        "Demo only",
+        "تجريبي فقط",
+        ""
+      ],
+      [
+        "MetaTrader 5",
+        "MetaTrader 5",
+        "MetaTrader 5",
+        ""
+      ]
+    ],
+    "description": [
+      [
+        "Der Bot öffnet die Livestreams unsichtbar im Hintergrund und liest mit Texterkennung, was im Chart steht: Long oder Short, Einstieg, Stop-Loss und die Ziele TP1 bis TP3.",
+        "Jedes neue Signal erscheint im Bedienfenster, mit Screenshot. Sind die Demo-Trades eingeschaltet, handelt er es in MetaTrader 5 mit festem Risiko. Ein Konto, das kein Demo-Konto ist, verweigert er.",
+        "Er misst jeden Stream mit, damit man sieht, welche Signale wirklich etwas taugen. Viele tun es nicht."
+      ],
+      [
+        "The bot opens the livestreams invisibly in the background and uses text recognition to read the chart: long or short, entry, stop-loss and targets TP1 to TP3.",
+        "Every new signal appears in the control window, with a screenshot. If demo trades are switched on, it trades it in MetaTrader 5 with a fixed risk. It refuses any account that is not a demo account.",
+        "It measures every stream, so you can see which signals are actually any good. Many are not. German interface."
+      ],
+      [
+        "يفتح البوت البثوث في الخلفية ويقرأ الاتجاه والدخول ووقف الخسارة والأهداف من الصورة.",
+        "تظهر كل إشارة جديدة مع لقطة شاشة، ويرفض أي حساب غير تجريبي.",
+        "يقيس نتائج كل بث. الواجهة بالألمانية."
+      ]
+    ],
+    "features": [
+      [
+        "Bitcoin, Ethereum, XRP, Solana, ADA, Dogecoin und Gold",
+        "Mehrere Ziele: Position auf TP1, TP2 und TP3 verteilt, fester Verlust beim Stop-Loss",
+        "Prüft, ob ein Stream wirklich live ist",
+        "Spreadfilter, Handelszeiten, Limit-Orders, Historie je Tag, Woche und Monat",
+        "Neuer Livestream eines Kanals wird selbst gefunden, Aufzeichnungen werden nicht gehandelt"
+      ],
+      [
+        "Bitcoin, Ethereum, XRP, Solana, ADA, Dogecoin and gold",
+        "Several targets: position split across TP1, TP2 and TP3, fixed loss at the stop-loss",
+        "Checks whether a stream is really live",
+        "Spread filter, trading hours, limit orders, history by day, week and month",
+        "Finds a channel's new livestream by itself, recordings are not traded"
+      ],
+      [
+        "بيتكوين وإيثريوم وXRP وسولانا وADA ودوجكوين والذهب",
+        "تقسيم الصفقة على TP1 وTP2 وTP3",
+        "يتحقق من أن البث مباشر فعلًا",
+        "فلتر السبريد وأوقات التداول وسجل النتائج",
+        "يجد البث الجديد للقناة تلقائيًا ولا يتداول التسجيلات"
+      ]
+    ],
+    "images": [
+      [
+        "img/signal-bot/bedienfenster-v46.png",
+        "Das Bedienfenster mit Märkten, Livestreams und Trades",
+        "The control window with markets, livestreams and trades",
+        "نافذة التحكم"
+      ]
+    ],
+    "facts": [
+      [
+        "Version",
+        "V4.6"
+      ],
+      [
+        "Datum|Date|التاريخ",
+        "01.01.2027"
+      ],
+      [
+        "Sprache|Language|اللغة",
+        "Python"
+      ],
+      [
+        "Braucht|Needs|يحتاج",
+        "Python 3.14, Edge, MetaTrader 5"
+      ]
+    ],
+    "links": [
+      [
+        "https://github.com/VrilyaSSLuxion/signal-bot/archive/refs/tags/V4.6.zip",
+        "Programm herunterladen (ZIP)",
+        "Download program (ZIP)",
+        "تنزيل البرنامج",
+        "V4.6 · Windows",
+        "V4.6 · Windows",
+        "V4.6",
+        "primary"
+      ],
+      [
+        "https://github.com/VrilyaSSLuxion/signal-bot",
+        "Anleitung & Quellcode",
+        "Instructions & source code",
+        "التعليمات والكود",
+        "GitHub",
+        "GitHub",
+        "GitHub",
+        ""
+      ]
+    ],
+    "hint": [
+      "ZIP entpacken und die drei Schritte aus der README ausführen (Python wird gebraucht). Keine Anlageberatung, ohne Gewähr. Die Signale stammen von den jeweiligen Kanälen, das Programm gehört zu keinem davon.",
+      "Unpack the ZIP and follow the three steps in the README (Python required). No investment advice, no warranty. The signals come from the respective channels; the program is not affiliated with any of them.",
+      "فك ضغط الملف واتبع خطوات README. ليست نصيحة استثمارية."
+    ],
+    "versions": [
+      [
+        "V4.6",
+        "01.01.2027",
+        [
+          "Meldungen lassen sich mit einem X wegklicken",
+          "Notifications can be closed with an X",
+          "يمكن إغلاق الإشعارات بزر X"
+        ]
+      ],
+      [
+        "V4.5",
+        "01.01.2027",
+        [
+          "Gesamtübersicht aller Streams, Spalte für die Martingale-Stufe, Leser für Dreiecke und Punkte",
+          "Overall view of all streams, column for the martingale step, reads triangles and dots",
+          "نظرة عامة على كل البثوث وعمود مرحلة المارتينجال"
+        ]
+      ],
+      [
+        "V4.4",
+        "01.01.2027",
+        [
+          "Prüft vor jedem Signal, ob der Stream live ist, findet neue Links selbst",
+          "Checks before every signal that the stream is live, finds new links by itself",
+          "يتحقق من البث المباشر قبل كل إشارة"
+        ]
+      ],
+      [
+        "V4",
+        "01.01.2027",
+        [
+          "Signale auf Knopfdruck in MetaTrader 5 übertragen, mehrere Trades je Stream, neuer Stil",
+          "Send signals to MetaTrader 5 with one click, several trades per stream, new look",
+          "نقل الإشارات إلى ميتاتريدر 5 بنقرة واحدة"
+        ]
+      ],
+      [
+        "V3.1",
+        "28.12.2026",
+        [
+          "Fehlerbehebung: Anzeige bei mehreren Zielen, Ziel direkt am Einstieg wird übersprungen",
+          "Fixes: result display with several targets, target right at the entry is skipped",
+          "إصلاحات"
+        ]
+      ],
+      [
+        "V3",
+        "27.12.2026",
+        [
+          "Mehrere Ziele, Live-Prüfung, Screenshots, Spreadfilter automatisch",
+          "Several targets, live check, screenshots, automatic spread filter",
+          "أهداف متعددة ولقطات شاشة"
+        ]
+      ],
+      [
+        "V2",
+        "27.12.2026",
+        [
+          "Festes Risiko in USD, Historie, Handelszeiten, Limit-Orders",
+          "Fixed risk in USD, history, trading hours, limit orders",
+          "مخاطرة ثابتة وسجل النتائج"
+        ]
+      ],
+      [
+        "V1",
+        "27.12.2026",
+        [
+          "Erste gesicherte Version",
+          "First saved version",
+          "الإصدار الأول"
+        ]
+      ]
+    ]
+  },
+  /* signal-bot ende */
+  {
+    id: 'argos-abo-waechter',
+    name: 'Argos Abo-Wächter',
+    title: ['Argos Abo-Wächter – Abos, Kosten und Fristen im Blick', 'Argos Subscription Guard – subscriptions, costs and deadlines at a glance', 'Argos – مراقب الاشتراكات'],
+    icon: 'img/argos-abo-waechter/logo.svg',
+    full: 'Abos · Rechnungen · Geräte · Ordnung · Schutz',
+    short: ['Alle Abos mit Preis, Verlängerung und Kündigungsfrist, dazu Geräte und To-dos – verschlüsselt auf dem eigenen PC, damit keine Frist verpasst wird.',
+            'All subscriptions with price, renewal and cancellation deadline, plus devices and to-dos – encrypted on your own PC, so no deadline is missed.',
+            'كل الاشتراكات مع السعر والتجديد وموعد الإلغاء – مشفرة على جهازك.'],
+    platform: ['Windows 10 / 11 · Web-App', 'Windows 10 / 11 · Web app', 'ويندوز · تطبيق ويب'],
+    badges: [['Kostenlos', 'Free', 'مجاني', 'ok'], ['Verschlüsselt', 'Encrypted', 'مشفر', ''], ['Open Source', 'Open source', 'مفتوح المصدر', ''], ['DE / EN', 'DE / EN', 'DE / EN', '']],
+    description: [
+      ['Mit der Zeit kommen viele Abos zusammen – Trading-Werkzeuge, Cloud-Speicher, Spiele, Software. Jedes verlängert sich an einem anderen Tag und wird über ein anderes Konto bezahlt. Der Argos Abo-Wächter sammelt alles an einem Ort.',
+       'Der Name: Argos ist der hundertäugige Wächter der griechischen Sage – und A·R·G·O·S steht für Abos · Rechnungen · Geräte · Ordnung · Schutz. Gleiches Symbol wie ABEM Vault und ARGOS-Tracker.',
+       'Alle Daten liegen verschlüsselt (AES-GCM) nur auf dem eigenen PC – es gibt keinen Server.'],
+      ['Over time many subscriptions pile up – trading tools, cloud storage, games, software. Each renews on a different day and is paid from a different account. Argos Subscription Guard keeps everything in one place.',
+       'The name: Argos is the hundred-eyed guardian of Greek myth – and A·R·G·O·S stands for Abos (subscriptions) · Rechnungen (bills) · Geräte (devices) · Ordnung (order) · Schutz (protection). Same symbol as ABEM Vault and ARGOS-Tracker.',
+       'All data is stored encrypted (AES-GCM) on your own PC only – there is no server.'],
+      ['تتراكم الاشتراكات مع الوقت. يجمع Argos كل شيء في مكان واحد.', 'Argos هو الحارس ذو المئة عين في الأساطير الإغريقية.', 'كل البيانات مشفرة على جهازك فقط.']
+    ],
+    features: [
+      ['Abos mit Preis, Zahlart, Laufzeit, nächster Verlängerung und Kündigungsfrist · Summen pro Monat und Jahr', 'Erinnerung vor jeder Frist, Geräte-Liste und To-dos', 'Mehrere Profile, Set-Files (lokal, GitHub, Gmail), Import/Export', 'Windows-Programm mit Setup und Web-App fürs Handy', 'Deutsch/Englisch, Schwarz · Gold · Violett, jede neue Funktion abschaltbar'],
+      ['Subscriptions with price, payment method, term, next renewal and cancellation deadline · totals per month and year', 'Reminder before every deadline, device list and to-dos', 'Multiple profiles, set files (local, GitHub, Gmail), import/export', 'Windows program with setup and web app for the phone', 'German/English, black · gold · violet, every new feature can be switched off'],
+      ['الاشتراكات مع السعر والمواعيد', 'تذكير قبل كل موعد', 'ملفات تعريف متعددة', 'برنامج ويندوز وتطبيق ويب', 'الألمانية/الإنجليزية']
+    ],
+    images: [['img/argos-abo-waechter/uebersicht.png', 'Übersicht: monatliche Kosten, Ersparnis durch Kündigungen, Erinnerungen und nächste Zahlungen', 'Overview: monthly cost, savings from cancellations, reminders and upcoming payments', 'نظرة عامة'], ['img/argos-abo-waechter/logo.svg', 'Das Logo', 'The logo', 'الشعار']],
+    facts: [['Version', 'v3'], ['Datum|Date|التاريخ', '07.12.2026'], ['Größe|Size|الحجم', '111 MB'], ['Lizenz|License|الترخيص', 'Open Source (GitHub)']],
+    links: [
+      ['https://github.com/VrilyaSSLuxion/Argos-Abo-Waechter/releases/latest', 'Setup herunterladen (EXE)', 'Download setup (EXE)', 'تنزيل', 'v3 · Windows · 111 MB', 'v3 · Windows · 111 MB', 'v3', 'primary'],
+      ['https://vrilyassluxion.github.io/Argos-Abo-Waechter/', 'Web-App online öffnen', 'Open the web app online', 'افتح التطبيق', 'Browser · Handy', 'Browser · phone', 'المتصفح', ''],
+      ['https://github.com/VrilyaSSLuxion/Argos-Abo-Waechter', 'Quellcode & alle Versionen', 'Source code & all versions', 'الكود وكل الإصدارات', 'GitHub', 'GitHub', 'GitHub', '']
+    ],
+    hint: ['Setup herunterladen und doppelklicken. Zeigt Windows „Der Computer wurde durch Windows geschützt“: „Weitere Informationen“ → „Trotzdem ausführen“. Deine Abos bleiben nur auf deinem PC.', 'Download the setup and double-click. If Windows shows “Windows protected your PC”: “More info” → “Run anyway”. Your subscriptions stay on your PC only.', 'نزّل الملف وانقر عليه مرتين.'],
+    versions: [
+      ['v3', '07.12.2026', ['Neues Logo wie ABEM Vault / ARGOS-Tracker, Seite „Über Argos Abo-Wächter“, Logos ▾, Reiter „Änderungen“', 'New logo like ABEM Vault / ARGOS-Tracker, “About” page, Logos ▾, “Changes” tab', 'الإصدار 3']],
+      ['v2', '02.12.2026', ['Windows-Programm mit Setup, mehrere Profile, Set-Files, Standardeinstellungen zurücksetzen', 'Windows program with setup, multiple profiles, set files, reset to defaults', 'الإصدار 2']],
+      ['v1', '02.12.2026', ['Erste Version: Web-App mit Abos, Geräten, To-dos, verschlüsselt, DE/EN', 'First version: web app with subscriptions, devices, to-dos, encrypted, DE/EN', 'الإصدار 1']]
+    ]
+  },
+  {
+    id: 'argos-tracker',
+    name: 'ARGOS-Tracker',
+    title: ['ARGOS-Tracker – Frühwarnsystem für Investitions-Signale', 'ARGOS-Tracker – early warning for investment signals', 'ARGOS-Tracker – نظام إنذار مبكر'],
+    icon: '../img/projekte/argos.png',
+    full: 'Augur · Radar · Gold · Omen · Signal',
+    short: ['Prüft alle paar Minuten SEC-Pflichtmeldungen, deutsche Ad-hoc-Mitteilungen und News zu deiner Watchlist und meldet sich, bevor die großen Medien berichten.',
+            'Checks SEC filings, German ad hoc announcements and news for your watchlist every few minutes and alerts you before the big media report.',
+            'يفحص إفصاحات SEC والأخبار لقائمة المراقبة وينبّهك مبكرًا.'],
+    platform: ['Windows 10 / 11', 'Windows 10 / 11', 'ويندوز 10 / 11'],
+    badges: [['Kostenlos', 'Free', 'مجاني', 'ok'], ['Open Source', 'Open source', 'مفتوح المصدر', ''], ['Keine Anlageberatung', 'Not financial advice', 'ليست نصيحة استثمارية', '']],
+    description: [
+      ['Frühwarnsystem für öffentliche Investitions-Signale: prüft alle paar Minuten SEC-Pflichtmeldungen, deutsche Ad-hoc-Mitteilungen und News zu einer eigenen Watchlist und meldet sich, bevor die großen Medien berichten.',
+       'Mit Alarmton, Leiste über der Taskleiste und optional Telegram, ntfy oder E-Mail; jeder Hinweis einfach erklärt (Aktie, ISIN, wo kaufen, Chart). Keine Anlageberatung.'],
+      ['Early warning system for public investment signals: checks SEC filings, German ad hoc announcements and news for your own watchlist every few minutes and alerts you before the big media report.',
+       'With alarm sound, a bar above the taskbar and optional Telegram, ntfy or e-mail; every hint explained simply (stock, ISIN, where to buy, chart). Not financial advice.'],
+      ['نظام إنذار مبكر لإشارات الاستثمار العامة (SEC، الإفصاحات، الأخبار) مع تنبيه وشريط فوق شريط المهام.']
+    ],
+    features: [
+      ['SEC-Meldungen, Ad-hoc-Mitteilungen und News zu einer eigenen Watchlist', 'Alarmton und Leiste über der Taskleiste', 'Optional Telegram, ntfy oder E-Mail', 'Jeder Hinweis einfach erklärt: Aktie, ISIN, wo kaufen, Chart'],
+      ['SEC filings, ad hoc announcements and news for your own watchlist', 'Alarm sound and a bar above the taskbar', 'Optional Telegram, ntfy or e-mail', 'Every hint explained simply: stock, ISIN, where to buy, chart'],
+      ['إفصاحات SEC والأخبار لقائمة المراقبة', 'تنبيه صوتي وشريط فوق شريط المهام', 'تيليجرام أو ntfy أو بريد اختياريًا', 'شرح بسيط لكل تنبيه']
+    ],
+    images: [['../img/projekte/argos.png', 'ARGOS-Tracker', 'ARGOS-Tracker', 'ARGOS-Tracker']],
+    facts: [['Version', 'v14'], ['Datum|Date|التاريخ', '14.12.2026'], ['Größe|Size|الحجم', '79 MB'], ['Lizenz|License|الترخيص', 'Open Source (GitHub)']],
+    links: [
+      ['https://github.com/VrilyaSSLuxion/ARGOS-Tracker/releases/latest', 'Setup herunterladen (EXE)', 'Download setup (EXE)', 'تنزيل', 'v14 · Windows · 79 MB', 'v14 · Windows · 79 MB', 'v14', 'primary'],
+      ['https://vrilyassluxion.github.io/ARGOS-Tracker/', 'Projektseite öffnen', 'Open project page', 'افتح الصفحة', 'Browser', 'Browser', 'المتصفح', ''],
+      ['https://github.com/VrilyaSSLuxion/ARGOS-Tracker', 'Quellcode & alle Versionen', 'Source code & all versions', 'الكود وكل الإصدارات', 'GitHub · v1–v14', 'GitHub · v1–v14', 'GitHub', '']
+    ],
+    hint: ['Setup herunterladen und doppelklicken. Zeigt Windows „Der Computer wurde durch Windows geschützt“: „Weitere Informationen“ → „Trotzdem ausführen“.', 'Download the setup and double-click. If Windows shows “Windows protected your PC”: “More info” → “Run anyway”.', 'نزّل الإعداد وانقر مرتين.'],
+    versions: [
+      ['v14', '14.12.2026', ['Fenster unter der Leiste werden automatisch darüber geschoben, dazu die Online-Version auf GitHub', 'Windows under the bar are moved above it automatically, plus the online version on GitHub', 'الإصدار الحالي']],
+      ['v13', '07.12.2026', ['Alle früheren Versionen stehen unter Releases auf GitHub', 'All earlier versions are under Releases on GitHub', 'الإصدارات السابقة']]
+    ]
+  },
+  {
+    id: 'aaachilm',
+    name: 'AAACHILM',
+    title: ['AAACHILM – Smartphone-App-Übersicht', 'AAACHILM – Smartphone app overview', 'AAACHILM – نظرة عامة على تطبيقات الهاتف'],
+    icon: 'img/aaachilm/logo.png',
+    full: 'Aegis · Arca · Atlas · Codex · Hermes · Index · Ledger · Mobilis',
+    short: ['Smartphone-App-Übersicht: welche Apps brauche ich wirklich – auf welchem Handy, wie gut laufen sie, wie voll ist der Speicher, welche Abos laufen?',
+            'Smartphone app overview: which apps do I really need – on which phone, how well do they run, how full is the storage, which subscriptions are running?',
+            'نظرة عامة على تطبيقات الهاتف: ما التطبيقات التي أحتاجها فعلًا، على أي هاتف، ومدى جودة عملها، وامتلاء الذاكرة، والاشتراكات الجارية.'],
+    platform: ['Web-App · Windows · Android · iPhone', 'Web app · Windows · Android · iPhone', 'تطبيق ويب · ويندوز · أندرويد · آيفون'],
+    badges: [['Kostenlos', 'Free', 'مجاني', 'ok'], ['Offline', 'Offline', 'بدون إنترنت', ''], ['Open Source', 'Open source', 'مفتوح المصدر', ''], ['DE / EN', 'DE / EN', 'DE / EN', '']],
+    description: [
+      ['Neue Handys werden schnell mit Apps zugemüllt, die man nie benutzt. AAACHILM hält vor dem nächsten Handy fest, was wirklich drauf soll – für jedes Gerät, an einem Ort, auf PC und Handy.',
+       'Läuft im Browser, als einzelne Datei offline per Doppelklick oder auf dem Handy als installierte App. Alle Daten bleiben auf dem eigenen Gerät – es gibt keinen Server.'],
+      ['New phones quickly fill up with apps you never use. AAACHILM records what really belongs on the next phone – for every device, in one place, on PC and phone.',
+       'Runs in the browser, offline as a single file (double-click) or installed as an app on the phone. All data stays on your own device – there is no server.'],
+      ['تمتلئ الهواتف الجديدة بسرعة بتطبيقات لا تُستخدم. يسجّل AAACHILM ما يجب أن يكون فعلًا على الهاتف القادم – لكل جهاز، في مكان واحد، على الكمبيوتر والهاتف.',
+       'يعمل في المتصفح، أو كملف واحد بدون إنترنت، أو كتطبيق مثبت على الهاتف. تبقى كل البيانات على جهازك – لا يوجد خادم.']
+    ],
+    features: [
+      ['Apps-Liste in Reitern mit Status, Kosten, Login-Checkliste und Datenschutz', 'Pro Gerät: installiert, Performance, Speicherbedarf + Warnung bei zu alter Systemversion', 'Geräte-Steckbrief: Chip, RAM inkl. virtuellem RAM, Speicher-Balken, Akku, Laden, IP-Schutz im Klartext, SIM-Karten', 'Abos mit Summen, nächsten Zahlungen, Hinweis beim Öffnen, Erinnerungsplan und Kalender-Datei', 'Export/Import (JSON), CSV und Excel, optional Abgleich über ein privates GitHub-Repo', 'Deutsch/Englisch, 4 Farbwelten, jede Funktion einzeln abschaltbar'],
+      ['App list in tabs with status, cost, login checklist and privacy', 'Per device: installed, performance, storage + warning if the OS version is too old', 'Device spec sheet: chip, RAM incl. virtual RAM, storage bars, battery, charging, IP rating in plain words, SIM cards', 'Subscriptions with totals, upcoming payments, hint on opening, reminder plan and calendar file', 'Export/import (JSON), CSV and Excel, optional sync via a private GitHub repo', 'German/English, 4 colour schemes, every feature can be switched off'],
+      ['قائمة التطبيقات في تبويبات مع الحالة والتكلفة وقائمة تسجيل الدخول والخصوصية', 'لكل جهاز: مثبت، الأداء، المساحة + تحذير عند قِدم إصدار النظام', 'بطاقة الجهاز: المعالج، الذاكرة بما فيها الافتراضية، أشرطة التخزين، البطارية، الشحن، مقاومة الماء، شرائح SIM', 'الاشتراكات مع المجاميع والدفعات القادمة والتذكيرات وملف التقويم', 'تصدير/استيراد JSON و CSV و Excel، ومزامنة اختيارية عبر مستودع GitHub خاص', 'الألمانية/الإنجليزية، 4 أنظمة ألوان، كل ميزة قابلة للإيقاف']
+    ],
+    images: [
+      ['img/aaachilm/apps.png', 'Apps-Liste mit Kennzahlen und Filtern', 'App list with key figures and filters', 'قائمة التطبيقات'],
+      ['img/aaachilm/geraete.png', 'Geräte-Steckbrief mit Speicher, RAM, Software und IP-Schutz', 'Device spec sheet with storage, RAM, software and IP rating', 'بطاقة الجهاز'],
+      ['img/aaachilm/abos.png', 'Abos & Erinnerungen', 'Subscriptions & reminders', 'الاشتراكات والتذكيرات'],
+      ['img/aaachilm/handy-apps.png', 'Auf dem Handy', 'On the phone', 'على الهاتف']
+    ],
+    facts: [['Version', 'v4'], ['Datum|Date|التاريخ', '07.12.2026'], ['Größe|Size|الحجم', '0,4 MB'], ['Lizenz|License|الترخيص', 'Open Source (GitHub)']],
+    links: [
+      ['https://vrilyassluxion.github.io/AAACHILM-Smartphone-App-Uebersicht/', 'App online öffnen', 'Open the app online', 'افتح التطبيق', 'Browser · Handy: „Zum Startbildschirm“', 'Browser · phone: “Add to home screen”', 'المتصفح', 'primary'],
+      ['https://github.com/VrilyaSSLuxion/AAACHILM-Smartphone-App-Uebersicht/releases/download/v4/AAACHILM-v4.html', 'Offline-Datei herunterladen', 'Download offline file', 'تنزيل الملف', 'v4 · HTML · 0,4 MB', 'v4 · HTML · 0.4 MB', 'v4', ''],
+      ['https://github.com/VrilyaSSLuxion/AAACHILM-Smartphone-App-Uebersicht', 'Quellcode & alle Versionen', 'Source code & all versions', 'الكود وكل الإصدارات', 'GitHub', 'GitHub', 'GitHub', '']
+    ],
+    hint: ['Die App startet mit Beispieldaten. Eigene Daten: Einstellungen → Speichern & Sicherung → Importieren.', 'The app starts with example data. Your own data: Settings → Saving & backup → Import.', 'يبدأ التطبيق ببيانات مثال. بياناتك: الإعدادات ← الحفظ ← استيراد.'],
+    versions: [['v4', '07.12.2026', ['Abo-Tabelle: Knöpfe wieder nebeneinander, Spalte breiter', 'Subscription table: buttons side by side again, wider column', 'أزرار جدول الاشتراكات جنبًا إلى جنب']], ['v3', '07.12.2026', ['Geräte: gleich große Kästen, Überschriften im Rahmen, deutlichere Ränder, mehr Abstand', 'Devices: equal-size boxes, framed headings, clearer borders, more spacing', 'تحسين تخطيط الأجهزة']], ['v2', '07.12.2026', ['Abo-Tabelle: Aktions-Knöpfe werden nicht mehr abgeschnitten', 'Subscription table: action buttons are no longer cut off', 'إصلاح عرض أزرار جدول الاشتراكات']], ['v1', '07.12.2026', ['Erste Version: Apps, Geräte, Abos & Erinnerungen, Einstellungen, DE/EN, offline + installierbar', 'First version: apps, devices, subscriptions & reminders, settings, DE/EN, offline + installable', 'الإصدار الأول']]]
+  },
+  {
+    id: 'ticker',
+    name: 'VrilyaSS Ticker',
+    title: ['VrilyaSS Ticker – Bitcoin-Ticker für Windows', 'VrilyaSS Ticker – Bitcoin ticker for Windows', 'VrilyaSS Ticker – شريط بيتكوين لويندوز'],
+    icon: 'img/ticker/logo.png',
+    full: 'Bitcoin-Ticker · Windows-Programm',
+    short: ['Der schwarze Bitcoin-Ticker als eigenes Windows-Programm: Kurs in $ und €, Liquidations-Cluster, Longs/Shorts – jede Spalte einstellbar, immer im Vordergrund.',
+            'The black Bitcoin ticker as its own Windows program: price in $ and €, liquidation clusters, longs/shorts – every column adjustable, always on top.',
+            'شريط بيتكوين الأسود كبرنامج ويندوز مستقل: السعر بالدولار واليورو، مناطق التصفية، المراكز الطويلة/القصيرة – دائمًا في المقدمة.'],
+    platform: ['Windows 10 / 11', 'Windows 10 / 11', 'ويندوز 10 / 11'],
+    badges: [['Kostenlos', 'Free', 'مجاني', 'ok'], ['Download', 'Download', 'تنزيل', ''], ['Immer im Vordergrund', 'Always on top', 'دائمًا في المقدمة', '']],
+    description: [
+      ['Ein schmales Fenster ohne Browser, das auf Wunsch immer über allen anderen Programmen liegt – zum Beispiel über TradingView oder MetaTrader.',
+       'Kurs in Dollar und Euro mit Tick-Pfeil, Veränderung über 4 H / 1 H / 15 M / 5 M und 24 Stunden, die Liquidations-Cluster (stärkste, nächste, fernste, Mitte) und die Longs/Shorts der letzten 24 Stunden.',
+       'Kurs und Kerzen kommen live von Binance. Cluster und Liquidationen liefert das Fear-&-Greed-Programm auf dem PC; läuft es nicht, holt der Ticker sie automatisch von der Website.'],
+      ['A slim window without a browser that can stay on top of all other programs – for example over TradingView or MetaTrader.',
+       'Price in dollars and euros with tick arrow, change over 4 H / 1 H / 15 M / 5 M and 24 hours, the liquidation clusters (strongest, nearest, farthest, middle) and the longs/shorts of the last 24 hours.',
+       'Price and candles come live from Binance. Clusters and liquidations come from the Fear & Greed program on the PC; if it is not running, the ticker fetches them from the website.'],
+      ['نافذة ضيقة بدون متصفح يمكن أن تبقى فوق كل البرامج الأخرى – مثل TradingView أو MetaTrader.',
+       'السعر بالدولار واليورو مع سهم التغير، والتغير على 4 س / 1 س / 15 د / 5 د و24 ساعة، ومناطق التصفية، والمراكز الطويلة/القصيرة.',
+       'السعر والشموع مباشرة من Binance.']
+    ],
+    features: [
+      ['Jede Spalte einzeln einstellbar: Breite, Schriftgrößen, Abstände, Farben, Reihenfolge, an/aus', 'Stile als Set-Dateien speichern, exportieren, laden und weitergeben', 'Immer im Vordergrund, Deckkraft, mit Windows starten', 'Eine einzige EXE, keine Installation'],
+      ['Every column adjustable: width, font sizes, spacing, colours, order, on/off', 'Save, export, load and share styles as set files', 'Always on top, opacity, start with Windows', 'One single EXE, no installation'],
+      ['كل عمود قابل للضبط', 'حفظ الأنماط كملفات إعداد ومشاركتها', 'دائمًا في المقدمة، الشفافية، التشغيل مع ويندوز', 'ملف EXE واحد بدون تثبيت']
+    ],
+    images: [
+      ['img/ticker/ticker.png', 'Der Ticker mit Kurs, Zeitrahmen, Liquidations-Clustern und Longs/Shorts', 'The ticker with price, timeframes, liquidation clusters and longs/shorts', 'الشريط مع السعر ومناطق التصفية'],
+      ['img/ticker/einstellungen.png', 'Einstellungen: Spalten, Regler je Spalte, Set-Dateien und Fenster', 'Settings: columns, sliders per column, set files and window', 'الإعدادات']
+    ],
+    facts: [['Version', 'v1'], ['Datum|Date|التاريخ', '30.10.2026'], ['Größe|Size|الحجم', '105 MB'], ['Lizenz|License|الترخيص', 'GitHub']],
+    links: [
+      ['https://github.com/VrilyaSSLuxion/ticker/releases/download/v1/VrilyaSS-Ticker-1.0.0.exe', 'Ticker herunterladen (EXE)', 'Download ticker (EXE)', 'تنزيل الشريط', 'v1 · Windows · 105 MB', 'v1 · Windows · 105 MB', 'v1', 'primary'],
+      ['https://github.com/VrilyaSSLuxion/ticker/releases/download/v1/INSTALLATION-bitte-lesen.txt', 'Installations-Info', 'Installation info', 'معلومات التثبيت', 'TXT · 3 KB', 'TXT · 3 KB', 'TXT', ''],
+      ['https://github.com/VrilyaSSLuxion/ticker', 'Quellcode & alle Versionen', 'Source code & all versions', 'الكود وكل الإصدارات', 'GitHub', 'GitHub', 'GitHub', '']
+    ],
+    hint: ['EXE herunterladen und doppelklicken – keine Installation. Zeigt Windows „Der Computer wurde durch Windows geschützt“: „Weitere Informationen“ → „Trotzdem ausführen“. Keine Anlageberatung.', 'Download the EXE and double-click – no installation. If Windows shows “Windows protected your PC”: “More info” → “Run anyway”. Not financial advice.', 'نزّل الملف وانقر عليه مرتين – بدون تثبيت. ليست نصيحة استثمارية.'],
+    versions: [['v1', '30.10.2026', ['Erste Version: Ticker als eigenes Windows-Programm, Spalten einstellbar, Set-Dateien, immer im Vordergrund', 'First version: ticker as its own Windows program, adjustable columns, set files, always on top', 'الإصدار الأول']]]
+  }
+,
+  {
+    id: 'wlan-passwoerter',
+    name: 'WLAN-Passwörter',
+    title: ['WLAN-Passwörter – gespeicherte WLANs anzeigen', 'WLAN passwords – show saved Wi-Fi networks', 'كلمات مرور الواي فاي'],
+    icon: 'img/wlan/vorschau.svg',
+    full: 'Windows-Skript (BAT) · V1',
+    short: ['Zeigt alle auf dem eigenen PC gespeicherten WLANs mit Passwort an – per Doppelklick, auf Wunsch als Textdatei auf dem Desktop.', 'Shows all Wi-Fi networks saved on your own PC with their password – one double-click, optionally as a text file on the desktop.', 'يعرض شبكات الواي فاي المحفوظة مع كلمات المرور.'],
+    platform: ['Windows 10 / 11', 'Windows 10 / 11', 'ويندوز 10 / 11'],
+    badges: [['Kostenlos', 'Free', 'مجاني', 'ok'], ['BAT', 'BAT', 'BAT', ''], ['Admin-Abfrage', 'Admin prompt', 'صلاحيات المسؤول', '']],
+    description: [
+      ['Ein kleines Windows-Skript: doppelklicken, Admin-Abfrage mit „Ja“ bestätigen – und es zeigt eine Tabelle aller WLANs, mit denen dieser PC schon verbunden war, samt gespeichertem Passwort.', 'Danach fragt es, ob die Liste als Textdatei auf dem Desktop gespeichert werden soll. Der Dateiname enthält Datum und Uhrzeit, alte Listen werden nie überschrieben.', 'Das Skript selbst enthält keine Passwörter und schickt nichts ins Internet – es liest nur lokal aus. Die gespeicherte Textdatei enthält die Passwörter im Klartext: nicht hochladen oder weitergeben.'],
+      ['A small Windows script: double-click, confirm the admin prompt with “Yes” – and it shows a table of all Wi-Fi networks this PC has connected to, with the saved password.', 'Then it asks whether to save the list as a text file on the desktop. The file name contains date and time; old lists are never overwritten.', 'The script itself contains no passwords and sends nothing to the internet – it only reads locally. The saved text file contains the passwords in plain text: do not upload or share it.'],
+      ['سكربت ويندوز صغير يعرض شبكات الواي فاي المحفوظة على هذا الجهاز مع كلمات المرور.', 'يمكن حفظ القائمة كملف نصي على سطح المكتب.', 'لا يرسل شيئًا إلى الإنترنت.']
+    ],
+    features: [
+      ['Alle gespeicherten WLANs mit Passwort in einer Tabelle', '„-“ = kein Passwort gespeichert (offenes Netz oder Firmen-Anmeldung)', 'Speichern als TXT auf dem Desktop mit Datum und Uhrzeit', 'Automatische Admin-Abfrage, keine Installation'],
+      ['All saved Wi-Fi networks with password in one table', '“-” = no password saved (open network or company login)', 'Save as TXT on the desktop with date and time', 'Automatic admin prompt, no installation'],
+      ['كل الشبكات المحفوظة في جدول', 'الحفظ كملف نصي', 'بدون تثبيت', 'طلب صلاحيات تلقائي']
+    ],
+    images: [
+      ['img/wlan/vorschau.svg', 'Beispielansicht (Beispieldaten, Passwörter verdeckt)', 'Example view (example data, passwords hidden)', 'عرض مثال']
+    ],
+    facts: [['Version', 'V1'], ['Datum|Date|التاريخ', '07.12.2026'], ['Größe|Size|الحجم', '< 10 KB'], ['Lizenz|License|الترخيص', 'GitHub']],
+    links: [
+      ['https://github.com/VrilyaSSLuxion/windows-tools/raw/main/wlan-passwoerter/WLAN-Passwoerter_v1.bat', 'Skript herunterladen (BAT)', 'Download script (BAT)', 'تنزيل السكربت', 'V1 · Windows', 'V1 · Windows', 'V1', 'primary'],
+      ['https://github.com/VrilyaSSLuxion/windows-tools/tree/main/wlan-passwoerter', 'Anleitung & Quellcode', 'Instructions & source code', 'التعليمات والكود', 'GitHub', 'GitHub', 'GitHub', '']
+    ],
+    hint: ['Nur für den eigenen PC. Windows-Warnung „Der Computer wurde durch Windows geschützt“: „Weitere Informationen“ → „Trotzdem ausführen“. Die gespeicherte Textdatei enthält Passwörter im Klartext – nicht weitergeben.', 'Only for your own PC. Windows warning “Windows protected your PC”: “More info” → “Run anyway”. The saved text file contains passwords in plain text – do not share it.', 'لجهازك فقط.'],
+    versions: [['V1', '07.12.2026', ['Erste Version: Anzeige aller WLAN-Passwörter, Speichern als TXT auf dem Desktop, automatische Admin-Abfrage', 'First version: show all Wi-Fi passwords, save as TXT on the desktop, automatic admin prompt', 'الإصدار الأول']]]
+  },
+  {
+    id: 'windows-repair-tool',
+    name: 'Windows Repair Tool',
+    title: ['Windows Repair Tool – Systemdateien reparieren', 'Windows Repair Tool – repair system files', 'أداة إصلاح ويندوز – إصلاح ملفات النظام'],
+    icon: 'img/windows-repair-tool/logo.svg',
+    full: 'Windows-Skript (BAT) · V1',
+    short: ['Repariert beschädigte Windows-Systemdateien per Menü – mit DISM und SFC in der richtigen Reihenfolge, z. B. nach Stromausfall oder Bluescreens.', 'Repairs damaged Windows system files from a menu – DISM and SFC in the right order, e.g. after a power cut or blue screens. German interface.', 'يصلح ملفات نظام ويندوز التالفة عبر قائمة باستخدام DISM و SFC.'],
+    platform: ['Windows 10 / 11', 'Windows 10 / 11', 'ويندوز 10 / 11'],
+    badges: [['Kostenlos', 'Free', 'مجاني', 'ok'], ['BAT', 'BAT', 'BAT', ''], ['DISM + SFC', 'DISM + SFC', 'DISM + SFC', '']],
+    description: [
+      ['Windows bringt zwei Reparaturwerkzeuge mit: DISM repariert den Komponentenspeicher – das Ersatzteillager von Windows –, SFC ersetzt mit diesen Ersatzteilen beschädigte Systemdateien. Das Tool startet beide per Menü, ohne Befehle abzutippen.', 'Modus 1 (empfohlen) führt erst DISM, dann SFC aus – genau in dieser Reihenfolge, weil SFC den Komponentenspeicher als Reparaturquelle braucht. Modus 2 und 3 starten nur SFC oder nur DISM.', 'Vor jedem Scan erklärt das Tool, was passiert und wie lange es dauert, und fragt nach. Am Ende übersetzt es Fehlercodes in verständliche Sätze, zeigt die Logdateien und sagt, ob ein Neustart nötig ist. Es löscht nichts und ändert keine Registry.'],
+      ['Windows has two built-in repair tools: DISM repairs the component store – Windows\' spare-parts store –, SFC uses those parts to replace damaged system files. The tool runs both from a menu, no commands to type.', 'Mode 1 (recommended) runs DISM first, then SFC – in exactly this order, because SFC needs the component store as its repair source. Modes 2 and 3 run only SFC or only DISM.', 'Before each scan it explains what happens and how long it takes, and asks first. At the end it turns error codes into plain sentences, shows the log files and says whether a restart is needed. It deletes nothing and does not touch the registry. The interface is German.'],
+      ['يشغّل DISM ثم SFC لإصلاح ملفات النظام.', 'الوضع 1 الموصى به: DISM أولاً ثم SFC.', 'لا يحذف شيئًا ولا يغيّر السجل.']
+    ],
+    features: [
+      ['Menü mit 3 Modi: DISM + SFC, nur SFC, nur DISM', 'Richtige Reihenfolge: erst DISM, dann SFC', 'Prüft Adminrechte und Windows-Version', 'Verständliche Zusammenfassung mit Fehlercodes und Logs'],
+      ['Menu with 3 modes: DISM + SFC, SFC only, DISM only', 'Right order: DISM first, then SFC', 'Checks admin rights and Windows version', 'Plain summary with error codes and logs'],
+      ['قائمة بثلاثة أوضاع', 'DISM أولاً ثم SFC', 'يتحقق من صلاحيات المسؤول', 'ملخص واضح']
+    ],
+    images: [
+      ['img/windows-repair-tool/vorschau.svg', 'Das Startmenü mit den drei Reparaturmodi', 'The start menu with the three repair modes', 'القائمة الرئيسية']
+    ],
+    facts: [['Version', 'V1'], ['Datum|Date|التاريخ', '11.12.2026'], ['Größe|Size|الحجم', '< 20 KB'], ['Lizenz|License|الترخيص', 'MIT']],
+    links: [
+      ['https://github.com/VrilyaSSLuxion/Windows-Repair-Tool/raw/main/RepairTool.bat', 'Skript herunterladen (BAT)', 'Download script (BAT)', 'تنزيل السكربت', 'V1 · Windows', 'V1 · Windows', 'V1', 'primary'],
+      ['https://github.com/VrilyaSSLuxion/Windows-Repair-Tool', 'Anleitung & Quellcode', 'Instructions & source code', 'التعليمات والكود', 'GitHub', 'GitHub', 'GitHub', '']
+    ],
+    hint: ['Per Rechtsklick „Als Administrator ausführen“ starten. Ein Scan dauert 10–30 Minuten – PC nicht ausschalten. Bei Virenverdacht zuerst einen Malware-Scan machen. Windows-Warnung „Der Computer wurde durch Windows geschützt“: „Weitere Informationen“ → „Trotzdem ausführen“.', 'Start with right-click “Run as administrator”. A scan takes 10–30 minutes – do not switch off the PC. If you suspect malware, run a malware scan first. Windows warning “Windows protected your PC”: “More info” → “Run anyway”.', 'شغّله كمسؤول.'],
+    versions: [['V1', '11.12.2026', ['Erste Version: Menü mit DISM + SFC, nur SFC, nur DISM; Admin- und Versionsprüfung; Auswertung der Fehlercodes', 'First version: menu with DISM + SFC, SFC only, DISM only; admin and version check; error code evaluation', 'الإصدار الأول']]]
+  }
+];
+
+(function () {
+  var L = { de: 0, en: 1, ar: 2 };
+  var T = {
+    title: ['Windows <span>Tools</span>', 'Windows <span>Tools</span>', 'أدوات <span>ويندوز</span>'],
+    sub: ['Programme und Web-Apps für PC und Handy – alles, was nicht direkt mit Trading zu tun hat.', 'Programs and web apps for PC and phone – everything not directly related to trading.', 'برامج وتطبيقات ويب للكمبيوتر والهاتف.'],
+    back: ['← Alle Windows Tools', '← All Windows tools', '← كل الأدوات'],
+    about: ['Was es macht', 'What it does', 'ماذا يفعل'], feat: ['Funktionen', 'Features', 'الميزات'], get: ['Holen', 'Get it', 'احصل عليه'],
+    facts: ['Steckbrief', 'Facts', 'معلومات'], vers: ['Versionen', 'Versions', 'الإصدارات'], plat: ['Plattform', 'Platform', 'المنصة'],
+    foot: ['Alle Programme ohne Gewähr. © VrilyaSS', 'All programs without warranty. © VrilyaSS', 'جميع البرامج بدون ضمان. © VrilyaSS']
+  };
+  var app = document.getElementById('app'), lb = document.getElementById('lightbox');
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var lang = function () { return window.SITE_LANG in L ? window.SITE_LANG : 'en'; };
+  function card(t, i) {
+    return '<a class="card" href="#' + t.id + '"><div class="thumb" style="background-image:url(\'' + t.images[0][0] + '\')"></div><div class="card-body">' +
+      '<h3><img src="' + t.icon + '" alt="">' + esc(t.title ? t.title[i] : t.name) + '</h3><p>' + esc(t.short[i]) + '</p><div class="meta"><span class="badge plat">' + esc(t.platform[i]) + '</span>' +
+      t.badges.map(function (b) { return '<span class="badge ' + b[3] + '">' + esc(b[i]) + '</span>'; }).join('') + '</div></div></a>';
+  }
+  function detail(t, i) {
+    var img = t.images;
+    return '<button class="back" data-back="1">' + T.back[i] + '</button>' +
+      '<div><h1><img src="' + t.icon + '" alt="">' + esc(t.title ? t.title[i] : t.name) + '</h1><p class="sub">' + esc(t.full) + '</p></div>' +
+      '<div class="detail"><div class="col">' +
+      '<div class="box gallery"><a class="main" data-zoom="1" style="background-image:url(\'' + img[0][0] + '\')"></a><div class="cap">' + esc(img[0][i + 1]) + '</div>' +
+      '<div class="thumbs">' + img.map(function (m, k) { return '<button data-img="' + k + '" class="' + (k ? '' : 'on') + '" style="background-image:url(\'' + m[0] + '\')" aria-label="' + esc(m[i + 1]) + '"></button>'; }).join('') + '</div></div>' +
+      '<div class="box desc"><h2>' + T.about[i] + '</h2>' + t.description[i].map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' +
+      '<div class="box"><h2>' + T.feat[i] + '</h2><ul class="feat">' + t.features[i].map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul></div>' +
+      '</div><div class="col">' +
+      '<div class="box"><h2>' + T.get[i] + '</h2><div class="actions">' + t.links.map(function (l) { return '<a class="btn ' + l[7] + '" href="' + l[0] + '" target="_blank" rel="noopener"><span>' + esc(l[1 + i]) + '</span><small>' + esc(l[4 + i]) + '</small></a>'; }).join('') + '</div></div>' +
+      '<div class="hint">' + esc(t.hint[i]) + '</div>' +
+      '<div class="box"><h2>' + T.facts[i] + '</h2><dl class="facts"><dt>' + T.plat[i] + '</dt><dd>' + esc(t.platform[i]) + '</dd>' + t.facts.map(function (f) { var k = f[0].split('|'); return '<dt>' + esc(k[i] || k[0]) + '</dt><dd>' + esc(f[1]) + '</dd>'; }).join('') + '</dl></div>' +
+      '<div class="box"><h2>' + T.vers[i] + '</h2>' + t.versions.map(function (v) { return '<div class="ver"><h3>' + esc(v[0]) + '<span>' + esc(v[1]) + '</span></h3><ul><li>' + esc(v[2][i]) + '</li></ul></div>'; }).join('') + '</div>' +
+      '</div></div>';
+  }
+  function render() {
+    var l = lang(), i = L[l], id = location.hash.slice(1), t = TOOLS.find(function (x) { return x.id === id; });
+    document.documentElement.lang = l; app.dir = l === 'ar' ? 'rtl' : 'ltr';
+    app.innerHTML = t ? detail(t, i) : '<div class="hero"><h1>' + T.title[i] + '</h1><p>' + T.sub[i] + '</p></div><div class="grid">' + TOOLS.map(function (x) { return card(x, i); }).join('') + '</div>';
+    document.getElementById('foot').textContent = T.foot[i];
+    if (t) {
+      var main = app.querySelector('.main'), cap = app.querySelector('.cap');
+      app.querySelectorAll('[data-img]').forEach(function (b) { b.onclick = function () { var m = t.images[+b.dataset.img]; main.style.backgroundImage = "url('" + m[0] + "')"; cap.textContent = m[i + 1];
+        app.querySelectorAll('[data-img]').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
+      main.onclick = function () { lb.querySelector('img').src = main.style.backgroundImage.slice(5, -2); lb.classList.remove('hidden'); };
+      app.querySelector('[data-back]').onclick = function () { location.hash = ''; };
+    }
+    window.scrollTo(0, 0);
+  }
+  lb.onclick = function () { lb.classList.add('hidden'); };
+  window.addEventListener('hashchange', render);
+  window.addEventListener('sitelang', render);
+  window.PAGE_MANUAL = {
+    de: '<h3>Windows Tools</h3><p>Programme und Web-Apps für PC und Handy. Auf eine Karte klicken für Beschreibung, Bilder, Download und Versionen.</p>',
+    en: '<h3>Windows Tools</h3><p>Programs and web apps for PC and phone. Click a card for description, pictures, download and versions.</p>',
+    ar: '<h3>أدوات ويندوز</h3><p>برامج وتطبيقات ويب. انقر على بطاقة للتفاصيل.</p>'
+  };
+  render();
+})();
+</script>
+</body>
+</html>

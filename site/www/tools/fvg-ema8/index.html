@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FVG + EMA 8 · Indikator + Strategie · VrilyaSS</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../links.css">
+<link rel="stylesheet" href="../../nav.css">
+<style>
+/* 14.12.2026: dunkel, auch wenn links.css nicht geladen wird (z. B. Datei-Vorschau) */
+:root{color-scheme:dark;--bg:#0c0610;--panel:#160b1b;--panel2:#1c0f24;--line:#2a1b33;--line2:#3a2747;--text:#f4eef8;--muted:#a397ae;--dim:#6f6479;--pink:#d65ac9;--gold2:#f6c453}html{background:var(--bg);color:#f4eef8;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+/* ---- FVG + EMA 8 – Übersicht ---- */
+.ov-backs{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+.ov-back{display:inline-block;border:2px solid var(--gold2);color:var(--gold2);font-weight:800;border-radius:10px;padding:6px 14px;text-decoration:none}
+.ov-back:hover{background:var(--gold2);color:#160b1b}
+.ov-head{display:grid;grid-template-columns:1.15fr 1fr;gap:22px;align-items:center;border:3px solid var(--frame,#fff);border-radius:18px;background:var(--panel);padding:20px 22px;margin-top:14px}
+@media (max-width:900px){.ov-head{grid-template-columns:1fr}}
+.ov-head h1{font-size:34px;margin:0 0 8px}.ov-head h1 span{color:var(--gold2)}
+.ov-tags{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.ov-tags span{border:2px solid var(--gold2);border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:800;color:var(--gold2);background:rgba(246,196,83,.07)}
+.ov-head p{color:#d9cfe2;font-size:15px;line-height:1.55}
+.ov-head img{width:100%;border:2px solid #fff;border-radius:12px;cursor:zoom-in;display:block}
+.ov-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ov-btn{display:inline-flex;flex-direction:column;padding:10px 16px;border-radius:12px;text-decoration:none;font-weight:800;border:2px solid var(--gold2);color:var(--gold2)}
+.ov-btn.primary{background:linear-gradient(135deg,#8a3fb8,#b34fae);border-color:#fff;color:#fff}
+.ov-btn small{font-weight:600;opacity:.85;font-size:12px}
+.ov-sec{margin-top:26px}
+.ov-sec>h2{font-size:22px;margin:0 0 12px;display:inline-block;border:2px solid var(--gold2);border-radius:10px;padding:3px 14px;color:var(--gold2)}
+.ov-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.ov-card{border:2px solid var(--frame,#fff);border-radius:14px;background:var(--panel);padding:14px 16px}
+.ov-card h3{font-size:16px;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.ov-card h3 b.n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold2);color:#1a0d14;font-weight:800;flex:none}
+.ov-card p,.ov-card li{color:#d9cfe2;font-size:13.5px;line-height:1.5}
+.ov-card ul{margin:6px 0 0 18px}
+.ov-card svg{width:100%;height:auto;display:block;margin-top:10px;border:1.5px solid var(--line2);border-radius:10px;background:#0d0710}
+table.ov-tf{width:100%;border-collapse:collapse;font-size:14px}
+table.ov-tf th,table.ov-tf td{border:1.5px solid var(--line2);padding:8px 10px;text-align:left}
+table.ov-tf th{background:var(--panel2);color:var(--gold2)}
+table.ov-tf td b{color:#fff}
+.ov-shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.ov-shots figure{margin:0;border:2px solid var(--frame,#fff);border-radius:14px;overflow:hidden;background:var(--panel)}
+.ov-shots img{width:100%;display:block;cursor:zoom-in;border-bottom:2px solid var(--frame,#fff)}
+.ov-shots figcaption{padding:10px 12px;color:#d9cfe2;font-size:13px}
+.ov-shots figcaption b{color:var(--gold2)}
+.ov-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:760px){.ov-stats{grid-template-columns:repeat(2,1fr)}}
+.ov-stats div{border:2px solid var(--line2);border-radius:12px;padding:10px;text-align:center;background:var(--panel)}
+.ov-stats b{display:block;font-size:24px;color:var(--gold2)}.ov-stats small{color:var(--muted)}
+.ov-best{margin-top:12px;border:2px solid var(--gold2);border-radius:12px;padding:12px 14px;background:rgba(246,196,83,.06);color:#d9cfe2}
+.ov-best b.nr{color:var(--gold2);font-size:18px;margin-right:6px}.pos{color:#33d39a}
+.ov-warn{margin-top:10px;font-size:13px;color:var(--muted)}
+.ov-vers{display:flex;flex-direction:column;gap:6px}
+.ov-vers div{display:flex;gap:12px;align-items:baseline;border-bottom:1px dashed var(--line2);padding-bottom:6px;color:#d9cfe2;font-size:13.5px}
+.ov-vers b{min-width:40px;text-align:center;border-radius:7px;background:var(--line2);color:#fff;padding:1px 8px;font-size:12.5px}
+.ov-vers div:first-child b{background:var(--gold2);color:#160b1b}
+#lb{position:fixed;inset:0;background:rgba(5,2,8,.92);display:none;align-items:center;justify-content:center;z-index:99;cursor:zoom-out;padding:20px}
+#lb img{max-width:100%;max-height:100%;border:2px solid #fff;border-radius:10px}
+#lb.on{display:flex}
+.ov-shots img.wide{grid-column:1/-1}
+.ov-note{border-left:4px solid var(--gold2);padding:8px 12px;background:rgba(246,196,83,.06);border-radius:8px;color:#d9cfe2;font-size:13.5px;margin-top:12px}
+.neg{color:#ff7b85}
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="apptabs" id="siteNav" data-page="tools"></nav>
+  <div class="ov-backs"><a class="ov-back" href="../?bereich=tvbacktest#cat-tvbacktest">← Trading Tools · TradingView + Backtests</a></div>
+
+  <section class="ov-head">
+    <div>
+      <h1>📐 FVG + <span>EMA 8</span></h1>
+      <div class="ov-tags"><span>Pine v6</span><span>Indikator + Strategie</span><span>15-Min-FVG</span><span>1-Min-Einstieg</span><span>6 Coins · 2020–2026</span><span>Öffentlich auf GitHub</span></div>
+      <p>Der Indikator zeichnet die <b>Fair Value Gaps aus dem 15-Minuten-Chart</b> in jeden Zeitrahmen – als Box mit gestrichelter 50-%-Linie.
+        Das 15-Min-FVG <b>aktiviert</b> den Setup – der <b>Einstieg kommt im 1-Minuten-Chart</b>: Läuft der Kurs ins FVG, liegt die <b>EMA 8</b> im FVG und schließt eine <b>1-Min-Kerze</b> wieder über (Long) bzw. unter (Short) der EMA 8, kommt das <b>Signal</b>.
+        Einstieg zum Open der nächsten 1-Min-Kerze, Stop-Loss an der FVG-Kante, Ziel nach Chance/Risiko. Dazu die EMAs 8 · 21 · 50 · 144 · 233 · 377 · 610 · 987 und VWAP.
+        Zwei Skripte mit derselben Logik: der <b>Indikator</b> mit Dashboard und die <b>Strategie</b> für den Strategietester.</p>
+      <div class="ov-btns">
+        <a class="ov-btn primary" href="https://github.com/VrilyaSSLuxion/FVG15-EMA8-TradingView" target="_blank" rel="noopener">💾 Code auf GitHub<small>Indikator, Strategie, Backtest-Code</small></a>
+        <a class="ov-btn" href="#so">So funktioniert's<small>in 4 Schritten</small></a>
+        <a class="ov-btn" href="#bilder">Bilder<small>FVG, Einstieg, Dashboard</small></a>
+        <a class="ov-btn" href="#backtests">Backtests<small>6 Coins, 6 Jahre</small></a>
+        <a class="ov-btn" href="liste.html">📈 Bestenliste mit Kontokurven<small>alle Tests als große Tabelle</small></a>
+      </div>
+    </div>
+    <img src="img/fvg-15min.jpg" alt="15-Minuten-FVG im BTC-Chart mit den EMAs" data-big>
+  </section>
+
+  <section class="ov-sec" id="so">
+    <h2>So funktioniert's</h2>
+    <div class="ov-grid">
+      <div class="ov-card"><h3><b class="n">1</b>15-Min-FVG entsteht</h3>
+        <p>Drei 15-Minuten-Kerzen: Liegt das <b>Tief der dritten Kerze über dem Hoch der ersten</b>, bleibt eine Lücke – das bullische FVG (bärisch umgekehrt).
+          Die Box wird mit 50-%-Linie in jeden Zeitrahmen gezeichnet. Gefüllte FVGs verschwinden auf Wunsch.</p>
+        <svg viewBox="0 0 260 130" aria-label="Skizze: drei Kerzen, Lücke zwischen Hoch der ersten und Tief der dritten Kerze ist das FVG">
+          <rect x="30" y="58" width="230" height="28" fill="rgba(155,90,190,.35)" stroke="#f6c453" stroke-width="1.5"/>
+          <line x1="30" y1="72" x2="260" y2="72" stroke="#f6c453" stroke-dasharray="4 4" stroke-width="1"/>
+          <g stroke="#e6e0ea" stroke-width="1.5">
+            <line x1="30" y1="86" x2="30" y2="122"/><rect x="25" y="96" width="10" height="20" fill="#26a69a" stroke="none"/>
+            <line x1="52" y1="20" x2="52" y2="112"/><rect x="47" y="30" width="10" height="74" fill="#26a69a" stroke="none"/>
+            <line x1="74" y1="10" x2="74" y2="58"/><rect x="69" y="18" width="10" height="30" fill="#26a69a" stroke="none"/>
+          </g>
+          <text x="100" y="52" fill="#f6c453" font-size="11" font-weight="700">FVG = Lücke (15 Min)</text>
+          <text x="200" y="84" fill="#f6c453" font-size="10">50 %</text>
+        </svg></div>
+      <div class="ov-card"><h3><b class="n">2</b>Im 1-Min-Chart: Kurs und EMA 8 im FVG</h3>
+        <p>Gehandelt wird im <b>1-Minuten-Chart</b>, das 15-Min-FVG ist dort als Box zu sehen. Der Kurs kommt zurück und läuft <b>ins FVG</b> (oft mit einem Sweep). Wichtig: auch die <b>EMA 8</b> (weiß, aus dem 1-Min-Chart) muss im FVG liegen.</p>
+        <svg viewBox="0 0 260 130" aria-label="Skizze: Kurs und weiße EMA 8 laufen in das FVG">
+          <rect x="0" y="70" width="260" height="34" fill="rgba(155,90,190,.35)" stroke="#f6c453" stroke-width="1.5"/>
+          <polyline points="10,20 50,32 80,50 110,66 140,92 160,98" fill="none" stroke="#e6e0ea" stroke-width="2.2"/>
+          <polyline points="10,28 50,36 80,48 110,60 140,78 165,86" fill="none" stroke="#ffffff" stroke-width="3" opacity=".7"/>
+          <text x="172" y="66" fill="#f6c453" font-size="11" font-weight="700">EMA 8 im FVG</text>
+        </svg></div>
+      <div class="ov-card"><h3><b class="n">3</b>1-Min-Kerze schließt über der EMA 8 → Signal</h3>
+        <p>Schließt eine <b>grüne 1-Min-Kerze wieder über der EMA 8</b>, während die EMA 8 noch im FVG ist, kommt das Long-Signal. Einstieg zum <b>Open der nächsten 1-Min-Kerze</b>.
+          Short genau gespiegelt: rote 1-Min-Kerze schließt unter der EMA 8 im bärischen FVG.</p>
+        <svg viewBox="0 0 260 130" aria-label="Skizze: grüne Kerze schließt über der EMA 8, Long-Signal">
+          <rect x="0" y="70" width="260" height="34" fill="rgba(155,90,190,.35)" stroke="#f6c453" stroke-width="1.5"/>
+          <polyline points="10,60 50,74 80,84 120,86 160,82 200,74 250,62" fill="none" stroke="#ffffff" stroke-width="3" opacity=".7"/>
+          <g stroke="#e6e0ea" stroke-width="1.5"><line x1="120" y1="64" x2="120" y2="100"/><rect x="115" y="70" width="10" height="24" fill="#ef4d5a" stroke="none"/>
+            <line x1="140" y1="56" x2="140" y2="96"/><rect x="135" y="62" width="10" height="28" fill="#26a69a" stroke="none"/></g>
+          <text x="156" y="50" fill="#33d39a" font-size="13" font-weight="800">▲ Long-Signal</text>
+        </svg></div>
+      <div class="ov-card"><h3><b class="n">4</b>Trade: Stop und Ziel</h3>
+        <p><b>Stop-Loss</b> an der FVG-Unterkante (Short: Oberkante). <b>Ziel</b> = Stop-Abstand × RR (Standard 2).
+          Indikator und Strategie zählen jeden Trade im Dashboard mit.</p>
+        <svg viewBox="0 0 260 130" aria-label="Skizze: Zielzone grün, Stopzone rot bis zur FVG-Unterkante">
+          <rect x="60" y="14" width="190" height="60" fill="rgba(38,166,154,.35)" stroke="#26a69a"/>
+          <rect x="60" y="74" width="190" height="30" fill="rgba(239,77,90,.3)" stroke="#ef4d5a"/>
+          <text x="70" y="34" fill="#33d39a" font-size="11" font-weight="800">Ziel = 2 × Risiko</text>
+          <text x="70" y="70" fill="#e6e0ea" font-size="11">Einstieg (Open)</text>
+          <text x="70" y="96" fill="#ff7b85" font-size="11" font-weight="800">Stop an der FVG-Kante</text>
+        </svg></div>
+    </div>
+    <div class="ov-grid" style="margin-top:14px">
+      <div class="ov-card"><h3>🧹 Filter</h3><ul><li>nur ein Trade gleichzeitig, 1 Signal pro FVG</li><li>grüne bzw. rote Signalkerze</li><li>Mindest-Abstand Stop-Loss in % (zu enge Stops fallen weg)</li><li>FVG gefüllt bei Docht oder Schlusskurs</li></ul></div>
+      <div class="ov-card"><h3>📊 Dashboard</h3><ul><li>Trades gesamt, im Profit / im Verlust in %</li><li>Gesamt-R und „auf 100 Trades“</li><li>längste Gewinn- und Verlustserie</li><li>Risk-Reward, Gebühr, offener Trade</li><li>Position wählbar (9 Stellen)</li></ul></div>
+      <div class="ov-card"><h3>🎨 EMAs</h3><ul><li>EMA 8 weiß, Dicke 2</li><li>EMA 21 · 50 · 144 · 233 · 377 · 610 · 987, Dicke 1</li><li>VWAP Session</li><li>jede Linie einzeln an/aus und Farbe wählbar</li></ul></div>
+    </div>
+  </section>
+
+  <section class="ov-sec">
+    <h2>Zeitrahmen</h2>
+    <table class="ov-tf">
+      <tr><th>Wofür</th><th>Zeitrahmen</th><th>Hinweis</th></tr>
+      <tr><td>FVG</td><td><b>15 Min</b></td><td>aktiviert den Setup; wird auf jedem Chart angezeigt</td></tr>
+      <tr><td>Signal und Einstieg</td><td><b>1 Min</b> (auch 3 · 5 · 15 Min möglich)</td><td>15-Min-FVG = Zone, 1-Min-Kerze = Auslöser</td></tr>
+      <tr><td>EMA 8</td><td>vom Chart (1 Min)</td><td>muss im FVG liegen; 1-Min-Schluss darüber (Long) / darunter (Short)</td></tr>
+    </table>
+  </section>
+
+  <section class="ov-sec" id="bilder">
+    <h2>Bilder</h2>
+    <div class="ov-shots">
+      <figure><img src="img/fvg-15min.jpg" alt="" data-big><figcaption><b>15-Min-FVG im BTC-Chart:</b> lila FVG-Box mit gestrichelter 50-%-Linie und Beschriftung „-FVG-15-Min-FVG-“, dazu die EMAs. Rechts kommt der Kurs zurück ins FVG (Sweep).</figcaption></figure>
+      <figure><img src="img/einstieg-1min.jpg" alt="" data-big><figcaption><b>Einstieg im 1-Min-Chart:</b> dasselbe 15-Min-FVG. Sweep unter das Tief, die EMA 8 liegt im FVG, die Kerze schließt wieder darüber → Long. Eingezeichnet: Stop an der FVG-Unterkante, Ziel bei <b>1,51 R</b>.</figcaption></figure>
+      <figure><img src="img/indikator-dashboard.jpg" alt="" data-big><figcaption><b>Der Indikator:</b> FVG-Boxen, LONG/SHORT-Signale mit Stop- und Zielzone, rechts oben das Dashboard mit Trades, Treffern, R und Serien.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="ov-sec" id="backtests">
+    <h2>Backtests</h2>
+    <p class="ov-note" style="margin-top:0">Wichtig: Die großen Tests unten sind <b>im 15-Min-Chart</b> gerechnet (Signal auf 15-Min-Kerzen). Dazu kommt der Test mit Einstieg im <b>1-Min-Chart</b> (so wie die Strategie gedacht ist): BTC, 1.1.2020 bis Dez. 2026, 3,66 Mio. 1-Min-Kerzen, 28 Einstellungen (RR 1–3, Mindest-Stop 0–1 %). <b class="neg">Alle 28 sind nach Gebühren im Minus.</b> Standard (RR 2, Mindest-Stop 0,5 %): 1.412 Trades, 33,6 % Treffer, <b class="neg">−137,1 R</b> (Long −54,8 R, Short −82,3 R). Ohne Gebühren wären die engen Stops leicht im Plus (z. B. RR 2 ohne Mindest-Stop: +288 R brutto) – die Gebühr frisst den Vorteil der vielen kleinen Trades auf.</p>
+    <div class="ov-stats"><div><b>888</b><small>Einstellungen</small></div><div><b>6</b><small>Coins (BTC, ETH, SOL, BNB, XRP, DOGE)</small></div><div><b>2020–2026</b><small>15-Min-Chart, Binance-Kerzen</small></div><div><b>3</b><small>Test-Reihen (Filter, Ausstieg, Einstieg)</small></div></div>
+    <div class="ov-best"><small>Ergebnis der Original-Regel (EMA 8), BTC, 6 Jahre</small><br>
+      Die beste Einstellung aus 2026 (Mindest-Stop 0,5 %, RR 2) war 2020–2025 <b>jedes Jahr im Minus</b>: 524 Trades · <b class="neg">−59,7 R</b>. Nur 2026: <b class="pos">+40,7 R</b>.
+      Von 216 Filter- und 288 Ausstiegs-Varianten war 2020–2023 keine im Plus.</div>
+    <div class="ov-best"><small>Beste Variante: Limit-Einstieg an der FVG-Mitte (statt EMA 8), 6 Coins</small><br>
+      <b class="nr">Limit Mitte</b> Stop ≥ 1 % · RR 2 · Limit-Gebühr 0,02 %<br>
+      1.539 Trades · Treffer 35,9 % · <b class="pos">+124,8 R</b> (+8,1 R je 100 Trades) · Max-DD 62,8 R · 43 von 81 Monaten im Plus</div>
+    <p class="ov-note">Achtung: Der Gewinn der FVG-Mitte kommt fast nur aus <b>Longs in Bullenjahren</b> (2021, 2024). Long +175,7 R, Short −50,9 R, 2022 im Minus.
+      Mit Market-Gebühr (0,04 %) bleiben +94,7 R (+6,2 je 100 Trades); mit engerem Mindest-Stop (0,6 %) fällt der Vorteil dann ganz weg. Backtests zeigen die Vergangenheit, keine Zusage für die Zukunft.</p>
+    <div class="ov-shots" style="margin:14px 0 0"><figure><img src="img/backtest-jahre.png" alt="Balken: Ergebnis je Jahr in R – links EMA-8-Regel BTC, rechts Limit an der FVG-Mitte Long und Short" data-big><figcaption><b>Je Jahr:</b> links die Original-Regel auf BTC, rechts die FVG-Mitte über alle 6 Coins, getrennt nach Long und Short.</figcaption></figure></div>
+    <div class="ov-btns"><a class="ov-btn primary" href="liste.html">📈 Bestenliste mit Kontokurven<small>Tests anklicken, Kurve hervorheben</small></a><a class="ov-btn" href="https://github.com/VrilyaSSLuxion/FVG15-EMA8-TradingView/blob/main/backtest/ERGEBNISSE.md" target="_blank" rel="noopener">📊 Alle Ergebnisse auf GitHub<small>Tabellen und Erklärung</small></a></div>
+  </section>
+
+  <section class="ov-sec">
+    <h2>Versionen</h2>
+    <div class="ov-card ov-vers">
+      <div><b>v3</b>Signal V3 / Strategie V2: Mindest-Abstand Stop-Loss, Gebühr im Dashboard</div>
+      <div><b>v2</b>Signal V2: Dashboard-Position wählbar · Strategie V1 für den Strategietester</div>
+      <div><b>v1</b>erste Version: 15-Min-FVG, EMAs, Signal, Dashboard</div>
+    </div>
+  </section>
+  <div style="height:40px"></div>
+</div>
+<script src="../../nav.js"></script>
+<script src="zoom.js"></script>
+</body>
+</html>

@@ -24,8 +24,8 @@ window.TVV = (() => {
   const tz = { timeZone: 'Europe/Berlin' };
   const day = iso => new Date(iso).toLocaleDateString('de-DE', { ...tz, day: '2-digit', month: '2-digit', year: 'numeric' });
   const dayTime = iso => new Date(iso).toLocaleString('de-DE', { ...tz, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-  const img = (s, big) => `https://s3.tradingview.com/${s.id[0].toLowerCase()}/${s.id}_${big ? 'big' : 'mid'}.png`;
-  const link = s => `https://de.tradingview.com/script/${s.id}${s.s || ''}/`;
+  const img = (s, big) => s.img ? `${s.img}_${big ? 'big' : 'mid'}.jpg` : `https://s3.tradingview.com/${s.id[0].toLowerCase()}/${s.id}_${big ? 'big' : 'mid'}.png`;
+  const link = s => s.gh ? s.gh : `https://de.tradingview.com/script/${s.id}${s.s || ''}/`;
   const codeUrl = s => `quellcode/tv/${s.id}.txt`;
   const fileName = s => (s.n.replace(/[^\w\-. äöüÄÖÜß+&()]/g, '').replace(/\s+/g, ' ').trim() || s.id) + '.pine';
   // zum Sortieren Vorsilben wie "-VrilyaSS-" weglassen, damit nicht alles unter "-" landet
@@ -61,7 +61,7 @@ window.TVV = (() => {
 
   function actions(s) {
     return `<span class="acts">
-      <a class="tvbtn${s.h ? ' off' : ''}" href="${esc(link(s))}" target="_blank" rel="noopener" title="${s.h ? 'Versteckt – öffnet nur, wenn du bei TradingView angemeldet bist' : 'Skript-Seite auf TradingView'}">Skript-Seite ↗</a>
+      <a class="tvbtn${s.h ? ' off' : ''}" href="${esc(link(s))}" target="_blank" rel="noopener" title="${s.h ? 'Versteckt – öffnet nur, wenn du bei TradingView angemeldet bist' : s.gh ? 'Alle Versionen auf GitHub' : 'Skript-Seite auf TradingView'}">${s.gh ? 'GitHub' : 'Skript-Seite'} ↗</a>
       ${s.q ? `<a class="tvbtn sec" href="code.html?id=${encodeURIComponent(s.id)}" target="_blank" rel="noopener" title="Quellcode im Browser ansehen">Quellcode</a>
         <a class="tvbtn sec dl" href="${esc(codeUrl(s))}" download="${esc(fileName(s))}" title="Quellcode als Datei speichern (.pine)">⬇</a>` : ''}
     </span>`;

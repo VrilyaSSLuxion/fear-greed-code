@@ -64,7 +64,8 @@ Promise.all([
   const dl = document.getElementById('dl');
   dl.href = URL.createObjectURL(new Blob([src], { type: 'text/plain;charset=utf-8' }));
   dl.download = (s.n.replace(/[^\w\-. äöüÄÖÜß+&()]/g, '').replace(/\s+/g, ' ').trim() || id) + '.pine';
-  document.getElementById('tv').href = `https://de.tradingview.com/script/${id}${s.s || ''}/`;
+  if (s.gh) document.getElementById('tv').textContent = 'Alle Versionen auf GitHub ↗';
+  document.getElementById('tv').href = s.gh || `https://de.tradingview.com/script/${id}${s.s || ''}/`;
   document.getElementById('copy').onclick = async e => { try { await navigator.clipboard.writeText(src); e.target.textContent = 'Kopiert ✓'; } catch { e.target.textContent = 'Kopieren nicht möglich'; } };
 }).catch(() => { document.getElementById('src').innerHTML = '<span class="msg">Der Quellcode für dieses Skript ist nicht verfügbar.</span>'; });
 </script>

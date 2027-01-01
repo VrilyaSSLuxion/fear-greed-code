@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WealthWarriors EA · MT4 · VrilyaSS</title>
+<meta name="description" content="WealthWarriors V.50 – Expert Advisor für MetaTrader 4 mit Risiko-Leiter: Erklärung mit Bildern und 607 nummerierte Backtests.">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../links.css">
+<link rel="stylesheet" href="../../nav.css">
+<style>
+/* 14.12.2026: dunkel, auch wenn links.css nicht geladen wird (z. B. Datei-Vorschau) */
+:root{color-scheme:dark;--bg:#0c0610;--panel:#160b1b;--panel2:#1c0f24;--line:#2a1b33;--line2:#3a2747;--text:#f4eef8;--muted:#a397ae;--dim:#6f6479;--pink:#d65ac9;--gold2:#f6c453}html{background:var(--bg);color:#f4eef8;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+/* ---- WealthWarriors EA – Übersicht ---- */
+.ov-backs{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+.ov-back{display:inline-block;border:2px solid var(--gold2);color:var(--gold2);font-weight:800;border-radius:10px;padding:6px 14px;text-decoration:none}
+.ov-back:hover{background:var(--gold2);color:#160b1b}
+.ov-head{display:grid;grid-template-columns:1.15fr 1fr;gap:22px;align-items:center;border:3px solid var(--frame,#fff);border-radius:18px;background:var(--panel);padding:20px 22px;margin-top:14px}
+@media (max-width:900px){.ov-head{grid-template-columns:1fr}}
+.ov-head h1{font-size:34px;margin:0 0 8px}.ov-head h1 span{color:var(--gold2)}
+.ov-tags{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.ov-tags span{border:2px solid var(--gold2);border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:800;color:var(--gold2);background:rgba(246,196,83,.07)}
+.ov-head p{color:#d9cfe2;font-size:15px;line-height:1.55}
+.ov-head img{width:100%;border:2px solid #fff;border-radius:12px;cursor:zoom-in;display:block}
+.ov-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ov-btn{display:inline-flex;flex-direction:column;padding:10px 16px;border-radius:12px;text-decoration:none;font-weight:800;border:2px solid var(--gold2);color:var(--gold2)}
+.ov-btn.primary{background:linear-gradient(135deg,#8a3fb8,#b34fae);border-color:#fff;color:#fff}
+.ov-btn small{font-weight:600;opacity:.85;font-size:12px}
+.ov-sec{margin-top:26px}
+.ov-sec>h2{font-size:22px;margin:0 0 12px;display:inline-block;border:2px solid var(--gold2);border-radius:10px;padding:3px 14px;color:var(--gold2)}
+.ov-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.ov-card{border:2px solid var(--frame,#fff);border-radius:14px;background:var(--panel);padding:14px 16px}
+.ov-card h3{font-size:16px;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.ov-card h3 b.n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold2);color:#1a0d14;font-weight:800;flex:none}
+.ov-card p,.ov-card li{color:#d9cfe2;font-size:13.5px;line-height:1.5}
+.ov-card ul{margin:6px 0 0 18px}
+.ov-card svg{width:100%;height:auto;display:block;margin-top:10px;border:1.5px solid var(--line2);border-radius:10px;background:#0d0710}
+table.ov-tf{width:100%;border-collapse:collapse;font-size:14px}
+table.ov-tf th,table.ov-tf td{border:1.5px solid var(--line2);padding:8px 10px;text-align:left}
+table.ov-tf th{background:var(--panel2);color:var(--gold2)}
+table.ov-tf td b{color:#fff}
+.ov-shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.ov-shots figure{margin:0;border:2px solid var(--frame,#fff);border-radius:14px;overflow:hidden;background:var(--panel)}
+.ov-shots img{width:100%;display:block;cursor:zoom-in;border-bottom:2px solid var(--frame,#fff)}
+.ov-shots figcaption{padding:10px 12px;color:#d9cfe2;font-size:13px}
+.ov-shots figcaption b{color:var(--gold2)}
+.ov-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:760px){.ov-stats{grid-template-columns:repeat(2,1fr)}}
+.ov-stats div{border:2px solid var(--line2);border-radius:12px;padding:10px;text-align:center;background:var(--panel)}
+.ov-stats b{display:block;font-size:24px;color:var(--gold2)}.ov-stats small{color:var(--muted)}
+.ov-best{margin-top:12px;border:2px solid var(--gold2);border-radius:12px;padding:12px 14px;background:rgba(246,196,83,.06);color:#d9cfe2}
+.ov-best b.nr{color:var(--gold2);font-size:18px;margin-right:6px}.pos{color:#33d39a}
+.ov-warn{margin-top:10px;font-size:13px;color:var(--muted)}
+.ov-vers{display:flex;flex-direction:column;gap:6px}
+.ov-vers div{display:flex;gap:12px;align-items:baseline;border-bottom:1px dashed var(--line2);padding-bottom:6px;color:#d9cfe2;font-size:13.5px}
+.ov-vers b{min-width:40px;text-align:center;border-radius:7px;background:var(--line2);color:#fff;padding:1px 8px;font-size:12.5px}
+.ov-vers div:first-child b{background:var(--gold2);color:#160b1b}
+#lb{position:fixed;inset:0;background:rgba(5,2,8,.92);display:none;align-items:center;justify-content:center;z-index:99;cursor:zoom-out;padding:20px}
+#lb img{max-width:100%;max-height:100%;border:2px solid #fff;border-radius:10px}
+#lb.on{display:flex}
+.ov-shots img.wide{grid-column:1/-1}
+.ov-note{border-left:4px solid var(--gold2);padding:8px 12px;background:rgba(246,196,83,.06);border-radius:8px;color:#d9cfe2;font-size:13.5px;margin-top:12px}
+.neg{color:#ff7b85}
+
+.kz{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}.kz span{border:1.5px solid var(--line2);border-radius:9px;padding:5px 10px;font-size:12px;color:var(--muted);background:#120916}.kz b{display:block;font-size:15px;color:#fff}.kz b.pos{color:#33d39a}.kz b.neg{color:#ff7b85}
+.mo{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.mo span{font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 7px;background:#120916;border:1px solid var(--line2)}
+.ov-card h3 b.nr{background:var(--gold2);color:#1a0d14;border-radius:8px;padding:2px 9px;flex:none}.ov-card .ov-btn small{word-break:break-all}.ov-card .kontr{margin-top:8px}.ov-card p b{color:#fff}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}.tw{overflow-x:auto}td.r,th.r{text-align:right!important;font-variant-numeric:tabular-nums}
+.ov-shots.dash{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}@media(max-width:900px){.ov-shots.dash{grid-template-columns:1fr}}</style>
+</head>
+<body>
+<div class="page">
+  <nav class="apptabs" id="siteNav" data-page="tools"></nav>
+  <div class="ov-backs"><a class="ov-back" href="../?bereich=mtbacktest#cat-mtbacktest">← Trading Tools · MetaTrader + Backtests</a></div>
+
+  <section class="ov-head">
+    <div>
+      <h1>⚔️ WealthWarriors <span>EA</span></h1>
+      <div class="ov-tags"><span>MetaTrader 4</span><span>Expert Advisor</span><span>BTC + Gold</span><span>V.1 bis V.50</span><span>607 Backtests</span></div>
+      <p>Der EA verwaltet eine <b>Risiko-Leiter</b>: Jeder Trade hat einen festen Geldbetrag als Risiko, nach einem Verlust kann die nächste Stufe den Rückstand aufholen. Bis zu 10 Leitern laufen nebeneinander, von Hand über Knöpfe im Chart oder automatisch. Dazu kommen 14 Filter, Break-Even, Trailing und Teilprofite.</p>
+      <p>Die Backtests zeigen: Am besten lief er <b>ohne Leiter</b>, mit festem Einsatz und weitem Ziel.</p>
+      <div class="ov-btns">
+        <a class="ov-btn primary" href="liste.html">📈 Alle 607 Backtests<small>sortieren, filtern, Kurven</small></a>
+        <a class="ov-btn" href="#so">So funktioniert's<small>in 4 Schritten</small></a>
+        <a class="ov-btn" href="#bilder">Bilder<small>Trades aus dem Backtest</small></a>
+        <a class="ov-btn" href="#sets">Beste Sets<small>mit Kontokurven</small></a>
+        <a class="ov-btn" href="kamikaze.html">🔥 Kamikaze-Test<small>sehr hohes Risiko, nur Demo</small></a>
+      </div>
+    </div>
+    <img src="img/btc-long.jpg" alt="BTC M5: Einstieg über der EMA 150, Stop und Ziel beim Zwölffachen des Risikos" data-big>
+  </section>
+
+  <div class="ov-note" style="border-left-color:#ff7b85;margin-top:16px"><b style="color:#ff7b85">Wichtig – Fehler im V.50:</b> Ist der berechnete Stop enger als der Spread, lehnt der Broker die Order ab (Fehler 130). Der EA sendet sie dann <b>ohne Stop-Loss</b> und kann ihn auch nicht nachtragen. Im Test passierte das am 12.08.2023: 10 Lots ohne Stop, nach 5 Tagen −14.364 $ und das Konto war leer. Die Version <b>V.51</b> hat dafür den Schalter „Sicher_OhneStopSchliessen“: Dann gibt es in so einem Moment keinen Einstieg. Ab Werk ist er aus, damit V.51 genau wie V.50 handelt.</div>
+
+  <section class="ov-sec" id="so">
+    <h2>So funktioniert's</h2>
+    <p class="ov-note" style="margin:0 0 12px">Gezeigt ist die Einstellung, die in den Backtests am stabilsten lief (Nr. 596). Der EA kann viel mehr, siehe unten.</p>
+    <div class="ov-grid">
+      <div class="ov-card"><h3><b class="n">1</b>Richtung: Kurs zur EMA</h3>
+        <p>Liegt der Kurs <b>über der EMA 150 auf H1</b>, kauft der EA, <b>darunter</b> verkauft er. Gehandelt wird im M5-Chart.</p>
+        <svg viewBox="0 0 260 130" aria-label="Skizze: Kurs über der EMA, nur Long"><polyline points="8,104 60,98 120,86 180,72 250,58" fill="none" stroke="#f6c453" stroke-width="3"/><polyline points="8,118 30,108 48,92 70,70 96,80 124,50 152,62 184,30 214,40 250,14" fill="none" stroke="#e6e0ea" stroke-width="2"/><text x="150" y="104" fill="#33d39a" font-size="13" font-weight="800">▲ nur Long</text><text x="150" y="122" fill="#f6c453" font-size="11" font-weight="700">EMA 150 (H1)</text></svg></div>
+      <div class="ov-card"><h3><b class="n">2</b>Enger Stop nach ATR</h3>
+        <p><b>Stop = 1,5 × ATR(14)</b>. Das Lot wird so gerechnet, dass ein Stop immer denselben Betrag kostet, zum Beispiel <b>150 $</b>.</p>
+        <svg viewBox="0 0 260 130" aria-label="Skizze: gleicher Geldbetrag bei kleinem und großem Stop"><rect x="30" y="46" width="60" height="26" fill="rgba(239,77,90,.35)" stroke="#ef4d5a"/><rect x="160" y="46" width="60" height="60" fill="rgba(239,77,90,.35)" stroke="#ef4d5a"/><line x1="20" x2="240" y1="46" y2="46" stroke="#e6e0ea" stroke-width="2"/><text x="26" y="34" fill="#e6e0ea" font-size="12">großes Lot</text><text x="156" y="34" fill="#e6e0ea" font-size="12">kleines Lot</text><text x="38" y="64" fill="#ff7b85" font-size="12" font-weight="800">150 $</text><text x="170" y="82" fill="#ff7b85" font-size="12" font-weight="800">150 $</text></svg></div>
+      <div class="ov-card"><h3><b class="n">3</b>Sehr weites Ziel</h3>
+        <p><b>Ziel = 12 × Risiko</b>. Kein Break-Even, kein Trailing, kein Teilprofit. Nur <b>9,78 %</b> der Trades erreichen das Ziel, einer davon bezahlt aber elf Verluste.</p>
+        <svg viewBox="0 0 260 130" aria-label="Skizze: Ziel zwölfmal so weit wie der Stop"><rect x="60" y="8" width="190" height="102" fill="rgba(38,166,154,.35)" stroke="#26a69a"/><rect x="60" y="110" width="190" height="9" fill="rgba(239,77,90,.5)" stroke="#ef4d5a"/><text x="70" y="28" fill="#33d39a" font-size="12" font-weight="800">Ziel: 12 × Risiko</text><text x="70" y="104" fill="#e6e0ea" font-size="12">Einstieg</text><text x="10" y="119" fill="#ff7b85" font-size="12" font-weight="800">Stop</text></svg></div>
+      <div class="ov-card"><h3><b class="n">4</b>Weiter nach dem Stop</h3>
+        <p>Nach einem Stop geht es mit der nächsten M5-Kerze weiter, wieder in Richtung der EMA. Immer nur <b>ein Trade</b> gleichzeitig. Im Schnitt ist das einer am Tag.</p>
+        <svg viewBox="0 0 260 130" aria-label="Skizze: viele kleine Verluste, ein großer Gewinn"><polyline points="10,60 34,70 58,80 82,90 106,100 130,110 190,14 214,24 238,34" fill="none" stroke="#e6e0ea" stroke-width="2"/><polyline points="130,110 190,14" fill="none" stroke="#33d39a" stroke-width="4"/><text x="8" y="126" fill="#ff7b85" font-size="11" font-weight="800">viele kleine Verluste</text><text x="66" y="28" fill="#33d39a" font-size="11" font-weight="800">ein großer Gewinn</text></svg></div>
+    </div>
+    <div class="ov-grid" style="margin-top:14px">
+      <div class="ov-card"><h3>🪜 Risiko-Leiter</h3><ul><li>2 bis 20 Stufen, aus dem Kontostand oder von Hand</li><li>Ausgleich des Rückstands, klassisch, Anti-Martingale oder fest</li><li>bis zu 10 Leitern gleichzeitig, jede mit eigener Magic-Nummer</li><li>CRV von 1:0,5 bis 1:6, mit eigenem Ziel auch mehr</li></ul></div>
+      <div class="ov-card"><h3>🚪 Richtung und Einstieg</h3><ul><li>Kurs über oder unter EMA oder VWAP</li><li>EMA kreuzt VWAP, Pivot-Ausbruch</li><li>mit oder gegen die letzte Kerze, abwechselnd, nach Verlust drehen</li><li>Markt-, Stop- und Limit-Orders</li></ul></div>
+      <div class="ov-card"><h3>🧹 14 Filter</h3><ul><li>Trend, Tagestrend, Steigung, Abstand zur MA</li><li>RSI, HiLo, Kerzen in Folge, Anteil grün/rot</li><li>Schutz vor Einstiegen am Hoch oder Tief</li><li>Uhrzeit und Wochentage, Marktphase</li></ul></div>
+      <div class="ov-card"><h3>🛠 Verwaltung</h3><ul><li>Profit-Wächter sichert, sobald der Rückstand gedeckt ist</li><li>je 10 Stufen Break-Even, Trailing und Teilprofit</li><li>Tagesziel, Tagesverlust-Grenze, Kapital-Stop</li><li>Dashboard mit Knöpfen im Chart</li></ul></div>
+    </div>
+  </section>
+
+  <section class="ov-sec" id="bilder">
+    <h2>Bilder: Trades aus dem Backtest</h2>
+    <p class="ov-note" style="margin:0 0 12px">Gezeichnet aus den MT4-Kursdaten und den Original-Preisen im Backtest-Bericht (Nr. 596). Gelb: die EMA 150 auf H1, grün: Ziel, rot: Stop.</p>
+    <div class="ov-shots">
+      <figure><img src="img/btc-long.jpg" alt="BTC M5 Long, Ziel erreicht" data-big><figcaption><b>Long, 29.09.2025:</b> Der Kurs springt über die EMA, der Stop liegt nur 225 Punkte entfernt. Nach gut 16 Stunden ist das Ziel erreicht: <b class="pos">+1.619 $</b> bei 150 $ Risiko.</figcaption></figure>
+      <figure><img src="img/btc-short.jpg" alt="BTC M5 Short, Ziel erreicht" data-big><figcaption><b>Short, 07.10.2026:</b> dieselbe Regel nach unten. Der Trade läuft über einen Tag bis ins Ziel: <b class="pos">+1.757 $</b>.</figcaption></figure>
+      <figure><img src="img/zwei-wochen.jpg" alt="BTC H1: alle Trades vom 7. bis 18. September 2026" data-big><figcaption><b>So sieht der Alltag aus (7.–18. September 2026):</b> 27 Trades, davon 24 im Stop und nur 3 im Ziel. Am Ende trotzdem <b class="pos">+1.567 $</b>.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="ov-sec" id="sets">
+    <h2>Die besten Sets</h2>
+    <p class="ov-note" style="margin:0 0 12px">Alle drei wurden auf 21 Monaten (Januar 2025 – Oktober 2026) <b>ausgesucht</b>. Deshalb steht bei jedem Set zusätzlich, wie es auf den älteren Zeiträumen 2022 bis 2024 gelaufen ist. Die kamen bei der Suche nicht vor und zählen deshalb mehr als die Kurve. Nicht live bestätigt, also nur im Demo-Konto testen.</p>
+    <div class="g2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">
+      <div class="ov-card"><h3><b class="nr">Nr. 377</b>BTC · M5 · EMA 150 · SL 1,75</h3><p>Kurs zur EMA 150 (H1) · Stop 1,75 × ATR · Ziel 10 × Risiko · 100 $ fest je Trade</p><svg viewBox="0 0 560 170" role="img" aria-label="Kontokurve Test Nr. 377: von 10.000 auf 22.546 Dollar"><line x1="8" x2="498" y1="141.7" y2="141.7" stroke="#6f6479" stroke-dasharray="4 4"/><text x="502" y="145.7" fill="#a397ae" font-size="11">10.000 $</text><polyline points="8.0,141.7 8.8,144.0 10.2,137.6 11.5,140.3 12.2,132.4 17.6,125.9 17.8,129.1 18.1,131.8 19.9,125.1 21.1,119.7 22.4,121.5 23.0,125.9 23.3,133.1 28.5,137.1 29.9,139.7 33.3,134.1 33.5,137.3 34.0,141.3 49.9,133.5 51.4,129.6 52.4,125.0 52.5,127.9 54.0,130.7 54.7,126.5 54.8,129.8 56.3,133.1 57.3,137.8 57.9,143.3 81.0,132.8 81.2,136.4 83.5,140.9 91.4,136.9 100.2,122.7 100.6,125.3 101.3,128.1 101.7,130.6 101.9,133.4 102.1,125.4 103.4,127.6 107.9,111.4 107.9,113.5 116.0,106.9 116.4,109.0 117.2,110.9 117.8,113.3 118.7,115.6 120.2,117.6 122.1,113.9 122.9,116.6 124.0,119.2 124.4,121.7 125.0,124.0 125.9,126.6 126.4,121.0 126.5,123.6 126.6,126.5 127.1,128.8 131.1,121.0 131.3,123.0 134.3,125.1 134.6,127.0 137.1,129.3 138.3,123.8 139.7,126.0 152.7,117.2 173.5,120.2 176.3,116.7 176.6,119.1 176.8,121.3 178.5,117.0 178.7,119.4 178.9,122.3 178.9,124.2 190.5,114.7 191.4,117.1 192.3,110.2 193.0,112.3 194.9,114.4 196.4,116.8 196.7,119.5 197.9,112.7 198.2,115.0 198.8,117.2 200.4,111.8 208.0,114.4 209.7,106.8 210.0,109.0 213.3,101.2 216.1,85.2 222.1,87.8 222.3,81.5 312.2,38.8 312.2,40.8 312.3,44.0 331.9,46.7 333.4,49.0 343.3,51.3 343.8,53.6 346.0,47.5 346.2,50.0 347.3,52.6 349.2,47.5 352.0,50.2 352.4,52.8 355.6,55.3 356.2,58.0 356.3,60.5 357.2,54.0 357.7,56.8 361.1,48.2 361.4,50.9 361.7,53.7 362.2,56.4 363.5,48.7 365.2,40.4 366.5,42.5 367.3,45.2 367.4,48.0 368.4,49.9 374.5,51.9 375.5,54.0 377.9,45.8 378.0,48.3 379.6,41.6 380.0,44.3 380.4,46.6 381.1,49.2 381.2,51.5 385.7,53.8 386.2,56.4 386.4,58.5 390.6,52.4 390.8,55.1 394.8,57.6 399.3,50.7 402.4,28.1 403.7,31.2 407.7,33.7 409.8,27.9 411.3,30.8 415.2,33.5 415.5,35.6 417.5,20.7 417.5,23.2 422.3,26.0 426.1,19.7 426.2,22.2 427.2,24.5 431.1,27.3 432.6,20.8 433.0,23.6 433.2,26.2 433.8,28.7 436.3,31.1 439.5,33.7 441.1,36.3 441.7,39.1 442.5,31.7 442.5,34.3 443.2,36.7 443.3,39.4 444.0,41.9 449.3,44.4 453.2,37.5 453.5,40.2 453.7,42.9 453.8,45.5 455.4,39.0 457.0,41.8 457.3,34.0 459.4,18.4 460.3,14.4 486.3,8.0 489.2,10.2 489.5,12.3 490.2,14.4 491.0,17.2 496.3,19.4 498.0,17.6 498.0,17.6" fill="none" stroke="#33d39a" stroke-width="2.2"/><text x="502" y="21.6" fill="#33d39a" font-size="11.5" font-weight="800">22.546 $</text><text x="8" y="165" fill="#a397ae" font-size="11">01.01.2025</text><text x="498" y="165" text-anchor="end" fill="#a397ae" font-size="11">10.10.2026</text></svg>
+      <div class="kz"><span><b class="pos">+12.546 $</b>aus 10.000 $ in 21 Monaten</span><span><b>1,30</b>Profitfaktor</span><span><b>23 %</b>größter Rückgang</span><span><b>2.723 $</b>größter Rückgang in $</span><span><b>0,8</b>Trades/Tag</span><span><b>12 von 22</b>Monate im Plus</span></div>
+      <div class="mo"><span class="pos">Jan 25 +1 %</span><span class="pos">Feb 25 +13 %</span><span class="neg">Mär 25 −15 %</span><span class="pos">Apr 25 +16 %</span><span class="pos">Mai 25 +13 %</span><span class="neg">Jun 25 −9 %</span><span class="pos">Jul 25 +8 %</span><span class="">Aug 25 0 %</span><span class="pos">Sep 25 +12 %</span><span class="pos">Okt 25 +12 %</span><span class="">Nov 25 0 %</span><span class="">Dez 25 0 %</span><span class="">Jan 26 0 %</span><span class="pos">Feb 26 +26 %</span><span class="neg">Mär 26 −4 %</span><span class="">Apr 26 0 %</span><span class="neg">Mai 26 −3 %</span><span class="pos">Jun 26 +20 %</span><span class="neg">Jul 26 −9 %</span><span class="pos">Aug 26 +14 %</span><span class="neg">Sep 26 −1 %</span><span class="">Okt 26 0 %</span></div><p class="kontr"><b>Zeitraum 11/2022 – 10/2024</b> (150 $ je Trade):<br>V.51 mit Stop-Sicherung: <b class="pos">+16.681 $</b>, größter Rückgang 76 %</p><p>Mit Stop-Sicherung in <b>beiden</b> Zwei-Jahres-Zeiträumen im Plus, deshalb Grundlage für den Kamikaze-Test.</p>
+      <div class="ov-btns"><a class="ov-btn" href="liste.html#377">In der Liste ansehen<small>große Kurve und alle Werte</small></a></div></div>
+      <div class="ov-card"><h3><b class="nr">Nr. 596</b>BTC · M5 · EMA 150</h3><p>Kurs zur EMA 150 (H1) · Stop 1,5 × ATR · Ziel 12 × Risiko · 150 $ fest je Trade</p><svg viewBox="0 0 560 170" role="img" aria-label="Kontokurve Test Nr. 596: von 10.000 auf 33.522 Dollar"><line x1="8" x2="498" y1="141.3" y2="141.3" stroke="#6f6479" stroke-dasharray="4 4"/><text x="502" y="145.3" fill="#a397ae" font-size="11">10.000 $</text><polyline points="8.0,141.3 8.8,144.0 10.6,137.9 12.0,131.4 17.6,125.1 17.8,127.0 19.1,120.8 20.8,115.3 21.2,118.1 23.0,120.9 23.2,124.3 28.7,126.7 29.9,129.2 33.5,126.9 33.7,129.3 34.4,131.6 51.1,120.9 51.6,123.8 52.5,117.2 54.0,119.5 55.6,121.8 55.9,124.1 57.3,126.1 92.5,129.4 93.4,124.0 114.6,108.9 126.1,102.2 126.4,104.4 126.6,107.1 126.7,109.8 127.2,112.0 128.9,105.9 131.3,108.5 134.2,110.9 134.6,113.4 137.3,116.0 138.3,110.5 152.6,107.1 168.7,109.6 173.7,111.9 176.6,105.8 176.9,108.4 178.6,101.9 178.8,104.4 178.9,107.0 191.4,103.7 192.3,97.7 193.2,100.4 195.0,103.0 195.7,105.3 196.0,107.8 196.2,110.5 196.3,113.3 197.9,107.5 198.2,110.3 198.7,112.9 200.4,107.7 203.2,110.6 208.1,113.3 213.2,108.2 213.9,102.3 216.2,88.3 216.9,81.7 220.0,83.6 222.1,86.1 222.3,70.4 311.7,50.2 312.3,52.3 316.0,45.8 319.2,48.0 319.8,50.7 325.2,44.1 326.6,46.6 329.2,49.3 329.7,51.9 330.0,54.3 330.3,56.9 331.2,59.5 334.8,62.2 335.7,64.7 338.8,59.3 340.8,52.8 345.8,47.8 346.2,50.4 346.7,52.6 348.3,55.0 351.6,48.5 352.1,51.0 356.4,53.4 362.5,40.3 365.2,33.9 366.1,36.5 366.9,39.3 367.4,41.8 380.6,35.8 381.1,38.4 381.2,41.0 385.7,43.6 386.4,46.4 390.7,40.5 396.0,33.9 401.1,19.7 411.4,22.4 415.2,25.1 415.6,27.7 416.7,21.2 417.5,16.1 421.3,9.7 422.1,12.3 422.4,14.6 426.2,8.6 426.3,11.4 431.1,14.1 432.7,8.0 433.2,10.5 433.7,13.4 436.3,16.1 439.5,19.0 441.0,21.9 441.2,24.7 443.9,27.5 448.6,30.3 453.0,33.1 453.5,26.7 453.7,29.5 453.8,32.3 460.5,18.1 463.4,12.0 463.6,14.6 466.0,17.1 467.7,19.4 468.1,21.9 468.8,24.6 469.0,27.2 470.6,20.4 471.3,23.2 474.8,25.9 475.0,28.7 475.1,31.2 478.9,33.4 479.2,36.3 480.7,30.4 484.0,16.3 489.2,18.9 489.6,21.5 490.9,24.1 491.6,26.7 491.7,29.3 491.7,31.8 497.2,25.3 497.7,27.8 498.0,26.9 498.0,26.9" fill="none" stroke="#33d39a" stroke-width="2.2"/><text x="502" y="30.9" fill="#33d39a" font-size="11.5" font-weight="800">33.522 $</text><text x="8" y="165" fill="#a397ae" font-size="11">01.01.2025</text><text x="498" y="165" text-anchor="end" fill="#a397ae" font-size="11">10.10.2026</text></svg>
+      <div class="kz"><span><b class="pos">+23.522 $</b>aus 10.000 $ in 21 Monaten</span><span><b>1,33</b>Profitfaktor</span><span><b>24 %</b>größter Rückgang</span><span><b>5.949 $</b>größter Rückgang in $</span><span><b>0,9</b>Trades/Tag</span><span><b>13 von 22</b>Monate im Plus</span></div>
+      <div class="mo"><span class="pos">Jan 25 +24 %</span><span class="pos">Feb 25 +20 %</span><span class="neg">Mär 25 −15 %</span><span class="pos">Apr 25 +7 %</span><span class="pos">Mai 25 +20 %</span><span class="neg">Jun 25 −1 %</span><span class="pos">Jul 25 +4 %</span><span class="pos">Aug 25 +5 %</span><span class="">Sep 25 0 %</span><span class="pos">Okt 25 +35 %</span><span class="">Nov 25 0 %</span><span class="">Dez 25 0 %</span><span class="">Jan 26 0 %</span><span class="pos">Feb 26 +22 %</span><span class="neg">Mär 26 −3 %</span><span class="pos">Apr 26 +7 %</span><span class="pos">Mai 26 +4 %</span><span class="pos">Jun 26 +16 %</span><span class="neg">Jul 26 −11 %</span><span class="pos">Aug 26 +4 %</span><span class="neg">Sep 26 −1 %</span><span class="neg">Okt 26 −1 %</span></div><p class="kontr"><b>Kontrolle auf unbekanntem Zeitraum:</b> ganzes Jahr 2024 (Nr. 607): <b class="pos">+13.966 $</b>, Profitfaktor 1,27, Rückgang 29 %, 9 von 12 Monaten im Plus.</p><p class="kontr"><b>Zeitraum 11/2022 – 10/2024</b> (150 $ je Trade):<br>V.50 wie er ist: <b class="neg">−9.863 $</b>, größter Rückgang 99 %<br>V.51 mit Stop-Sicherung: <b class="pos">+9.892 $</b>, größter Rückgang 67 %</p><p>Größter Einzelgewinn: 4.750 $ aus einem Short, der vom 11.10.2025 bis 05.02.2026 offen war. In dieser Zeit gab es keinen anderen Trade. Das ist ein Fünftel des ganzen Gewinns.</p>
+      <div class="ov-btns"><a class="ov-btn" href="liste.html#596">In der Liste ansehen<small>große Kurve und alle Werte</small></a></div></div>
+      <div class="ov-card"><h3><b class="nr">Nr. 397</b>BTC · M5 · EMA 200</h3><p>Kurs zur EMA 200 (H1) · Stop 1,5 × ATR · Ziel 10 × Risiko · 150 $ fest je Trade</p><svg viewBox="0 0 560 170" role="img" aria-label="Kontokurve Test Nr. 397: von 10.000 auf 29.439 Dollar"><line x1="8" x2="498" y1="137.5" y2="137.5" stroke="#6f6479" stroke-dasharray="4 4"/><text x="502" y="141.5" fill="#a397ae" font-size="11">10.000 $</text><polyline points="8.0,137.5 8.7,140.8 8.9,144.0 13.1,137.2 17.5,131.1 17.8,133.6 19.1,127.9 20.7,122.7 22.4,126.0 28.2,129.1 28.7,131.3 29.1,134.1 29.9,136.7 33.1,130.5 33.7,133.5 38.3,128.8 38.6,131.9 39.5,134.9 40.4,129.6 43.6,132.5 45.1,126.7 45.9,130.0 50.0,127.7 52.5,124.5 54.0,127.2 54.8,130.1 56.3,132.9 57.3,135.7 57.6,139.2 81.1,133.3 82.8,136.2 85.1,131.1 92.8,118.2 104.5,112.2 107.9,106.5 112.7,101.1 112.8,103.9 114.0,99.4 126.1,94.9 126.4,97.5 126.6,100.9 126.7,103.9 127.2,106.8 128.9,101.6 131.3,104.8 134.1,107.9 134.6,111.0 137.3,114.3 138.3,109.1 147.1,103.5 147.9,106.6 148.0,109.9 150.5,113.3 152.6,99.4 168.7,102.4 173.6,105.4 176.6,99.5 176.8,102.5 178.7,95.9 178.8,99.0 178.9,101.9 215.6,105.1 216.9,98.3 221.4,100.4 221.7,103.3 221.9,106.4 222.3,94.1 310.1,73.7 311.8,68.5 312.3,71.6 315.8,65.2 317.6,68.3 318.4,71.4 319.0,74.5 324.8,68.7 325.5,63.1 326.2,65.9 326.6,69.2 329.2,72.2 329.7,75.5 330.1,78.7 330.4,81.8 334.6,85.2 334.8,88.5 338.7,83.3 339.3,85.9 342.5,80.3 350.1,75.8 351.4,79.0 352.5,82.2 353.5,84.7 365.2,72.4 366.1,75.7 366.5,78.9 367.0,82.1 368.1,76.3 368.3,79.4 377.9,75.2 378.0,78.5 379.9,72.2 380.4,75.5 380.9,78.7 383.1,72.4 385.7,75.8 386.4,79.2 387.8,73.4 390.6,67.5 392.7,62.2 394.0,65.6 394.7,68.9 396.4,64.4 402.3,41.2 403.7,44.3 407.7,47.4 409.4,50.9 411.4,44.9 415.2,48.2 415.6,51.5 417.5,36.3 419.0,39.0 420.2,33.3 422.3,36.2 422.6,39.4 425.4,23.9 425.7,27.1 425.8,30.3 438.7,26.1 438.9,29.4 439.1,32.9 441.3,36.3 442.0,39.6 442.5,33.5 443.1,36.8 443.2,40.3 444.0,43.6 449.3,47.0 453.0,50.5 453.7,44.4 453.8,47.8 455.2,41.7 457.4,45.2 457.5,48.6 459.2,42.9 460.3,27.0 471.0,20.5 471.3,24.0 474.8,27.4 475.1,30.7 478.9,33.5 479.2,37.0 481.5,31.5 484.4,8.0 484.5,11.1 485.7,14.3 489.5,17.4 490.0,20.3 490.5,23.3 491.0,26.7 491.6,29.2 492.5,23.3 492.6,26.0 497.0,20.4 497.7,23.7 498.0,20.9 498.0,20.9" fill="none" stroke="#33d39a" stroke-width="2.2"/><text x="502" y="24.9" fill="#33d39a" font-size="11.5" font-weight="800">29.439 $</text><text x="8" y="165" fill="#a397ae" font-size="11">01.01.2025</text><text x="498" y="165" text-anchor="end" fill="#a397ae" font-size="11">10.10.2026</text></svg>
+      <div class="kz"><span><b class="pos">+19.439 $</b>aus 10.000 $ in 21 Monaten</span><span><b>1,26</b>Profitfaktor</span><span><b>26 %</b>größter Rückgang</span><span><b>4.616 $</b>größter Rückgang in $</span><span><b>1,0</b>Trades/Tag</span><span><b>11 von 22</b>Monate im Plus</span></div>
+      <div class="mo"><span class="neg">Jan 25 −3 %</span><span class="pos">Feb 25 +24 %</span><span class="neg">Mär 25 −20 %</span><span class="pos">Apr 25 +33 %</span><span class="pos">Mai 25 +25 %</span><span class="neg">Jun 25 −9 %</span><span class="pos">Jul 25 +10 %</span><span class="neg">Aug 25 −3 %</span><span class="">Sep 25 0 %</span><span class="pos">Okt 25 +8 %</span><span class="">Nov 25 0 %</span><span class="">Dez 25 0 %</span><span class="">Jan 26 0 %</span><span class="pos">Feb 26 +26 %</span><span class="neg">Mär 26 −9 %</span><span class="pos">Apr 26 +2 %</span><span class="pos">Mai 26 +13 %</span><span class="pos">Jun 26 +23 %</span><span class="neg">Jul 26 −7 %</span><span class="pos">Aug 26 +12 %</span><span class="">Sep 26 0 %</span><span class="pos">Okt 26 +4 %</span></div><p class="kontr"><b>Kontrolle auf unbekanntem Zeitraum:</b> ganzes Jahr 2024 (Nr. 606): <b class="pos">+12.865 $</b>, Profitfaktor 1,24, Rückgang 34 %, 9 von 12 Monaten im Plus.</p><p class="kontr"><b>Zeitraum 11/2022 – 10/2024</b> (150 $ je Trade):<br>V.50 wie er ist: <b class="neg">−9.888 $</b>, größter Rückgang 99 %<br>V.51 mit Stop-Sicherung: <b class="pos">+1.612 $</b>, größter Rückgang 89 %</p><p>Dieselbe Regel mit 100 $ Einsatz (Nr. 251, 279, 335, 336) war in allen vier Teilzeiträumen im Plus. Auch hier steckt ein Fünftel des Gewinns in einem einzigen langen Short.</p>
+      <div class="ov-btns"><a class="ov-btn" href="liste.html#397">In der Liste ansehen<small>große Kurve und alle Werte</small></a></div></div>
+    </div>
+    <h3 style="margin:18px 0 8px">Warum nicht mehr Einsatz?</h3>
+    <p class="ov-note" style="margin:0 0 12px">Auf dem Papier bringt derselbe Test mit 600 $ je Trade +83.267 $. Der Rückgang in Prozent wirkt nur harmlos, weil das Konto Anfang 2025 schnell gewachsen war. Wer an einem schlechteren Tag startet, verliert mit hohem Einsatz das halbe oder ganze Konto.</p>
+    <div class="tw"><table class="ov-tf"><tr><th>Test</th><th class="r">Einsatz je Trade</th><th class="r">Gewinn</th><th class="r">größter Rückgang</th><th class="r">in Dollar</th><th class="r">Starts, die das Konto halbiert hätten</th><th class="r">ganz geleert</th></tr><tr><td><b>Nr. 375</b></td><td class="r">100 $</td><td class="r pos">+15.425 $</td><td class="r">23 %</td><td class="r">4.243 $</td><td class="r"><b class="pos">0 %</b></td><td class="r">0 %</td></tr><tr><td><b>Nr. 596</b></td><td class="r">150 $</td><td class="r pos">+23.522 $</td><td class="r">24 %</td><td class="r">5.949 $</td><td class="r"><b class="pos">0 %</b></td><td class="r">0 %</td></tr><tr><td><b>Nr. 595</b></td><td class="r">200 $</td><td class="r pos">+30.307 $</td><td class="r">25 %</td><td class="r">9.044 $</td><td class="r"><b class="">3 %</b></td><td class="r">0 %</td></tr><tr><td><b>Nr. 597</b></td><td class="r">250 $</td><td class="r pos">+38.404 $</td><td class="r">28 %</td><td class="r">10.662 $</td><td class="r"><b class="neg">12 %</b></td><td class="r">0 %</td></tr><tr><td><b>Nr. 602</b></td><td class="r">300 $</td><td class="r pos">+45.094 $</td><td class="r">31 %</td><td class="r">13.118 $</td><td class="r"><b class="neg">20 %</b></td><td class="r">0 %</td></tr><tr><td><b>Nr. 603</b></td><td class="r">400 $</td><td class="r pos">+56.548 $</td><td class="r">35 %</td><td class="r">17.881 $</td><td class="r"><b class="neg">32 %</b></td><td class="r">5 %</td></tr><tr><td><b>Nr. 604</b></td><td class="r">500 $</td><td class="r pos">+69.224 $</td><td class="r">38 %</td><td class="r">22.625 $</td><td class="r"><b class="neg">44 %</b></td><td class="r">13 %</td></tr><tr><td><b>Nr. 605</b></td><td class="r">600 $</td><td class="r pos">+83.267 $</td><td class="r">42 %</td><td class="r">26.698 $</td><td class="r"><b class="neg">52 %</b></td><td class="r">23 %</td></tr></table></div>
+    <p class="ov-warn">Gerechnet mit 10.000 $ und einem Start an jedem einzelnen Trade bis April 2026, immer bis Oktober 2026. Nimmt man 2024 dazu, hätten bei Nr. 596 auch mit 150 $ noch 2 % der Starts das Konto halbiert.</p>
+  </section>
+
+  <section class="ov-sec" id="backtests">
+    <h2>Backtests</h2>
+    <div class="ov-stats"><div><b>607</b><small>nummerierte Tests</small></div><div><b>215.040</b><small>Trades zusammen</small></div><div><b>273</b><small>im Plus (45 %)</small></div><div><b>196</b><small>abgebrochen (Konto halbiert)</small></div></div>
+    <p class="ov-warn">MT4-Strategietester, „Jeder Tick“ aus M1-Daten, Startkapital 10.000 $, Spread fest 0,33 $ bei Gold und 16,18 $ bei BTC, kleinstes Lot 0,1. 254 Tests laufen über 21 Monate am Stück, davon 76 im Plus und 113 abgebrochen.</p>
+    <div class="ov-grid" style="margin-top:12px">
+      <div class="ov-card"><h3>👍 Was geholfen hat</h3><ul><li><b>Weites Ziel:</b> Ab CRV 1:6 waren 27 von 48 Tests im Plus, bis CRV 1:3 nur 2 von 80</li><li><b>Langsame EMA</b> (150 bis 250 auf H1) als Richtung</li><li><b>Fester Einsatz:</b> 12 von 40 im Plus, Martingale mit 2 Stufen 25 von 120</li></ul></div>
+      <div class="ov-card"><h3>👎 Was nicht funktioniert hat</h3><ul><li><b>Lange Leiter</b> (12 bis 18 Stufen): 18 von 18 Tests über 21 Monate abgebrochen, meist schon im Februar 2025</li><li><b>Schnell rein, schnell raus</b> (Ziel 1 bis 1,5 × Risiko): 34 von 36 abgebrochen, auch in den Stunden mit viel Volumen</li><li><b>Teilprofite:</b> schneiden die seltenen großen Gewinne ab</li></ul></div>
+      <div class="ov-card"><h3>⚖️ Wie belastbar?</h3><ul><li><b>Kurze Tests täuschen:</b> Über 30 Tage waren 55 von 63 im Plus. Von den 11 besten Einstellungen blieb im Zeitraum davor nur 1 im Plus</li><li>Bei 607 Versuchen sehen einige <b>allein durch Zufall</b> gut aus</li><li>Keine Einstellung mit 5 oder mehr Trades am Tag blieb über 21 Monate im Plus</li></ul></div>
+    </div>
+    <div class="ov-btns"><a class="ov-btn primary" href="liste.html">📈 Alle 607 Backtests ansehen<small>mit Kontokurve und Monaten</small></a></div>
+    <p class="ov-note">Backtests zeigen die Vergangenheit und sind keine Zusage für die Zukunft. Keine Anlageberatung.</p>
+  </section>
+
+  <section class="ov-sec">
+    <h2>Versionen</h2>
+    <div class="ov-card ov-vers">
+      <div><b>V.50</b>Filter 14: Marktphase (Trend oder seitwärts) – mit dieser Version sind alle Backtests gemacht</div>
+      <div><b>V.49</b>Filter 11 bis 13: Kerzen in Folge, Anteil grün/rot, Einstieg nach Überdehnung; Pausen nach Verlustserien</div>
+      <div><b>V.48</b>Filter 1 bis 10: Trend, Einstieg, Abstand, Tagestrend, Schutz, RSI, MA, Steigung, HiLo, Uhrzeit</div>
+      <div><b>V.47</b>Break-Even-, Trailing- und Teilprofit-Stufen im laufenden Trade, Margin-Prüfung vor jeder Order</div>
+      <div><b>V.1</b>erste Version, 12.09.2026</div>
+    </div>
+  </section>
+  <div style="height:40px"></div>
+</div>
+<script src="../../nav.js"></script>
+<script src="zoom.js"></script>
+</body>
+</html>

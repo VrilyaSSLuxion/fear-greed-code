@@ -14,7 +14,7 @@
     background-image:radial-gradient(ellipse 80% 50% at 30% 0%,rgba(120,40,110,.2),transparent 70%)}
   body[dir=rtl]{direction:rtl}
   a{color:inherit}
-  .page{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+  .page{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
   .hero{display:flex;flex-wrap:wrap;align-items:center;gap:18px 26px;padding:22px 24px;border:2px solid var(--frame,#fff);border-radius:18px;background:var(--panel)}
   .hero h1{font-size:34px;font-weight:800;line-height:1.1}
   .hero h1 span{color:var(--gold)}
@@ -29,9 +29,53 @@
   .card .t{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:800}
   .card .t i{font-style:normal;font-size:22px}
   .card p{color:#d9cfe2;font-size:13.5px}
+  /* 07.12.2026c: Überschriften „Bereiche“ und „Wissen & Links“ im goldenen Rahmen wie die Projekt-Gruppen */
+  #hMain,#hMore{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:800;letter-spacing:0;text-transform:none;color:var(--text);padding:5px 14px;border:2px solid var(--gold);border-radius:10px;background:rgba(246,196,83,.07)}
+  /* 07.12.2026: Name jeder Bereich-/Link-Kachel in eigenem goldenen Rahmen, Kacheln mit 3-px-Rahmen (wie „Meine Projekte“) */
+  .card{border-width:3px}
+  .card .t{align-self:flex-start;border:2px solid var(--gold);border-radius:9px;padding:3px 11px;background:rgba(246,196,83,.08)}
   h2{font-size:15px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+  /* NEU 07.12.2026: Überblick über alle Projekte/Repositories mit Vorschaubild */
+  .projhead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .projhead .cnt{color:var(--muted);font-size:13.5px;font-weight:600}
+  .pgroup{display:flex;flex-direction:column;gap:12px}
+  .pgroup h3{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;font-size:15px;font-weight:800;padding:5px 14px;border:2px solid var(--gold);border-radius:10px;background:rgba(246,196,83,.07)}
+  .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;grid-auto-rows:1fr}
+  .proj{display:flex;flex-direction:column;border:2px solid var(--frame,#fff);border-radius:14px;background:var(--panel);overflow:hidden;transition:border-color .15s,transform .15s}
+  .proj:hover{border-color:var(--gold);transform:translateY(-2px)}
+  .proj .img{display:block;aspect-ratio:16/9;background:#0a050d center top/cover no-repeat;border-bottom:1px solid var(--line2)}
+  .proj .img.noimg{display:flex;align-items:center;justify-content:center;font-size:46px;background:linear-gradient(135deg,#2a1438,#160b1b)}
+  .proj .body{display:flex;flex-direction:column;gap:6px;padding:12px 14px 14px;flex:1}
+  .proj .tt{font-size:16.5px;font-weight:800;display:flex;align-items:center;gap:8px}
+  .proj p{color:#d9cfe2;font-size:13px;flex:1}
+  .tags{display:flex;gap:5px;flex-wrap:wrap}
+  .tag{font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid var(--line2);color:#cbb8d8;white-space:nowrap}
+  .tag.ok{border-color:rgba(63,214,163,.6);color:var(--green)}
+  .plinks{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+  .plinks a{font-size:12.5px;font-weight:800;padding:5px 11px;border-radius:9px;border:1.5px solid rgba(255,255,255,.75);background:var(--panel2);text-decoration:none;white-space:nowrap}
+  .plinks a:hover{border-color:var(--gold)}
+  .plinks a.main{background:linear-gradient(135deg,#8a3fb8,#b34fae);border-color:transparent;color:#fff}
+  .repos{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted)}
+  .repos a{padding:4px 10px;border:1.5px solid var(--line2);border-radius:999px;text-decoration:none;color:#e9dcf2;font-weight:700}
+  .repos a:hover{border-color:var(--gold)}
+  /* 07.12.2026b: deutlichere Rahmen um jedes Projekt, Projektname in eigenem goldenen Rahmen */
+  .proj{border:3px solid var(--frame,#fff)}
+  .proj .img{border-bottom:2px solid var(--frame,#fff)}
+  .proj .tt{align-self:flex-start;border:2px solid var(--gold);border-radius:9px;padding:3px 11px;background:rgba(246,196,83,.08);margin-bottom:2px}
+  .pgrid{gap:18px}
   footer{color:var(--dim);font-size:12.5px;border-top:1px solid var(--line);padding-top:14px}
   @media (max-width:560px){.hero h1{font-size:26px}.fg{margin-inline-start:0;width:100%}}
+  /* 08.12.2026 Vorschau: Bild nur im weißen Kasten, rundherum dunkler Rand (wie vom Nutzer markiert) */
+  .proj .img{margin:10px;border:2px solid #fff;border-radius:8px;background-color:#0a050d}
+  .proj .img{border-bottom:2px solid #fff}
+  .proj .body{border-top:2px solid var(--frame,#fff)}
+
+  /* 08.12.2026 Vorschau 2: Gruppen-Überschriften groß, über die ganze Breite, mit Trennlinie */
+  .pgroup{margin-top:18px}
+  .pgroup h3{align-self:stretch;display:flex;font-size:24px;padding:12px 20px;border-width:3px;border-left-width:12px;border-radius:14px;background:linear-gradient(90deg,#2a1236,#140a1b);position:relative;margin:14px 0 4px}
+  .pgroup h3::before{content:"";position:absolute;left:-12px;right:-3px;top:-20px;height:4px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--gold) 15%,#84329B 85%,transparent)}
+  .pgroup:first-child h3::before{display:none}
+  @media (max-width:600px){.pgroup h3{font-size:20px;padding:10px 14px}}
 </style>
 <link rel="stylesheet" href="nav.css">
 </head>
@@ -42,6 +86,9 @@
     <div><h1>VrilyaSS <span>Trading</span></h1><p id="lead"></p></div>
     <a class="fg" href="fear-greed/" id="fgBox"><span class="n" id="fgN">–</span><span><small id="fgCap"></small><b id="fgZ">–</b></span></a>
   </section>
+  <div class="projhead"><h2 id="hProj"></h2><span class="cnt" id="projCnt"></span></div>
+  <div id="projects" style="display:flex;flex-direction:column;gap:20px"></div>
+  <div class="repos" id="repos"></div>
   <h2 id="hMain"></h2>
   <div class="grid" id="main"></div>
   <h2 id="hMore"></h2>
@@ -53,13 +100,13 @@
 <script>
 // Startseite: Kacheln zu allen Bereichen der Website, aktueller Fear-&-Greed-Wert aus den Daten der Fear-&-Greed-Seite
 const T = {
-  de: { lead: 'Fear & Greed Index, Liquidation Heatmap, Trading Tools und ausgewählte Trading-Links an einem Ort.', cap: 'Fear & Greed jetzt', hMain: 'Bereiche', hMore: 'Wissen & Links',
+  de: { lead: 'Fear & Greed Index, Liquidation Heatmap, Trading Tools und ausgewählte Trading-Links an einem Ort.', cap: 'Fear & Greed jetzt', hMain: '🧭 Bereiche', hMore: '🎓 Wissen & Links',
     foot: 'Keine Anlageberatung – Trading ist mit Risiken verbunden. Fear & Greed: Nachbau im Stil von Smart Money Crypto, keine offizielle Seite. © VrilyaSS',
     z: ['Extreme Angst', 'Angst', 'Neutral', 'Gier', 'Extreme Gier'] },
-  en: { lead: 'Fear & Greed Index, liquidation heatmap, trading tools and selected trading links in one place.', cap: 'Fear & Greed now', hMain: 'Sections', hMore: 'Knowledge & links',
+  en: { lead: 'Fear & Greed Index, liquidation heatmap, trading tools and selected trading links in one place.', cap: 'Fear & Greed now', hMain: '🧭 Sections', hMore: '🎓 Knowledge & links',
     foot: 'Not financial advice – trading involves risk. Fear & Greed: rebuild in the style of Smart Money Crypto, not an official site. © VrilyaSS',
     z: ['Extreme fear', 'Fear', 'Neutral', 'Greed', 'Extreme greed'] },
-  ar: { lead: 'مؤشر الخوف والطمع وخريطة التصفيات وأدوات التداول وروابط مختارة في مكان واحد.', cap: 'الخوف والطمع الآن', hMain: 'الأقسام', hMore: 'معرفة وروابط',
+  ar: { lead: 'مؤشر الخوف والطمع وخريطة التصفيات وأدوات التداول وروابط مختارة في مكان واحد.', cap: 'الخوف والطمع الآن', hMain: '🧭 الأقسام', hMore: '🎓 معرفة وروابط',
     foot: 'ليست نصيحة استثمارية – التداول ينطوي على مخاطر. Fear & Greed: إعادة بناء بأسلوب Smart Money Crypto، ليس موقعاً رسمياً. © VrilyaSS',
     z: ['خوف شديد', 'خوف', 'محايد', 'طمع', 'طمع شديد'] }
 };
@@ -68,6 +115,9 @@ const CARDS = {
     ['fear-greed/', '📊', ['Fear & Greed Index', 'Fear & Greed Index', 'مؤشر الخوف والطمع'], ['Futures, Flows und Makro – Index, Signale, Charts und Alarme.', 'Futures, flows and macro – index, signals, charts and alerts.', 'العقود الآجلة والتدفقات والاقتصاد الكلي – المؤشر والإشارات والرسوم والتنبيهات.']],
     ['heatmap/', '🔥', ['Liquidation Heatmap', 'Liquidation heatmap', 'خريطة التصفيات'], ['Wo liegen die Liquidationen? Zonen, Bubbles, Alarme mit Einstieg, SL und TP.', 'Where are the liquidations? Zones, bubbles, alerts with entry, SL and TP.', 'أين تقع التصفيات؟ مناطق وفقاعات وتنبيهات مع الدخول ووقف الخسارة والهدف.']],
     ['tools/', '🧰', ['Trading Tools', 'Trading tools', 'أدوات التداول'], ['MetaTrader, TradingView und Desktop-Tools wie das Fib Overlay.', 'MetaTrader, TradingView and desktop tools like the Fib Overlay.', 'ميتاتريدر وتريدنج فيو وأدوات سطح المكتب مثل Fib Overlay.']],
+    ['windows-tools/', '🪟', ['Windows Tools', 'Windows tools', 'أدوات ويندوز'], ['Programme und Web-Apps für PC und Handy, z. B. AAACHILM – die Smartphone-App-Übersicht.', 'Programs and web apps for PC and phone, e.g. AAACHILM – the smartphone app overview.', 'برامج وتطبيقات ويب للكمبيوتر والهاتف، مثل AAACHILM.']],   // 07.12.2026
+    ['lernen/', '🎓', ['Lernen', 'Education', 'التعليم'], ['Lern-Materialien für Kinder zum Ausdrucken, z. B. ABC-Lern-Tafeln.', 'Learning materials for kids to print, e.g. ABC learning charts.', 'مواد تعليمية للأطفال للطباعة.']],   // 07.12.2026
+    ['spiele/', '🎮', ['Spiele', 'Games', 'ألعاب'], ['Eigene Spiele direkt im Browser, z. B. Snowboard: vom Gipfel bis in die Großstadt.', 'My own games right in the browser, e.g. Snowboard: from the summit down to the city.', 'ألعابي الخاصة مباشرة في المتصفح.']],   // 26.12.2026
     ['youtube/', '▶️', ['YouTube-Kanäle', 'YouTube channels', 'قنوات يوتيوب'], ['Empfohlene Trading-Kanäle mit kurzer Beschreibung.', 'Recommended trading channels with a short description.', 'قنوات تداول موصى بها مع وصف قصير.']]
   ],
   more: [
@@ -98,6 +148,60 @@ function draw() {
 window.addEventListener('sitelang', draw);
 fetch('fear-greed/data/latest.json', { cache: 'no-store' }).then(r => r.json()).then(j => { /* V21: gleiche Variante wie die Fear-&-Greed-Seite (Binance, 90 Tage) */ FG = (j.modes?.binance90 || j.modes?.binance)?.index ?? null; draw(); }).catch(() => { });
 draw();
+
+// NEU 07.12.2026: alle Projekte nach Themen – Bild, Kurzbeschreibung, Öffnen + GitHub
+const GH = 'https://github.com/VrilyaSSLuxion/';
+const PT = {
+  de: { h: 'Meine Projekte', cnt: (p, r) => `${p} Projekte · ${r} Repositories auf GitHub`, open: 'Öffnen', dl: 'Download', code: 'GitHub', repos: 'Alle Repositories:' },
+  en: { h: 'My projects', cnt: (p, r) => `${p} projects · ${r} repositories on GitHub`, open: 'Open', dl: 'Download', code: 'GitHub', repos: 'All repositories:' },
+  ar: { h: 'مشاريعي', cnt: (p, r) => `${p} مشاريع · ${r} مستودعات على GitHub`, open: 'فتح', dl: 'تنزيل', code: 'GitHub', repos: 'كل المستودعات:' }
+};
+const PROJECTS = [
+  { g: ['📈 Marktanalyse', '📈 Market analysis', '📈 تحليل السوق'], items: [
+    { img: 'fear-greed.png', t: '📊 Smart Money Fear & Greed', d: ['Futures, Flows und Makro – Index, Signale, Charts und Alarme.', 'Futures, flows and macro – index, signals, charts and alerts.', 'العقود الآجلة والتدفقات والاقتصاد الكلي.'], tags: [['Web', 'Web', 'ويب'], ['Live', 'Live', 'مباشر', 'ok']], open: 'fear-greed/', repo: 'fear-greed-code' },
+    { img: 'heatmap.png', t: '🔥 Liquidation Heatmap', d: ['Wo liegen die Liquidationen? Zonen, Bubbles, Orderbuch-Wände, Alarme mit Einstieg, SL und TP.', 'Where are the liquidations? Zones, bubbles, order book walls, alerts with entry, SL and TP.', 'أين تقع التصفيات؟'], tags: [['Web', 'Web', 'ويب'], ['Live', 'Live', 'مباشر', 'ok']], open: 'heatmap/', repo: 'fear-greed-code' }
+  ] },
+  { g: ['🧰 Trading Tools', '🧰 Trading tools', '🧰 أدوات التداول'], items: [
+    { img: 'tools.png', t: '🧰 Trading Tools', d: ['MetaTrader, über 460 TradingView-Skripte, Desktop-Tools und Shortcuts.', 'MetaTrader, 460+ TradingView scripts, desktop tools and shortcuts.', 'ميتاتريدر وأكثر من 460 سكربت.'], tags: [['Web', 'Web', 'ويب']], open: 'tools/' },
+    { img: 'ticker.png', t: '₿ VrilyaSS Ticker', d: ['Bitcoin-Ticker als eigenes Windows-Programm: Kurs $/€, Liquidations-Cluster, Longs/Shorts – immer im Vordergrund.', 'Bitcoin ticker as its own Windows program: price $/€, liquidation clusters, longs/shorts – always on top.', 'شريط بيتكوين كبرنامج ويندوز.'], tags: [['Windows', 'Windows', 'ويندوز'], ['Download', 'Download', 'تنزيل', 'ok']], open: 'tools/#/ticker', dl: GH + 'ticker/releases/latest', repo: 'ticker' },
+    { img: 'fib-overlay.png', t: '📐 Fib Overlay', d: ['Durchsichtiges Fibonacci-Overlay (SK-System), das über jedem Chart liegt – Pocket Option, TradingView, MetaTrader. Fib vom Hoch zum Tief ziehen, und Entry, Stop-Loss, Break-Even und TP1–TP3 der vier Setups stehen sofort am Chart. Dazu Zeichenwerkzeuge wie bei TradingView, Alarme an Linien und 50 Designs.', 'Transparent Fibonacci overlay (SK system) that sits on top of any chart – Pocket Option, TradingView, MetaTrader. Drag the fib from high to low and entry, stop loss, break-even and TP1–TP3 of the four setups appear right on the chart. Plus TradingView-style drawing tools, alerts at lines and 50 designs.', 'طبقة فيبوناتشي شفافة فوق أي رسم بياني مع إعدادات الدخول ووقف الخسارة والأهداف وأدوات رسم.'], tags: [['Windows', 'Windows', 'ويندوز'], ['V6', 'V6', 'V6', 'ok'], ['Download', 'Download', 'تنزيل', 'ok']], open: 'tools/#/fib-overlay', repo: 'fib-overlay' },
+    { icon: '🖥️', t: '🖥️ Quant Terminal', d: ['Inoffizielle Windows-Edition des kostenlosen Quant Terminal: Charts, Indikatoren, Alarme – mit Launcher (MIT).', 'Unofficial Windows edition of the free Quant Terminal: charts, indicators, alerts – with launcher (MIT).', 'نسخة ويندوز غير رسمية.'], tags: [['Windows', 'Windows', 'ويندوز'], ['Open Source', 'Open source', 'مفتوح']], repo: 'quant-terminal' }
+  ] },
+  { g: ['🪟 Windows Tools', '🪟 Windows tools', '🪟 أدوات ويندوز'], items: [
+    { img: 'aaachilm.png', t: ['📱 AAACHILM – Smartphone-App-Übersicht', '📱 AAACHILM – Smartphone app overview', '📱 AAACHILM – نظرة عامة على تطبيقات الهاتف'], d: ['Smartphone-App-Übersicht: welche Apps brauche ich auf welchem Handy? Geräte-Steckbriefe, Speicher, Abos & Erinnerungen.', 'Smartphone app overview: which apps do I need on which phone? Device spec sheets, storage, subscriptions & reminders.', 'نظرة عامة على تطبيقات الهاتف.'], tags: [['Web-App', 'Web app', 'تطبيق ويب'], ['Offline', 'Offline', 'بدون إنترنت'], ['v4', 'v4', 'v4', 'ok']], open: 'https://vrilyassluxion.github.io/AAACHILM-Smartphone-App-Uebersicht/', repo: 'AAACHILM-Smartphone-App-Uebersicht', imgHref: GH + 'AAACHILM-Smartphone-App-Uebersicht' },
+    { img: 'argos.png', t: '📡 ARGOS-Tracker', d: ['Frühwarnsystem für öffentliche Investitions-Signale: prüft alle paar Minuten SEC-Pflichtmeldungen, deutsche Ad-hoc-Mitteilungen und News zu einer eigenen Watchlist und meldet sich, bevor die großen Medien berichten. Mit Alarmton, Leiste über der Taskleiste und optional Telegram, ntfy oder E-Mail; jeder Hinweis einfach erklärt (Aktie, ISIN, wo kaufen, Chart). Keine Anlageberatung.', 'Early warning system for public investment signals: checks SEC filings, German ad hoc announcements and news for your own watchlist every few minutes and alerts you before the big media report. With alarm sound, a bar above the taskbar and optional Telegram, ntfy or e-mail; every hint explained simply (stock, ISIN, where to buy, chart). Not financial advice.', 'نظام إنذار مبكر لإشارات الاستثمار العامة (SEC، الإفصاحات، الأخبار) مع تنبيه وشريط فوق شريط المهام.'], tags: [['Windows', 'Windows', 'ويندوز'], ['v13', 'v13', 'v13', 'ok']], open: 'https://vrilyassluxion.github.io/ARGOS-Tracker/', repo: 'ARGOS-Tracker' },
+    { img: 'argos-abo-waechter.png', t: '🛡️ Argos Abo-Wächter', d: ['Abos, Kosten und Kündigungsfristen im Blick, dazu Geräte und To-dos – verschlüsselt auf dem eigenen PC.', 'Subscriptions, costs and cancellation deadlines at a glance, plus devices and to-dos – encrypted on your own PC.', 'الاشتراكات والتكاليف ومواعيد الإلغاء في مكان واحد – مشفرة على جهازك.'], tags: [['Windows · Web', 'Windows · Web', 'ويندوز · ويب'], ['v3', 'v3', 'v3', 'ok']], open: 'windows-tools/#argos-abo-waechter', repo: 'Argos-Abo-Waechter' },
+    { img: 'wlan-passwoerter.svg', t: ['📶 WLAN-Passwörter', '📶 WLAN passwords', '📶 كلمات مرور الواي فاي'], d: ['Zeigt alle auf dem eigenen PC gespeicherten WLANs mit Passwort an – per Doppelklick, mit Admin-Abfrage. Auf Wunsch als Textdatei auf dem Desktop gespeichert, alte Listen werden nie überschrieben.', 'Shows all Wi-Fi networks saved on your own PC with their password – one double-click, with admin prompt. Optionally saved as a text file on the desktop; old lists are never overwritten.', 'يعرض شبكات الواي فاي المحفوظة على جهازك مع كلمات المرور.'], tags: [['Windows', 'Windows', 'ويندوز'], ['V1', 'V1', 'V1', 'ok'], ['BAT', 'BAT', 'BAT']], open: 'windows-tools/#wlan-passwoerter', dl: 'https://github.com/VrilyaSSLuxion/windows-tools/raw/main/wlan-passwoerter/WLAN-Passwoerter_v1.bat', repo: 'windows-tools' },
+    { img: 'windows-repair-tool.svg', t: ['🛠️ Windows Repair Tool', '🛠️ Windows Repair Tool', '🛠️ أداة إصلاح ويندوز'], d: ['Repariert beschädigte Windows-Systemdateien per Menü – erst DISM, dann SFC, in der richtigen Reihenfolge. Für die Zeit nach Stromausfall, Bluescreens oder plötzlichen Fehlermeldungen; mit Erklärung vor jedem Schritt und verständlicher Zusammenfassung.', 'Repairs damaged Windows system files from a menu – DISM first, then SFC, in the right order. For after a power cut, blue screens or sudden error messages; with an explanation before each step and a plain summary.', 'يصلح ملفات نظام ويندوز التالفة عبر قائمة: DISM ثم SFC.'], tags: [['Windows', 'Windows', 'ويندوز'], ['V1', 'V1', 'V1', 'ok'], ['BAT', 'BAT', 'BAT']], open: 'windows-tools/#windows-repair-tool', dl: 'https://github.com/VrilyaSSLuxion/Windows-Repair-Tool/raw/main/RepairTool.bat', repo: 'Windows-Repair-Tool' },
+    { icon: '🧩', t: '🧩 Windows-Helfer', d: ['Kleine Bat-/PowerShell-Skripte, z. B. „Projekt von GitHub holen“ mit Ordnerauswahl.', 'Small Bat/PowerShell scripts, e.g. “fetch project from GitHub” with folder picker.', 'سكربتات ويندوز صغيرة.'], tags: [['Windows', 'Windows', 'ويندوز'], ['Skripte', 'Scripts', 'سكربتات']], open: 'windows-tools/', repo: 'windows-tools' }
+  ] },
+  { g: ['🎮 Spiele', '🎮 Games', '🎮 ألعاب'], items: [   // 26.12.2026
+    { img: 'snowboard.jpg', t: ['🏂 Snowboard', '🏂 Snowboard', '🏂 سنوبورد'], d: ['Arcade-Snowboard im Browser: 9 Strecken vom Gipfel bis in die Großstadt, Tricks, Rails, Wingsuit, Lawine und Geheimwege. Mit Tastatur, PS4-Controller oder Touch.', 'Arcade snowboarding in the browser: 9 tracks from the summit down to the city, tricks, rails, wingsuit, avalanche and secret paths. Keyboard, PS4 controller or touch.', 'لعبة تزلج على الثلج في المتصفح: 9 مسارات من القمة إلى المدينة.'], tags: [['Web', 'Web', 'ويب'], ['v2', 'v2', 'v2', 'ok'], ['Kostenlos', 'Free', 'مجاني']], open: 'https://vrilyassluxion.github.io/snowboard/', dl: 'https://vrilyassluxion.github.io/snowboard/download/Snowboard-v2.html', repo: 'snowboard' }
+  ] },
+  { g: ['🎓 Lernen', '🎓 Education', '🎓 التعليم'], items: [   // 07.12.2026; 16.12.2026: Tafeln online
+    { icon: '🔤', t: ['🔤 Kinder-ABC-Lern-Tafeln', '🔤 Kids ABC learning charts', '🔤 لوحات تعلّم الحروف'], d: ['Bunte DIN-A4-Lerntafeln zum Ausdrucken: ABC-Poster, Buchstaben A–Z mit Bildern, Wörter mit Silbenfarben, 100 Lese-Tafeln, 50 Bilder-Satz-Blätter und Bilderbuch-Geschichten.', 'Colourful A4 learning charts to print: ABC poster, letters A–Z with pictures, words with coloured syllables, 100 reading cards.', 'لوحات تعليمية ملوّنة بحجم A4 للطباعة.'], tags: [['DIN A4', 'A4', 'A4'], ['Druck-PDF', 'Print PDF', 'PDF']], open: 'lernen/abc-tafeln/', dl: 'https://vrilyassluxion.github.io/Kinder-Lerntafeln/pdf/0_ALLES_225_Blaetter.pdf', repo: 'Kinder-Lerntafeln' },
+    { icon: '🔢', t: ['🔢 Mathe-Tafeln', '🔢 Maths charts', '🔢 لوحات الرياضيات'], d: ['35 bunte DIN-A4-Tafeln zum Ausdrucken: Zahlen 0–20, Zahlenhäuser, Plus und Minus bis 10, größer und kleiner.', '35 colourful A4 charts to print: numbers 0–20, number houses, plus and minus to 10, greater and less.', 'لوحات رياضيات ملوّنة بحجم A4 للطباعة.'], tags: [['DIN A4', 'A4', 'A4'], ['Druck-PDF', 'Print PDF', 'PDF']], open: 'lernen/mathe-tafeln/', dl: 'https://vrilyassluxion.github.io/Kinder-Lerntafeln/mathe/pdf/0_ALLES_Mathe_35_Blaetter.pdf', repo: 'Kinder-Lerntafeln' }
+  ] },
+  { g: ['🍳 Familie & Küche', '🍳 Family & kitchen', '🍳 العائلة والمطبخ'], items: [   // 19.12.2026
+    { icon: '📜', t: ['📜 GISELA Codex – Familien-Rezepte', '📜 GISELA Codex – family recipes', '📜 GISELA Codex – وصفات العائلة'], d: ['Rezepte einfach erzählen statt tippen: Die App hört zu, die KI macht daraus ein sauberes Rezept mit Zutaten, Schritten, Zeit, Kosten und Kalorien. Fotos „gekocht von …“, Varianten (Kinder, wenig Salz, vegan, koscher), Drucken als Rezeptbuch – und eine verschlüsselte Familien-Sammlung für alle.', 'Tell recipes instead of typing: the app listens, AI turns it into a clean recipe with ingredients, steps, time, cost and calories. Photos “cooked by …”, variants (kids, low salt, vegan, kosher), print as a recipe book – and an encrypted family collection for everyone.', 'وصفات بالصوت بدل الكتابة: الذكاء الاصطناعي يحولها إلى وصفة مرتبة، مع صور ونسخ وطباعة ومجموعة عائلية مشفرة.'], tags: [['Web · Handy', 'Web · phone', 'ويب · هاتف'], ['v2', 'v2', 'v2', 'ok']], open: 'https://vrilyassluxion.github.io/GISELA-Codex/', repo: 'GISELA-Codex' }
+  ] }
+];
+const REPOS = ['fear-greed-code', 'ticker', 'fib-overlay', 'quant-terminal', 'AAACHILM-Smartphone-App-Uebersicht', 'ARGOS-Tracker', 'Argos-Abo-Waechter', 'windows-tools', 'Windows-Repair-Tool', 'Kinder-Lerntafeln', 'GISELA-Codex', 'snowboard', 'VrilyaSSLuxion.github.io'];
+function drawProjects() {
+  const l = window.SITE_LANG || 'de', i = { de: 0, en: 1, ar: 2 }[l], t = PT[l];
+  const n = PROJECTS.reduce((a, g) => a + g.items.length, 0);
+  document.getElementById('hProj').textContent = t.h;
+  document.getElementById('projCnt').textContent = t.cnt(n, REPOS.length);
+  document.getElementById('projects').innerHTML = PROJECTS.map(g => `<div class="pgroup"><h3>${esc(g.g[i])}</h3><div class="pgrid">` + g.items.map(p => {
+    const href = p.imgHref || p.open || (GH + p.repo);   // imgHref: Klick auf Bild führt woanders hin (AAACHILM → GitHub-Repo)
+    const img = p.img ? `<a class="img" href="${href}" style="background-image:url('img/projekte/${p.img}')"></a>` : `<a class="img noimg" href="${href}">${p.icon}</a>`;
+    const links = [p.open ? `<a class="main" href="${p.open}">${t.open}</a>` : '', p.dl ? `<a href="${p.dl}" target="_blank" rel="noopener">⬇ ${t.dl}</a>` : '', p.repo ? `<a href="${GH + p.repo}" target="_blank" rel="noopener">${t.code} ↗</a>` : ''].join('');
+    return `<div class="proj">${img}<div class="body"><span class="tt">${esc(Array.isArray(p.t) ? p.t[i] : p.t)}</span><p>${esc(p.d[i])}</p><div class="tags">${p.tags.map(x => `<span class="tag ${x[3] || ''}">${esc(x[i])}</span>`).join('')}</div><div class="plinks">${links}</div></div></div>`;
+  }).join('') + '</div></div>').join('');
+  document.getElementById('repos').innerHTML = `<span>${t.repos}</span>` + REPOS.map(r => `<a href="${GH + r}" target="_blank" rel="noopener">${r}</a>`).join('');
+}
+window.addEventListener('sitelang', drawProjects);
+drawProjects();
 </script>
 </body>
 </html>
