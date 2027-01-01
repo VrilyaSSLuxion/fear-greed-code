@@ -9,7 +9,7 @@ import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { TvBridge } from './collector/tvbridge.mjs';
 import { TvBridge3 } from './collector/tvbridge3.mjs';
-import { TvBridge4, sel4, text4 } from './collector/tvbridge4.mjs';
+import { TvBridge4, sel4, text4 } from './collector/tvbridge4.mjs'; import { Mt5Bridge } from './collector/mt5.mjs';
 import { HmLevels, SIG_DEF, BT, tvText, sigText } from './collector/hmlevels.mjs';
 import { CandleStore } from './collector/candles.mjs';
 import { collect, vkey, BASE_VARIANTS, SRCS, WINS, longHistData, longHistLoad } from './collector/engine.mjs';
@@ -589,7 +589,7 @@ function tkLevels(parts, per, px) { let hm = null; try { hm = latestHm(); } catc
 function tvLevels4(q) { const o = HL.out; if (!o) return null; const c = cfg(), sg = { signal: HL.st.sig || null, hist: HL.st.hist || [], price: o.price };
   if (q.src === 'T') { const r = tkLevels(q.site ? hmParts(c.heat.src || 'binance') : q.ex.length ? q.ex : ['binance'], q.site ? c.heat.per || 'all' : q.per, o.price); return r && { ...sg, ...r, t: r.t || o.t }; }
   return { ...sg, ...hmAll(hmBins(), { levs: q.levs, since: q.since, mode: q.each ? 'each' : 'sum', each: q.n || 2 }, o.price), t: o.t }; }
-const TVB4 = new TvBridge4({ log, levels: tvLevels4 });
+const TVB4 = new TvBridge4({ log, levels: tvLevels4 }); const MT5 = new Mt5Bridge({ log, levels: tvLevels4 });
 const tgOn = c => c.telegram.enabled && c.telegram.token && c.telegram.chatId;
 function levelOut() { const o = HL.out; if (!o) return null; const w = HL.st.w, r = cfg().lvSig, s = HL.st.sig || null; const x = { updated: o.t, coin: 'BTC', price: o.price, next: o.next, mid: o.next.mid, strong: o.strong, above: o.above, below: o.below,
     watch: w ? { side: w.up ? 'below' : 'above', p: w.lv.p, t: w.t, ext: w.ext, trigger: Math.round(w.ext * (w.up ? 1 + r.react / 100 : 1 - r.react / 100)), broken: Math.round(w.lv.p * (w.up ? 1 - r.brk / 100 : 1 + r.brk / 100)) } : null,
@@ -725,6 +725,7 @@ server.listen(PORT, '127.0.0.1', () => {
   CANDLES.start();   // V28
   if (cfg().tvBridge3 !== false) TVB3.start();   // V29
   if (cfg().tvBridge4 !== false) TVB4.start();   // V30
+  if (cfg().mt5Bridge !== false) MT5.start();   // V30: MetaTrader 5
   setTimeout(() => { let st = {}; try { st = JSON.parse(fs.readFileSync(HMSIG_PATH, 'utf8')); } catch { } HL.start(st); }, 20e3);   // erst nach dem Start der Hauptdaten
   setInterval(() => { try { healthCheck(); } catch (e) { log('Selbstprüfung:', e.message); } }, 60e3 * HS); setTimeout(onlineCheck, 4 * 60e3 * HS); setInterval(onlineCheck, 10 * 60e3);
 });

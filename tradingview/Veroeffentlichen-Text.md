@@ -1,4 +1,11 @@
-# Veröffentlicht am 30.12.2026 (öffentlich, Open Source)
+# V4 – veröffentlicht am 01.01.2027 (öffentlich, Open Source)
+
+https://www.tradingview.com/script/7CIHjJG0/
+
+Private Kopie (Test davor): https://www.tradingview.com/script/yb6u9m6A/
+Kategorien: Pivotpunkte und Levels, Sentiment. Text: Beschreibung-V4-en.txt
+
+# V2 – veröffentlicht am 30.12.2026 (öffentlich, Open Source)
 
 https://www.tradingview.com/script/bUS6i4LR/
 
