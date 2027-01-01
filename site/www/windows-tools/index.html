@@ -112,6 +112,177 @@
 <script>
 /* Einträge der Seite Windows Tools. Texte je Sprache: [Deutsch, Englisch, Arabisch]. Neueste Programme zuerst. */
 var TOOLS = [
+  /* signal-bot */
+  {
+    "id": "signal-bot",
+    "name": "Signal-Bot",
+    "title": [
+      "Signal-Bot – YouTube-Signale lesen und auf Demo handeln",
+      "Signal-Bot – read YouTube signals and trade them on demo",
+      "Signal-Bot – قراءة إشارات يوتيوب والتداول على حساب تجريبي"
+    ],
+    "icon": "img/signal-bot/logo.svg",
+    "full": "Windows-Programm (Python) · V3.1",
+    "short": [
+      "Beobachtet viele YouTube-Signal-Streams gleichzeitig, liest Einstieg, Stop-Loss und Ziele aus dem Bild und handelt sie auf Wunsch in MetaTrader 5 – nur auf einem Demo-Konto.",
+      "Watches many YouTube signal streams at once, reads entry, stop-loss and targets from the picture and trades them in MetaTrader 5 if you want – demo accounts only.",
+      "يراقب عدة بثوث إشارات على يوتيوب ويقرأ الدخول ووقف الخسارة والأهداف، ويتداولها اختياريًا في ميتاتريدر 5 على حساب تجريبي فقط."
+    ],
+    "platform": [
+      "Windows 10 / 11",
+      "Windows 10 / 11",
+      "ويندوز 10 / 11"
+    ],
+    "badges": [
+      [
+        "Kostenlos",
+        "Free",
+        "مجاني",
+        "ok"
+      ],
+      [
+        "Nur Demo",
+        "Demo only",
+        "تجريبي فقط",
+        ""
+      ],
+      [
+        "MetaTrader 5",
+        "MetaTrader 5",
+        "MetaTrader 5",
+        ""
+      ]
+    ],
+    "description": [
+      [
+        "Der Bot öffnet die Livestreams unsichtbar im Hintergrund und liest mit Texterkennung, was im Chart steht: Long oder Short, Einstieg, Stop-Loss und die Ziele TP1 bis TP3.",
+        "Jedes neue Signal erscheint im Bedienfenster, mit Screenshot. Sind die Demo-Trades eingeschaltet, handelt er es in MetaTrader 5 mit festem Risiko. Ein Konto, das kein Demo-Konto ist, verweigert er.",
+        "Er misst jeden Stream mit, damit man sieht, welche Signale wirklich etwas taugen. Viele tun es nicht."
+      ],
+      [
+        "The bot opens the livestreams invisibly in the background and uses text recognition to read the chart: long or short, entry, stop-loss and targets TP1 to TP3.",
+        "Every new signal appears in the control window, with a screenshot. If demo trades are switched on, it trades it in MetaTrader 5 with a fixed risk. It refuses any account that is not a demo account.",
+        "It measures every stream, so you can see which signals are actually any good. Many are not. German interface."
+      ],
+      [
+        "يفتح البوت البثوث في الخلفية ويقرأ الاتجاه والدخول ووقف الخسارة والأهداف من الصورة.",
+        "تظهر كل إشارة جديدة مع لقطة شاشة، ويرفض أي حساب غير تجريبي.",
+        "يقيس نتائج كل بث. الواجهة بالألمانية."
+      ]
+    ],
+    "features": [
+      [
+        "Bitcoin, Ethereum, XRP, Solana, ADA, Dogecoin und Gold",
+        "Mehrere Ziele: Position auf TP1, TP2 und TP3 verteilt, fester Verlust beim Stop-Loss",
+        "Prüft, ob ein Stream wirklich live ist",
+        "Spreadfilter, Handelszeiten, Limit-Orders, Historie je Tag, Woche und Monat"
+      ],
+      [
+        "Bitcoin, Ethereum, XRP, Solana, ADA, Dogecoin and gold",
+        "Several targets: position split across TP1, TP2 and TP3, fixed loss at the stop-loss",
+        "Checks whether a stream is really live",
+        "Spread filter, trading hours, limit orders, history by day, week and month"
+      ],
+      [
+        "بيتكوين وإيثريوم وXRP وسولانا وADA ودوجكوين والذهب",
+        "تقسيم الصفقة على TP1 وTP2 وTP3",
+        "يتحقق من أن البث مباشر فعلًا",
+        "فلتر السبريد وأوقات التداول وسجل النتائج"
+      ]
+    ],
+    "images": [
+      [
+        "img/signal-bot/bedienfenster.png",
+        "Das Bedienfenster mit Märkten, Livestreams und Trades",
+        "The control window with markets, livestreams and trades",
+        "نافذة التحكم"
+      ]
+    ],
+    "facts": [
+      [
+        "Version",
+        "V3.1"
+      ],
+      [
+        "Datum|Date|التاريخ",
+        "28.12.2026"
+      ],
+      [
+        "Sprache|Language|اللغة",
+        "Python"
+      ],
+      [
+        "Braucht|Needs|يحتاج",
+        "Python 3.14, Edge, MetaTrader 5"
+      ]
+    ],
+    "links": [
+      [
+        "https://github.com/VrilyaSSLuxion/signal-bot/archive/refs/tags/V3.1.zip",
+        "Programm herunterladen (ZIP)",
+        "Download program (ZIP)",
+        "تنزيل البرنامج",
+        "V3.1 · Windows",
+        "V3.1 · Windows",
+        "V3.1",
+        "primary"
+      ],
+      [
+        "https://github.com/VrilyaSSLuxion/signal-bot",
+        "Anleitung & Quellcode",
+        "Instructions & source code",
+        "التعليمات والكود",
+        "GitHub",
+        "GitHub",
+        "GitHub",
+        ""
+      ]
+    ],
+    "hint": [
+      "ZIP entpacken und die drei Schritte aus der README ausführen (Python wird gebraucht). Keine Anlageberatung, ohne Gewähr. Die Signale stammen von den jeweiligen Kanälen, das Programm gehört zu keinem davon.",
+      "Unpack the ZIP and follow the three steps in the README (Python required). No investment advice, no warranty. The signals come from the respective channels; the program is not affiliated with any of them.",
+      "فك ضغط الملف واتبع خطوات README. ليست نصيحة استثمارية."
+    ],
+    "versions": [
+      [
+        "V3.1",
+        "28.12.2026",
+        [
+          "Fehlerbehebung: Anzeige bei mehreren Zielen, Ziel direkt am Einstieg wird übersprungen",
+          "Fixes: result display with several targets, target right at the entry is skipped",
+          "إصلاحات"
+        ]
+      ],
+      [
+        "V3",
+        "27.12.2026",
+        [
+          "Mehrere Ziele, Live-Prüfung, Screenshots, Spreadfilter automatisch",
+          "Several targets, live check, screenshots, automatic spread filter",
+          "أهداف متعددة ولقطات شاشة"
+        ]
+      ],
+      [
+        "V2",
+        "27.12.2026",
+        [
+          "Festes Risiko in USD, Historie, Handelszeiten, Limit-Orders",
+          "Fixed risk in USD, history, trading hours, limit orders",
+          "مخاطرة ثابتة وسجل النتائج"
+        ]
+      ],
+      [
+        "V1",
+        "27.12.2026",
+        [
+          "Erste gesicherte Version",
+          "First saved version",
+          "الإصدار الأول"
+        ]
+      ]
+    ]
+  },
+  /* signal-bot ende */
   {
     id: 'argos-abo-waechter',
     name: 'Argos Abo-Wächter',

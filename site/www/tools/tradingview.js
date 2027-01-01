@@ -24,8 +24,8 @@ window.TVV = (() => {
   const tz = { timeZone: 'Europe/Berlin' };
   const day = iso => new Date(iso).toLocaleDateString('de-DE', { ...tz, day: '2-digit', month: '2-digit', year: 'numeric' });
   const dayTime = iso => new Date(iso).toLocaleString('de-DE', { ...tz, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-  const img = (s, big) => `https://s3.tradingview.com/${s.id[0].toLowerCase()}/${s.id}_${big ? 'big' : 'mid'}.png`;
-  const link = s => `https://de.tradingview.com/script/${s.id}${s.s || ''}/`;
+  const img = (s, big) => s.img ? `${s.img}_${big ? 'big' : 'mid'}.jpg` : `https://s3.tradingview.com/${s.id[0].toLowerCase()}/${s.id}_${big ? 'big' : 'mid'}.png`;
+  /* 27.12.2026: keine Links mehr zu den Skript-Seiten auf TradingView (Skripte sind privat) */
   const codeUrl = s => `quellcode/tv/${s.id}.txt`;
   const fileName = s => (s.n.replace(/[^\w\-. äöüÄÖÜß+&()]/g, '').replace(/\s+/g, ' ').trim() || s.id) + '.pine';
   // zum Sortieren Vorsilben wie "-VrilyaSS-" weglassen, damit nicht alles unter "-" landet
@@ -57,11 +57,11 @@ window.TVV = (() => {
   }
   const typ = s => s.t === 's' ? '<span class="badge st">Strategie</span>' : '<span class="badge in">Indikator</span>';
   const basis = s => ui.hint && s.b ? `<span class="basis">Beruht auf einem Skript von ${esc(s.b)}${s.l ? ` · Lizenz ${esc(s.l)}` : ''}</span>` : '';
-  const hiddenTag = s => s.h ? '<span class="hidtag" title="Von TradingView versteckt – der Link öffnet nur, wenn du angemeldet bist">versteckt</span>' : '';
+  const hiddenTag = s => s.h ? '<span class="hidtag" title="Von TradingView versteckt">versteckt</span>' : '';
 
   function actions(s) {
     return `<span class="acts">
-      <a class="tvbtn${s.h ? ' off' : ''}" href="${esc(link(s))}" target="_blank" rel="noopener" title="${s.h ? 'Versteckt – öffnet nur, wenn du bei TradingView angemeldet bist' : 'Skript-Seite auf TradingView'}">Skript-Seite ↗</a>
+      ${s.gh ? `<a class="tvbtn" href="${esc(s.gh)}" target="_blank" rel="noopener" title="Alle Versionen auf GitHub">GitHub ↗</a>` : ''}
       ${s.q ? `<a class="tvbtn sec" href="code.html?id=${encodeURIComponent(s.id)}" target="_blank" rel="noopener" title="Quellcode im Browser ansehen">Quellcode</a>
         <a class="tvbtn sec dl" href="${esc(codeUrl(s))}" download="${esc(fileName(s))}" title="Quellcode als Datei speichern (.pine)">⬇</a>` : ''}
     </span>`;
@@ -91,7 +91,7 @@ window.TVV = (() => {
       <button data-hsort="name" class="c-nm${/az|za/.test(ui.sort) ? ' on' : ''}">Name${arrow('az', 'za')}</button>
       <button data-hsort="typ" class="c-ty${/typ/.test(ui.sort) ? ' on' : ''}" title="Sortieren: Indikatoren / Strategien zuerst">Typ${arrow('typ', 'typ2')}</button>
       <button data-hsort="date" class="c-d${/neu|alt/.test(ui.sort) ? ' on' : ''}">Erstellt${arrow('alt', 'neu')}</button>
-      <span class="c-act">Links</span></div>`;
+      <span class="c-act">Quellcode</span></div>`;
   }
   function list(arr, inner) {
     const part = arr.slice(0, shown);
@@ -112,7 +112,6 @@ window.TVV = (() => {
     if (!vers.length) return '';
     const isOpen = open.has(g.id) || !!q, gi = groupInfo(g, vers), hid = vers.filter(s => s.h).length;
     const toggle = `<button data-toggle="${esc(g.id)}" class="gtog${isOpen ? ' is-open' : ''}">${isOpen ? '▾ Versionen zuklappen' : `▸ Alle ${gi.label}`}</button>`;
-    const openBtn = `<a class="tvbtn" href="${esc(link(g.newest))}" target="_blank" rel="noopener">Neueste öffnen ↗</a>`;
     const authorsLine = gi.authors.length ? `<span class="basis">Beruht auf Skripten von ${esc(gi.authors.slice(0, 6).join(', '))}${gi.authors.length > 6 ? ' …' : ''}</span>` : '';
     const inner = isOpen ? `<div class="vers">${list(vers, true)}</div>` : '';
     if (ui.layout === 'liste') {
@@ -122,7 +121,7 @@ window.TVV = (() => {
           <span class="c-cnt">${gi.label}${hid ? `<small>${hid} versteckt</small>` : ''}</span>
           <span class="c-rng">${gi.range}</span>
           <span class="c-new" title="${esc(g.newest.n)}"><b>${esc(g.newest.n)}</b><small>${esc(dayTime(g.newest.c))}</small></span>
-          <span class="c-act">${toggle}${openBtn}</span></div>
+          <span class="c-act">${toggle}</span></div>
         ${inner}</div>`;
     }
     return `<div class="gcard${isOpen ? ' open' : ''}">
@@ -132,7 +131,7 @@ window.TVV = (() => {
           <div class="gnew">Neueste: <b>${esc(g.newest.n)}</b> · ${esc(dayTime(g.newest.c))}</div>${authorsLine}
         </div></div>
       ${inner}
-      <div class="gfoot">${toggle}${openBtn}</div>
+      <div class="gfoot">${toggle}</div>
     </div>`;
   }
   function groupHead() {
@@ -143,7 +142,7 @@ window.TVV = (() => {
   function body(q) {
     if (ui.view !== 'gruppen') {
       const arr = scriptsOf(ui.view).filter(s => hit(s, q) && typOk(s)).sort(SORTS[ui.sort]);
-      const note = ui.view === 'versteckt' ? `<div class="note">Diese ${scriptsOf('versteckt').length} Skripte hat TradingView versteckt. Die Skript-Seite öffnet nur, wenn du selbst bei TradingView angemeldet bist – andere sehen „Publication not found“. Der Quellcode funktioniert trotzdem.</div>` : '';
+      const note = ui.view === 'versteckt' ? `<div class="note">Diese ${scriptsOf('versteckt').length} Skripte hat TradingView versteckt. Den Quellcode kannst du hier trotzdem ansehen.</div>` : '';
       return note + (arr.length ? list(arr) : '<p class="nohit">Keine Treffer.</p>');
     }
     const gsort = /neu/.test(ui.sort) ? (a, b) => b.newest.c.localeCompare(a.newest.c)
