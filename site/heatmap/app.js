@@ -113,7 +113,7 @@ async function loadChart(resetView) {
 async function loadState() {
   try {
     const s = await api(`/api/state?coin=${S.coin}`);
-    S.state = s; renderState();
+    S.stT = Date.now(); S.state = s; renderState();
   } catch (e) {}
 }
 async function loadAlerts() { try { S.alerts = await api("/api/alerts"); renderAlerts(); draw(); } catch (e) {} }
@@ -498,7 +498,7 @@ function renderZones() {
 }
 function renderState() {
   const s = S.state; if (!s) return;
-  $("coinName").textContent = s.coin; $("coinIcon").textContent = { BTC: "₿", ETH: "Ξ", SOL: "◎" }[s.coin] || s.coin[0];
+  $("coinName").textContent = { XAU: TL("Gold", "Gold", "الذهب"), XAG: TL("Silber", "Silver", "الفضة") }[s.coin] || s.coin; $("coinIcon").textContent = { BTC: "₿", ETH: "Ξ", SOL: "◎", XAU: "Au", XAG: "Ag" }[s.coin] || s.coin[0]; $("coinIcon").style.background = { XAU: "radial-gradient(circle at 35% 30%, #ffe28a, #c9961f)", XAG: "radial-gradient(circle at 35% 30%, #f3f6fa, #8f9bab)" }[s.coin] || "";
   $("priceBig").textContent = fmtPrice(s.price) + " $";
   $("bPrice").textContent = "$" + (s.price ? s.price.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "–");
   const ch = s.change24 || 0; const el = $("chg");
@@ -513,7 +513,8 @@ function renderState() {
   $("liqLongs").textContent = Math.round(L).toLocaleString("de-DE"); $("liqShorts").textContent = Math.round(Sh).toLocaleString("de-DE");
   $("barL").style.width = (L / tot * 100) + "%"; $("barS").style.width = (Sh / tot * 100) + "%";
   const hl = s.hl || {};
-  if (hl.error) $("hlInfo").textContent = hl.error;
+  if (s.coin === "XAU" || s.coin === "XAG") $("hlInfo").textContent = TL("Für Gold und Silber gibt es hier keine Hyperliquid-Positionen.", "No Hyperliquid positions for gold and silver here.", "لا توجد مراكز Hyperliquid للذهب والفضة هنا.");
+  else if (hl.error) $("hlInfo").textContent = hl.error;
   else if (hl.count != null) {
     const share = hl.share_pct != null ? `, das sind ${hl.share_pct.toFixed(0)} % aller offenen ${s.coin}-Positionen dort` : "";
     const t = new Date(hl.updated_ms);
@@ -567,7 +568,7 @@ function setup() {
     if (!S.sides.length) { b.classList.add("on"); S.sides = [b.dataset.side]; } loadChart(); renderLv(); });
   $("layerChips").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return;
     b.classList.toggle("on"); S.layers[b.dataset.layer] = b.classList.contains("on"); draw(); });
-  const sel = $("coinSelect"); sel.innerHTML = S.meta.coins.map((c) => `<option>${c}</option>`).join("");
+  const sel = $("coinSelect"); sel.innerHTML = S.meta.coins.map((c) => `<option value="${c}">${{ XAU: TL("Gold (XAU)", "Gold (XAU)", "الذهب (XAU)"), XAG: TL("Silber (XAG)", "Silver (XAG)", "الفضة (XAG)") }[c] || c}</option>`).join("");
   sel.addEventListener("change", () => { S.coin = sel.value; S.data = null; $("loading").style.display = "grid"; loadState(); loadChart(true); renderLv(); });
   $("zoomIn").onclick = () => { gxZoomX(0.75, plotRect().w * 0.85); gxDone(); };
   $("zoomOut").onclick = () => { gxZoomX(1.33, plotRect().w * 0.85); gxDone(); };
@@ -683,7 +684,7 @@ function connectWs() {
   await loadChart(true);
   loadAlerts();
   connectWs(); setupLevels();
-  setInterval(loadState, 10000);
+  setInterval(() => { if (!(S.state && S.state.price > 0) || Date.now() - (S.stT || 0) > 9500) loadState(); }, 2000);   // V32: Kopfzeile sofort füllen, sobald die Münze geladen ist
   setInterval(draw, 1000); // Kerzen-Countdown
   setInterval(() => loadChart(), 60000);
 })();

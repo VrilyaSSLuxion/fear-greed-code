@@ -2,23 +2,23 @@
 // und schreibt genau die Level der Webseite, das laufende Signal und die alten Signale in sein Textfeld. Nur TradingView Desktop mit Fernsteuerung (Port 9222) auf diesem PC;
 // es wird nur dieser eine Indikator angefasst, nichts gehandelt und nichts anderes am Chart geändert.
 import { EX3, PER3 } from './tvbridge3.mjs'; import { sigStats } from './shared.mjs';
-export const NAME4 = 'VrilyaSS Liquidation Levels V4', NAME5 = 'VrilyaSS Liquidation Levels V5';   // V5: gleicher Level-Text, dazu „Alle Börsen“ und „Nur Binance“
+export const NAME4 = 'VrilyaSS Liquidation Levels V4', NAME5 = 'VrilyaSS Liquidation Levels V5', NAME9 = 'VrilyaSS Liquidation Levels V9';   // V5: gleicher Level-Text, dazu „Alle Börsen“ und „Nur Binance“
 const LEV = ['5x', '10x', '25x', '50x', '100x'];
 // Einstellungen → Auswahl; key steht genauso im Indikator (KEY), damit er alte Level nach einer Umstellung nicht mehr zeigt
 export function sel4(v) {
   const s = String(v['Level von'] || ''); if (v['Quelle'] === 'Nur eigene Rechnung' || s.startsWith('Freie')) return null;
-  const T = s.startsWith('Ticker'), per = PER3[v['Zeitraum']] || PER3['Alle'], levs = LEV.filter(l => v[l]).map(l => parseInt(l)), ta = String(v['Ticker-Auswahl'] || ''), site = ta.startsWith('Wie'), an = x => ta === 'Alle Börsen' || (ta === 'Nur Binance' ? x === 'Binance' : !!v[x]), each = String(v['Mehrere Hebel'] || '').startsWith('Einzeln'), n = Math.max(1, Math.min(4, +v['Einzeln: Level je Hebel'] || 2));
-  return { src: T ? 'T' : 'H', site, each, n, levs, since: per[1], per: per[0], ex: Object.keys(EX3).filter(an).map(x => EX3[x]),
-    key: T ? 'T|' + (site ? 'WEB' : Object.keys(EX3).map(x => an(x) ? 1 : 0).join('') + '|' + v['Zeitraum']) : 'H|' + LEV.map(l => v[l] ? 1 : 0).join('') + '|' + v['Zeitraum'] + (each ? '|E' + n : '') };
+  const T = s.startsWith('Ticker'), per = PER3[v['Zeitraum']] || PER3['Alle'], levs = LEV.filter(l => v[l]).map(l => parseInt(l)), ta = String(v['Ticker-Auswahl'] || ''), site = ta.startsWith('Wie'), an = x => ta === 'Alle Börsen' || (ta === 'Nur Binance' ? x === 'Binance' : !!v[x]), each = String(v['Mehrere Hebel'] || '').startsWith('Einzeln'), n = Math.max(1, Math.min(4, +v['Einzeln: Level je Hebel'] || 2)), fP = Math.max(5, Math.min(75, +v['Fernster höchstens'] || 20)), fS = Math.max(5, Math.min(100, +v['Fernster mindestens'] || 50)), fern = fP !== 20 || fS !== 50, zus = fern && (T ? !site : fP > 35) ? `|R${fP}-${fS}` : '';   // V9: Reichweite und Mindest-Größe des fernsten Levels
+  return { ...(zus ? { farP: fP, farS: fS } : {}), src: T ? 'T' : 'H', site, each, n, levs, since: per[1], per: per[0], ex: Object.keys(EX3).filter(an).map(x => EX3[x]),
+    key: T ? 'T|' + (site ? 'WEB' : Object.keys(EX3).map(x => an(x) ? 1 : 0).join('') + '|' + v['Zeitraum'] + zus) : 'H|' + LEV.map(l => v[l] ? 1 : 0).join('') + '|' + v['Zeitraum'] + (each ? '|E' + n : '') + (T ? '' : zus) };
 }
 const M = u => u >= 1e7 ? String(Math.round(u / 1e6)) : (u / 1e6).toFixed(1);
 // FG4;Zeit;Kurs;Auswahl;oben(Preis:Mio:Name:Stern,…);unten(…);Signal(L|S:Zeit:Einstieg:SL:TP/TP:erreicht);alte Signale(L|S:Zeit:Einstieg:SL:TP/TP:erreicht:Ende:Endzeit,…);Zusatz;Statistik(Anzahl/TP1/TP2/TP3/Stop/ersetzt/seit)
 export function text4(q, o) {
-  const f = a => a.filter((x, i) => i < 20 || x.top).map(x => [x.p, M(x.usd), x.id || (x.lev ? x.lev + 'x' : ''), x.top ? 1 : 0].join(':')).join(','), T = t => Math.round(t / 1000), g = s => [s.up ? 'L' : 'S', T(s.t), s.e, s.sl, s.tps.map(x => x.p).join('/'), s.hit || 0], s = o.signal, z = sigStats(o.hist || []);
+  const f = a => a.filter((x, i) => i < (q.farP ? 24 : 20) || x.top || /F$/.test(x.id || '')).map(x => [x.p, M(x.usd), x.id || (x.lev ? x.lev + 'x' : ''), x.top ? 1 : 0].join(':')).join(','), T = t => Math.round(t / 1000), g = s => [s.up ? 'L' : 'S', T(s.t), s.e, s.sl, s.tps.map(x => x.p).join('/'), s.hit || 0], s = o.signal, z = sigStats(o.hist || []);
   return ['FG4', T(o.t), Math.round(o.price), q.key, f(o.above), f(o.below), s ? g(s).join(':') : '', (o.hist || []).filter(h => h.tps?.length).slice(-30).map(h => [...g(h), h.end || '', T(h.endT || h.t)].join(':')).join(','), q.src === 'T' ? o.n + ' Börsen, ' + (Object.entries(PER3).find(([, v]) => v[0] === o.per)?.[0] || o.per) : '', [z.n, z.tp1, z.tp2, z.tp3, z.sl, z.neu, T(z.from || 0)].join('/')].join(';');
 }
 const js = P => `(() => { const api = window.TradingViewApi, out = [], P = ${JSON.stringify(P)}; if (!api) return out; const list = []; try { const c = api.chartsCount(); for (let i = 0; i < c; i++) list.push(api.chart(i)); } catch (e) { } if (!list.length) try { list.push(api._activeChartWidgetWV.value()); } catch (e) { }
-  list.forEach((ch, ci) => { let S = []; try { S = ch.getAllStudies(); } catch (e) { } for (const s of S) { if (!${JSON.stringify([NAME4, NAME5])}.some(n => String(s.name || '').includes(n))) continue; const id = ci + ':' + s.id;
+  list.forEach((ch, ci) => { let S = []; try { S = ch.getAllStudies(); } catch (e) { } for (const s of S) { if (!${JSON.stringify([NAME4, NAME5, NAME9])}.some(n => String(s.name || '').includes(n))) continue; const id = ci + ':' + s.id;
     try { const st = ch.getStudyById(s.id), info = st.getInputsInfo(), val = Object.fromEntries(st.getInputValues().map(x => [x.id, x.value])), v = {}; let tf = null; for (const x of info) { const n = x.name || x.localizedName; if (n === 'Level-Text') tf = x.id; else v[n] = val[x.id]; }
       if (P[id] != null && tf) st.setInputValues([{ id: tf, value: P[id] }]); out.push({ id, v, txt: tf ? String(val[tf] || '').slice(0, 6000) : null }); } catch (e) { out.push({ id, err: String(e.message || e) }); } } });
   return out; })()`;

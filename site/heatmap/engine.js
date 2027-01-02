@@ -201,7 +201,7 @@ class SymbolModel {
   bins(sinceList) {
     const LG = Math.log(1.0025), f = this.logf.n ? Math.exp(this.logf.last) : 1, pr = this.price, last = this.t.last, B = sinceList.map(() => CFG.leverages.map(() => [new Map(), new Map()]));
     for (const s of this.alive) {
-      const p = this.sLiq.a[s], j = this.sSide.a[s] === LONG ? 1 : 0; if ((j ? p >= pr : p <= pr) || Math.abs(p / pr - 1) > 0.35) continue;
+      const p = this.sLiq.a[s], j = this.sSide.a[s] === LONG ? 1 : 0; if ((j ? p >= pr : p <= pr) || Math.abs(p / pr - 1) > 0.75) continue;   // V32: bis 75 %; die Level-Liste nimmt ohne Wunsch weiter nur ±35 %
       const age = last - this.t.a[this.sStart.a[s]], u = this.sBase.a[s] * f, b = Math.floor(Math.log(p) / LG);
       for (let k = 0; k < sinceList.length; k++) { if (sinceList[k] && age > sinceList[k]) continue; const M = B[k][this.sLev.a[s]][j], x = M.get(b); if (x) { x[0] += u; x[1] += u * p; } else M.set(b, [u, u * p]); }
     }

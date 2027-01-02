@@ -4,12 +4,12 @@
 // Mit ?demo=1 in der Adresse läuft die Seite mit Zufallsdaten.
 
 const Local = (() => {
-  const COINS = ["BTC", "ETH", "SOL"];
+  const COINS = ["BTC", "ETH", "SOL", "XAU", "XAG"];   // V32: XAU = Gold, XAG = Silber (USDT-Futures der Börsen)
   const HISTORY_DAYS = 30;
   const DEMO = new URLSearchParams(location.search).get("demo") === "1";
-  const BUBBLE_MIN = { BTC: 250000, ETH: 150000, SOL: 75000 };
-  const LIQ_BUBBLE_MIN = { BTC: 50000, ETH: 30000, SOL: 15000 };
-  const WALL_MIN = { BTC: 1500000, ETH: 800000, SOL: 300000 };
+  const BUBBLE_MIN = { BTC: 250000, ETH: 150000, SOL: 75000, XAU: 75000, XAG: 40000 };
+  const LIQ_BUBBLE_MIN = { BTC: 50000, ETH: 30000, SOL: 15000, XAU: 10000, XAG: 5000 };
+  const WALL_MIN = { BTC: 1500000, ETH: 800000, SOL: 300000, XAU: 300000, XAG: 600000 };
   const HL_TOP = 500, HL_REFRESH_MIN = 10, HL_REQ_PER_SEC = 5;
   const FAPI = "https://fapi.binance.com", HL = "https://api.hyperliquid.xyz/info";
 
@@ -231,7 +231,7 @@ const Local = (() => {
 
   // ------------------------------------------------------------------ Demo
   function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  const START = { BTC: [81000, 8.5e9], ETH: [3100, 4.2e9], SOL: [150, 1.4e9] };
+  const START = { BTC: [81000, 8.5e9], ETH: [3100, 4.2e9], SOL: [150, 1.4e9], XAU: [3565, 4.5e8], XAG: [42, 1.5e8] };
   function demoHistory(coin, days) {
     const R = rng(coin.charCodeAt(0) * 99), gauss = () => Math.sqrt(-2 * Math.log(R() + 1e-12)) * Math.cos(2 * Math.PI * R());
     const n = days * 1440, now = Math.floor(Date.now() / 60000), [p0, oi0] = START[coin];
