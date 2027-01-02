@@ -3,23 +3,15 @@
 // und das Signal „Level geholt → Reaktion → Ziele = nächste Level auf der anderen Seite, Stop hinter dem nächsten Level darüber/darunter“.
 import fs from 'fs';
 import vm from 'vm';
+import { levelList, HM_SINCE, hmPick } from './shared.mjs';
+export { levelList };
 const FAPI = 'https://fapi.binance.com', MIN = 60000, DAYS = 30;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function get(url, tries = 3) { for (let a = 0; ; a++) try { const r = await fetch(url, { signal: AbortSignal.timeout(20000) }); if (r.status === 418 || r.status === 429) { await sleep(20000 * (a + 1)); throw new Error('HTTP ' + r.status); } if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); } catch (e) { if (a >= tries - 1) throw e; await sleep(1500 * (a + 1)); } }
 function engine(file) { const ctx = vm.createContext({ console }); vm.runInContext(fs.readFileSync(file, 'utf8') + '\n;globalThis.__E = { SymbolModel, CFG, LONG, SHORT };', ctx); return ctx.__E; }
-// Level einer Seite: feste Fächer von 0,25 %, örtliche Spitzen ab 20 % des stärksten, mindestens 0,8 % auseinander; nach Abstand vom Kurs sortiert
-export function levelList(lv, price, side, o = {}) {
-  const LG = Math.log(1.0025), up = side === -1, B = new Map();   // feste Preisfächer, damit die Level nicht mit jeder Kursbewegung springen
-  for (const [p, usd, s] of lv) { if (s !== side || (up ? p <= price : p >= price) || Math.abs(p / price - 1) > (o.max ?? 0.35)) continue; const b = Math.floor(Math.log(p) / LG), x = B.get(b) || [0, 0]; x[0] += usd; x[1] += usd * p; B.set(b, x); }
-  const mx = Math.max(0, ...[...B.values()].map(x => x[0])), u = b => B.get(b)?.[0] || 0, out = [];
-  for (const [b, [usd, pv]] of [...B].filter(([b, x]) => x[0] >= mx * (o.min ?? 0.2) && x[0] >= u(b - 1) && x[0] >= u(b + 1)).sort((a, c) => c[1][0] - a[1][0])) {
-    const p = pv / usd; if (out.some(q => Math.abs(q.p / p - 1) < (o.sep ?? 0.008))) continue; let lo = b, hi = b; while (b - lo < 4 && u(lo - 1) >= usd * 0.5) lo--; while (hi - b < 4 && u(hi + 1) >= usd * 0.5) hi++;
-    out.push({ p: Math.round(p), lo: Math.round(Math.exp(lo * LG)), hi: Math.round(Math.exp((hi + 1) * LG)), usd: Math.round(usd), pct: +((p / price - 1) * 100).toFixed(2), rank: out.length + 1 }); if (out.length >= (o.n ?? 8)) break; }
-  return out.sort((a, b) => up ? a.p - b.p : b.p - a.p);
-}
 export const SIG_DEF = { on: true, react: 1, brk: 1, hours: 24, buf: 0.2, tps: 4 };
-// Ergebnis der Rückrechnung genau dieser Regel (arbeit/level-bt2.mjs, 08.2020–12.2026, Stundenkerzen, Bybit-OI, 0,1 % Kosten je Trade)
-export const BT = { from: '2020-08', to: '2026-12', n: 1709, win: 41.4, tp1: 25.2, tp2: 7.1, r: -0.08, rnd: -0.04, note: 'Rückrechnung ohne Vorteil: im Schnitt −0,08 R je Trade, zufällige Level −0,04 R.' };
+// Ergebnis der Rückrechnung mit genau dieser Level-Liste (arbeit/v30/level-bt3.mjs, 08.2020–12.2026, Stundenkerzen, Bybit-OI, 0,1 % Kosten je Trade)
+export const BT = { from: '2020-08', to: '2026-12', n: 2351, win: 45.1, tp1: 36.5, tp2: 11.7, r: -0.05, rnd: -0.05, note: 'Rückrechnung ohne Vorteil: im Schnitt −0,05 R je Trade, zufällige Level genauso −0,05 R.' };
 // Kurzform für den TradingView-Indikator: FG1;Zeit;Kurs;oben(Preis:Mio,…);unten(…);Signal(L|S:Einstieg:SL:TP/TP/…)
 export const tvText = o => ['FG1', Math.round(o.t / 1000), Math.round(o.price), o.above.map(x => x.p + ':' + Math.round(x.usd / 1e6)).join(','), o.below.map(x => x.p + ':' + Math.round(x.usd / 1e6)).join(','), o.signal ? [o.signal.up ? 'L' : 'S', o.signal.e, o.signal.sl, o.signal.tps.map(x => x.p).join('/')].join(':') : ''].join(';');
 const N0 = v => Math.round(v).toLocaleString('de-DE') + ' $';
@@ -46,6 +38,8 @@ export function levelSignal(st, prev, cur, bar, o = SIG_DEF) {
     st.w = null; }
   return ev;
 }
+// Lücken im Open Interest geradlinig füllen (wie bootstrap in engine.js), damit Nachrechnen und Neustart dasselbe ergeben
+function fillOi(R) { const K = []; R.forEach((r, i) => { if (!isNaN(r[7])) K.push(i); }); if (K.length < 2) return; let k = 0; for (let i = 0; i < R.length; i++) { if (i <= K[0]) { R[i][7] = R[K[0]][7]; continue; } if (i >= K.at(-1)) { R[i][7] = R[K.at(-1)][7]; continue; } while (K[k + 1] < i) k++; const a = K[k], b = K[k + 1]; R[i][7] = R[a][7] + (R[b][7] - R[a][7]) * (i - a) / (b - a); } }
 export class HmLevels {
   constructor({ engineFile, cacheFile, long, log, onEvents }) { Object.assign(this, { engineFile, cacheFile, long, log, onEvents }); this.m = null; this.out = null; this.st = {}; this.err = null; }
   async start(st) { this.st = st || {}; for (;;) { try { await this.boot(); break; } catch (e) { this.err = e.message; this.log('Heatmap-Level (Start):', e.message); await sleep(60000); } } this.loop(); }
@@ -59,13 +53,21 @@ export class HmLevels {
     // lange Historie davor, Open Interest an der Nahtstelle angeglichen (wie withLongHist auf der Seite)
     const L = this.long(), first = rows[0][0], om = new Map(L.oi || []), old = (L.kl || []).filter(k => +k[0] / MIN + 60 <= first).map(k => { const v = om.get(+k[0]); return [+k[0] / MIN, +k[1], +k[2], +k[3], +k[4], +k[7] || 0, +k[10] || 0, v ? v * +k[4] : NaN]; });
     if (old.length) { const fo = rows.find(r => r[7] > 0), lo = [...old].reverse().find(r => r[7] > 0), f = fo && lo ? fo[7] / lo[7] : 1; rows = old.map(r => [...r.slice(0, 7), r[7] > 0 ? r[7] * f : NaN]).concat(rows); }
-    this.m = new E.SymbolModel('BTC'); this.m.bootstrap(rows); this.calc(); this.err = null; this.log(`Heatmap-Level bereit (${K.length} Minuten, ${old.length} Stunden davor)`);
+    // V30: fehlende Zeit nachholen (Programm war aus) bzw. beim ersten Start die letzten 30 Tage nachrechnen – so ist die Liste der alten Signale lückenlos und überall gleich
+    fillOi(rows); const st = this.st, from = st.m ? Math.max(st.m, first) : first + 60, cut = rows.findIndex(r => r[0] > from); this.m = new E.SymbolModel('BTC');
+    if (cut > 0 && rows.length - cut > 3) { this.m.bootstrap(rows.slice(0, cut)); await this.replay(rows.slice(cut), !st.m); } else this.m.bootstrap(rows); this.calc(); st.m = this.m.t.last; this.err = null; this.log(`Heatmap-Level bereit (${K.length} Minuten, ${old.length} Stunden davor)`);
   }
+  async replay(R, first) { const k = Math.max(1, Math.ceil(R.length / 3000)), t0 = Date.now(), n0 = (this.st.hist || []).length, o = { ...SIG_DEF, ...(this.opt?.() || {}) }; let prev = this.calc(), b = null;
+    for (let i = 0; i < R.length; i++) { const r = R[i]; this.m.addMinute(...r); b = b ? { t: r[0] * MIN, h: Math.max(b.h, r[2]), l: Math.min(b.l, r[3]), c: r[4] } : { t: r[0] * MIN, h: r[2], l: r[3], c: r[4] };
+      if ((i + 1) % k === 0 || i === R.length - 1) { const cur = this.calc(); if (o.on !== false) levelSignal(this.st, prev, cur, b, o); prev = cur; b = null; } if (i % 60 === 0) await new Promise(r => setImmediate(r)); }
+    this.log(`Heatmap-Signale nachgerechnet: ${R.length} Minuten in ${k}-Minuten-Schritten, ${(this.st.hist || []).length - n0} Signale, ${Math.round((Date.now() - t0) / 1000)} s`); if (first) this.st.bf = R.at(-1)[0] * MIN; this.onReplay?.(); }
   save() { try { const cut = (Date.now() - DAYS * 864e5) / MIN; this.K = this.K.filter(r => r[0] >= cut); fs.writeFileSync(this.cacheFile, JSON.stringify({ k: this.K, o: [...this.O].filter(r => r[0] >= cut) })); this.saved = Date.now(); } catch { } }
-  calc() { const m = this.m, E = this.E, lv = m.currentLevels([0, 1, 2, 3, 4], [E.LONG, E.SHORT], 0), above = levelList(lv, m.price, -1), below = levelList(lv, m.price, 1), top = a => a.reduce((x, y) => !x || y.usd > x.usd ? y : x, null), A = above[0], Bl = below[0], tA = top(above), tB = top(below);
+  calc() { const m = this.m, { above, below } = hmPick(m.bins([0]), m.price, null, 0), top = a => a.reduce((x, y) => !x || y.usd > x.usd ? y : x, null), A = above[0], Bl = below[0], tA = top(above), tB = top(below);
     return this.out = { t: Date.now(), minute: m.t.last * MIN, coin: 'BTC', price: m.price, above, below, next: { above: A?.p ?? null, below: Bl?.p ?? null, mid: A && Bl ? Math.round((A.p + Bl.p) / 2) : null }, strong: { above: tA?.p ?? null, below: tB?.p ?? null, mid: tA && tB ? Math.round((tA.p + tB.p) / 2) : null } }; }
+  // V29/V30: Mengen je Hebel und Zeitraum (Rechnung in site/heatmap/engine.js, damit Seite und Programm gleich rechnen)
+  bins() { return { ...this.m.bins(HM_SINCE), src: 'Binance BTCUSDT' }; }
   async step(o) { const last = this.m.t.last, k = await get(`${FAPI}/fapi/v1/klines?symbol=BTCUSDT&interval=1m&startTime=${(last + 1) * MIN}&limit=500`, 2), now = Date.now(), done = k.filter(x => +x[6] < now); if (!done.length) return []; let oi = NaN; try { oi = +(await get(`${FAPI}/fapi/v1/openInterest?symbol=BTCUSDT`, 2)).openInterest * +done.at(-1)[4]; } catch { }
     const ev = []; done.forEach((x, i) => { const r = [x[0] / MIN, +x[1], +x[2], +x[3], +x[4], +x[7], +x[10]], prev = this.out, v = i === done.length - 1 ? oi : NaN; this.m.addMinute(...r, v); this.K.push(r); if (v > 0 && r[0] % 5 === 0) this.O.set(r[0], Math.round(v)); const cur = this.calc(); if (o.on !== false) ev.push(...levelSignal(this.st, prev, cur, { t: x[0], h: r[2], l: r[3], c: r[4] }, { ...SIG_DEF, ...o })); });
-    if (now - (this.saved || 0) > 30 * MIN) this.save(); return ev; }
+    this.st.m = this.m.t.last; if (now - (this.saved || 0) > 30 * MIN) this.save(); return ev; }
   async loop() { for (;;) { await sleep(MIN - (Date.now() - 2500) % MIN); try { if ((Date.now() / MIN - this.m.t.last) > 400) { await this.boot(); continue; } const ev = await this.step(this.opt?.() || {}); this.err = null; await this.onEvents?.(ev, this.out); } catch (e) { if (this.err !== e.message) this.log('Heatmap-Level:', e.message); this.err = e.message; } } }
 }

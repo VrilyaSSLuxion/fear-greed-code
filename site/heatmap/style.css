@@ -214,3 +214,10 @@ html:has(body.chartmax) { overflow: hidden; }
 #lvBox a { color: var(--gold); }
 /* V27: untere Leiste passt aufs Handy (vorher ragte sie rechts über den Rand) */
 @media (max-width: 600px) { .b-liq { flex: 1 1 100%; min-width: 0; max-width: 100%; } .b-liq-row { gap: 4px; white-space: nowrap; } .b-liq-row .longs, .b-liq-row .shorts { font-size: clamp(13px, 4.4vw, 18px); } .b-liq-row .unit, .b-liq-row .lbl { font-size: 9px; letter-spacing: 0; } .b-liq-row .vs { margin: 0 2px; } .toasts { max-width: calc(100vw - 20px); } }
+
+/* V30: gemeinsame Level-Liste */
+.lvnr{display:inline-block;min-width:44px;font-weight:800}.lvr.u .lvnr{color:#ffb23f}.lvr.d .lvnr{color:#b48cff}
+.lvlev{display:inline-block;font-size:11px;font-weight:800;border:1px solid currentColor;border-radius:5px;padding:0 5px;margin-left:4px}
+.lvsrc{margin:0 0 8px;font-size:12px;line-height:1.45;color:#b9aecb}.lvsrc b{color:#fff}
+.lnums{margin:6px 0 4px;font-size:13px;color:#cfc6dc}.lnums label{display:flex;justify-content:space-between;align-items:center;gap:8px}.lnums input{width:62px;background:#1a1027;border:1px solid #4a3560;color:#fff;border-radius:7px;padding:4px 6px;text-align:center}
+.lvstat{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:12.5px;margin:6px 0}.lvstat b{text-align:right}

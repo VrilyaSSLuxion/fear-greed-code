@@ -197,6 +197,17 @@ class SymbolModel {
     for (const s of this.alive) if (sel(s)) out.push([this.sLiq.a[s], this.sBase.a[s] * f, this.sSide.a[s]]);
     return out;
   }
+  // V30: Mengen je Hebel und Zeitraum in Preisfächern (0,25 %) – Grundlage der gemeinsamen Level-Liste (hmAll). Dieselbe Rechnung im Programm und im Browser.
+  bins(sinceList) {
+    const LG = Math.log(1.0025), f = this.logf.n ? Math.exp(this.logf.last) : 1, pr = this.price, last = this.t.last, B = sinceList.map(() => CFG.leverages.map(() => [new Map(), new Map()]));
+    for (const s of this.alive) {
+      const p = this.sLiq.a[s], j = this.sSide.a[s] === LONG ? 1 : 0; if ((j ? p >= pr : p <= pr) || Math.abs(p / pr - 1) > 0.35) continue;
+      const age = last - this.t.a[this.sStart.a[s]], u = this.sBase.a[s] * f, b = Math.floor(Math.log(p) / LG);
+      for (let k = 0; k < sinceList.length; k++) { if (sinceList[k] && age > sinceList[k]) continue; const M = B[k][this.sLev.a[s]][j], x = M.get(b); if (x) { x[0] += u; x[1] += u * p; } else M.set(b, [u, u * p]); }
+    }
+    const R = (v) => v >= 1000 ? +v.toFixed(1) : +v.toPrecision(6);
+    return { t: Date.now(), coin: this.coin, price: pr, s: Object.fromEntries(sinceList.map((q, k) => [q, B[k].map((P) => P.map((M) => [...M.values()].filter((x) => x[0] >= 5e3).sort((a, c) => a[1] / a[0] - c[1] / c[0]).flatMap(([u, pv]) => [R(pv / u), Math.round(u / 1e4)])))])) };
+  }
   profile(pmin, pmax, rows, levs, sides, sinceMin) {
     const longs = new Array(rows).fill(0), shorts = new Array(rows).fill(0);
     for (const [L, usd, side] of this.currentLevels(levs, sides, sinceMin)) {

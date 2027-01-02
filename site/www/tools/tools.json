@@ -10,7 +10,7 @@
    "status": "download",
    "short": "Geschätzte Liquidations-Level für Bitcoin im MT5-Chart. Regel „Level zu Level“ mit Signal, Stop vor dem nächsten Level und bis zu vier Zielen.",
    "created": "2027-01-01",
-   "updated": "2027-01-01",
+   "updated": "2027-01-02",
    "tags": [
     "liquidation",
     "level",
@@ -26,17 +26,31 @@
     "level zu level",
     "atr",
     "kaskade",
-    "trend"
+    "trend",
+    "presets",
+    "test-ea",
+    "ticker",
+    "gewinn-chance",
+    "statistik"
    ],
    "description": [
     "Der Indikator schätzt aus dem Open Interest von Binance, bei welchen Kursen gehebelte Bitcoin-Positionen liquidiert würden. Die Level stehen als Boxen rechts von der aktuellen Kerze, orange über dem Kurs und lila darunter.",
     "Regel „Level zu Level“: Der Kurs läuft ein Level an, danach schließt eine Kerze wieder vor der Box. Dann zeigt der Indikator ein Signal mit Stop vor dem nächsten Level dahinter und bis zu vier Zielen an den Leveln gegenüber. Er handelt nicht.",
-    "Läuft das Fear-&-Greed-Programm ab Version 30 auf demselben PC, zeigt er dessen Level. Sonst rechnet er selbst, dafür gibt es einen kleinen Dienst.",
-    "Ein Vorteil ist nicht nachgewiesen. In der Rückrechnung von August 2020 bis Dezember 2026 brachte die Vorgabe nach Kosten im Schnitt −0,06 R je Trade, die Kaskade mit Tageskerze etwa 0 R. Zufällige Level waren ähnlich. Mit Trend-Filter waren es +0,09 R und beim Trend-Paket +0,12 R vor Haltekosten, gesichert ist das nicht."
+    "Läuft das Fear-&-Greed-Programm ab Version 30 auf demselben PC, zeigt er dessen Level und auf Wunsch ein Vorschaubild der Heatmap. Sonst rechnet er mit Binance-Daten selbst, dafür gibt es einen kleinen Dienst.",
+    "Ein Vorteil ist nicht nachgewiesen. In der Rückrechnung von August 2020 bis Dezember 2026 brachte die Vorgabe nach Kosten im Schnitt −0,06 R je Trade, die Kaskade mit Tageskerze etwa 0 R. Zufällige Level waren ähnlich. Mit Trend-Filter waren es +0,09 R und beim Trend-Paket +0,12 R vor Haltekosten, gesichert ist das nicht.",
+    "Dazu gibt es einen Test-EA nur für den Strategietester. Er prüft die Presets mit Spread und Swap des eigenen Brokers und startet nicht im normalen Chart."
    ],
    "features": [
+    "Namen wie im Ticker: S1 und L1 stärkster, S2 und L2 nächster, SF und LF fernster, mit Erklärung bei Maus darauf",
+    "Zeitraum, Börsen und gezeigte Level per Klick, auch „nur stärkste Zonen“",
+    "Vorschaubild der Liquidation Heatmap im Chart (nur mit dem Programm)",
+    "Gewinn-Chance: ein Gewinn innerhalb von N Trades, aus gezählten Trades. Verluste davor erhöhen die Chance nicht",
+    "Letzte 10 Trades, laufende Serie und längste Gewinn- und Verlust-Serien",
+    "Tabellen verschiebbar, Abschnitte zuklappbar, Regeln als Listen zum Anklicken",
     "Trend-Filter per Klick: LONG nur über dem EMA 200 der Stunden-Kurse, SHORT nur darunter",
-    "Trend-Paket: fertige Kombination per Klick, ein zweiter Klick bringt die eigenen Werte zurück",
+    "Presets per Klick: Kaskade + Trend, Trend-Paket und bis zu 12 eigene mit Namen",
+    "Angelaufene Box wird in der Farbe ihrer Seite aufgefressen und bleibt noch 10 Kerzen sichtbar (einstellbar)",
+    "Knopf „Pfeile“ für die Pfeile vergangener Trades",
     "Knöpfe im Chart: Hebel 5x bis 100x, Position, frühere Signale, geholte Level, Achse, Tabelle klein",
     "Bestätigung durch eine Kerze von 5 Minuten bis 1 Tag",
     "Zuschaltbare Kaskade: Tag, dann 4 Stunden, dann Bestätigung",
@@ -46,55 +60,68 @@
     "Geholte Level mit Richtung: von oben (Longs) oder von unten (Shorts)",
     "Frühere Signale als Kreise, ein Klick klappt die Position auf",
     "Preise wie auf der Webseite (Binance) oder an den Broker angepasst",
-    "Heatmap, Ticker oder Freie Mischung (mehrere Börsen nur mit dem Programm)",
+    "Liquidation Heatmap, Ticker oder Freie Mischung (mehrere Börsen nur mit dem Programm)",
     "Statistik mit kurzem und langem Rücktest"
    ],
    "images": [
     {
-     "src": "img/mt5/liquidation-levels-v5-position.jpg",
-     "caption": "Laufendes Signal mit Trend-Filter, unten die Level-Serien"
+     "src": "img/mt5/liquidation-levels-v8-tabelle.jpg",
+     "caption": "Tabelle, Level-Serien mit Gewinn-Chance und Vorschaubild der Heatmap"
     },
     {
-     "src": "img/mt5/liquidation-levels-v5-serien.jpg",
+     "src": "img/mt5/liquidation-levels-v8-staerkste-zonen.jpg",
+     "caption": "Zeigen: nur die stärksten Zonen, mit Namen wie im Ticker"
+    },
+    {
+     "src": "img/mt5/liquidation-levels-v8-geholte-farben.jpg",
+     "caption": "Geholte Level: Longs violett, Shorts orange"
+    },
+    {
+     "src": "img/mt5/liquidation-levels-v8-heatmap-bild.jpg",
+     "caption": "Vorschaubild der Liquidation Heatmap mit den Leveln aus dem Chart"
+    },
+    {
+     "src": "img/mt5/liquidation-levels-v8-gewinn-chance.jpg",
+     "caption": "Gewinn-Chance aus gezählten Trades"
+    },
+    {
+     "src": "img/mt5/liquidation-levels-v6-presets.jpg",
+     "caption": "Presets laden, speichern und löschen (Bild aus V6)"
+    },
+    {
+     "src": "img/mt5/liquidation-levels-v6-serien.jpg",
      "caption": "Klick auf einen Kreis klappt die frühere Position auf (Bild aus V4)"
-    },
-    {
-     "src": "img/mt5/liquidation-levels-v5-trend.jpg",
-     "caption": "Das Trend-Paket: nur in Trendrichtung, weiter Stop"
-    },
-    {
-     "src": "img/mt5/liquidation-levels-v5-geholt.jpg",
-     "caption": "Geholte Level in Pink mit Richtung (Bild aus V3)"
-    },
-    {
-     "src": "img/mt5/liquidation-levels-v5-einzeln.jpg",
-     "caption": "Jeder Hebel mit eigenen Leveln und eigener Farbe (Bild aus V3)"
     }
    ],
    "downloads": [
     {
-     "label": "Liquidation Levels V5 (EX5)",
-     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v5/VrilyaSS-Liquidation-Levels-MT5-V5.ex5",
-     "size": "245 KB"
+     "label": "Liquidation Levels V8 (EX5)",
+     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v8/VrilyaSS-Liquidation-Levels-MT5-V8.ex5",
+     "size": "361 KB"
     },
     {
      "label": "Dienst für die Daten (EX5)",
-     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v5/VrilyaSS-Liq-Dienst.ex5",
+     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v8/VrilyaSS-Liq-Dienst.ex5",
      "size": "15 KB"
     },
     {
      "label": "Startdatei mit 190 Tagen Verlauf (CSV)",
-     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v5/VLL-BTC-H1.csv",
+     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v8/VLL-BTC-H1.csv",
      "size": "201 KB"
     },
     {
+     "label": "Test-EA V1 für den Strategietester (EX5)",
+     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/test-ea-v1/VrilyaSS-Liquidation-Levels-Test-EA-V1.ex5",
+     "size": "953 KB"
+    },
+    {
      "label": "Quellcode Indikator (MQ5)",
-     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v5/VrilyaSS-Liquidation-Levels-MT5-V5.mq5",
-     "size": "122 KB"
+     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v8/VrilyaSS-Liquidation-Levels-MT5-V8.mq5",
+     "size": "185 KB"
     },
     {
      "label": "Quellcode Dienst (MQ5)",
-     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v5/VrilyaSS-Liq-Dienst.mq5",
+     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v8/VrilyaSS-Liq-Dienst.mq5",
      "size": "5 KB"
     }
    ],
@@ -110,9 +137,9 @@
      "note": "Code + Anleitung"
     },
     {
-     "label": "V4 auf TradingView",
+     "label": "V5 auf TradingView",
      "url": "https://www.tradingview.com/script/7CIHjJG0/",
-     "note": "ähnlicher Indikator für TradingView"
+     "note": "dieselbe Regel für TradingView (Seite heißt dort noch V4)"
     }
    ],
    "hints": [
@@ -122,6 +149,49 @@
     "Lizenz: Mozilla Public License 2.0. Die Level sind Schätzungen. Keine Anlageberatung."
    ],
    "versions": [
+    {
+     "v": "8",
+     "date": "2027-01-02",
+     "notes": [
+      "Level-Namen wie im Ticker, Zeitraum und Börsen per Klick, nur stärkste Zonen",
+      "Vorschaubild der Heatmap, Gewinn-Chance, Erklärung im Chart",
+      "Geholte Level in der Farbe ihrer Seite",
+      "Aus V7 (nicht einzeln erschienen): verschiebbare Tabellen, Listen, Trade-Serien"
+     ],
+     "downloads": [
+      {
+       "label": "EX5",
+       "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v8/VrilyaSS-Liquidation-Levels-MT5-V8.ex5",
+       "size": "361 KB"
+      },
+      {
+       "label": "MQ5",
+       "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v8/VrilyaSS-Liquidation-Levels-MT5-V8.mq5",
+       "size": "185 KB"
+      }
+     ]
+    },
+    {
+     "v": "6",
+     "date": "2027-01-01",
+     "notes": [
+      "Presets speichern, laden und löschen",
+      "Angelaufene Box bleibt stehen und wird aufgefressen",
+      "Knopf „Pfeile“ für die Pfeile vergangener Trades"
+     ],
+     "downloads": [
+      {
+       "label": "EX5",
+       "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v6/VrilyaSS-Liquidation-Levels-MT5-V6.ex5",
+       "size": "276 KB"
+      },
+      {
+       "label": "MQ5",
+       "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v6/VrilyaSS-Liquidation-Levels-MT5-V6.mq5",
+       "size": "140 KB"
+      }
+     ]
+    },
     {
      "v": "5",
      "date": "2027-01-01",

@@ -1,4 +1,4 @@
-// Fear & Greed V27 – Hintergrund-Programm
+// Fear & Greed V30 – Hintergrund-Programm
 // V21: eine zentrale Website – www/ = Startseite, www/fear-greed/ = Fear & Greed (mit data/), www/heatmap/, www/tools/ … (Quelle: site/ und site/www/)
 // Läuft unsichtbar, sammelt jede Minute (einstellbar) alle Daten (inkl. dauerhaftem Liquidations-Mitschnitt),
 // speichert den Verlauf, liefert die Seite unter http://localhost:8797 aus und verschickt Telegram-Alarme.
@@ -8,12 +8,15 @@ import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { TvBridge } from './collector/tvbridge.mjs';
+import { TvBridge3 } from './collector/tvbridge3.mjs';
+import { TvBridge4, sel4, text4 } from './collector/tvbridge4.mjs'; import { Mt5Bridge } from './collector/mt5.mjs'; import { verlauf, mischModell } from './collector/mt5hist.mjs'; import { heatBild } from './collector/mt5bild.mjs';
 import { HmLevels, SIG_DEF, BT, tvText, sigText } from './collector/hmlevels.mjs';
-import { collect, vkey, BASE_VARIANTS, SRCS, WINS, longHistData, longHistLoad } from './collector/engine.mjs';
+import { CandleStore } from './collector/candles.mjs';
+import { collect, vkey, BASE_VARIANTS, SRCS, WINS, longHistData, longHistLoad, oiSeries } from './collector/engine.mjs';
 import { heatBacktest } from './collector/heatbt.mjs';
 import { domRecord, domBacktest, domTrack } from './collector/btcdom.mjs';
 import { tradePlan, tradePlanText, TPLAN_DEF, liqUsd, methodSignals, phaseSignals, trig, trendInfo, applyTrend, mean7, divergences, divRows, clusterSet, heatEvents, alarmText, touchTrack, nextCluster, pivotEvents, pivotPayload, fiftySignals, F50_TYPES, candleSignals, CDL_TYPES, smaSignals, SMA_DEF, vwapSignals, liqCombine, hmParts,
-  avgMap, OFF_COL, fractals, fracBreaks, fracIdxFilter, fracNear, FRAC_DEF, maCrossEvents, maLine, lineName, offExitSignals, offFracSignals, seriesCross, HM_PER, vwapCalc } from './collector/shared.mjs';
+  avgMap, OFF_COL, fractals, fracBreaks, fracIdxFilter, fracNear, FRAC_DEF, maCrossEvents, maLine, lineName, offExitSignals, offFracSignals, seriesCross, HM_PER, vwapCalc, hmPick, hmAll, tkPick, sigStats, lvCutN, levelList, HM_LEVS } from './collector/shared.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DATA = path.join(ROOT, 'data'), WWW = path.join(ROOT, 'www'), FGW = path.join(WWW, 'fear-greed');
@@ -413,6 +416,7 @@ function recOut() {
   for (const [k, o] of Object.entries(REC.h)) v[k] = Array.from({ length: 168 }, (_, i) => o[h0 + i * 3600e3] ?? null);
   return { h0, v };
 }
+const CANDLES = new CandleStore({ dir: path.join(DATA, 'candles'), log });
 function buildSite() {
   // gemeinsame Rechenlogik in die Seite einsetzen (Signale, Divergenz, Cluster, Alarm-Texte)
   const shared = fs.readFileSync(path.join(ROOT, 'collector', 'shared.mjs'), 'utf8').replace(/^export /gm, '');
@@ -421,6 +425,9 @@ function buildSite() {
   // V21: übrige Seiten der Website (Startseite, Reiter, gemeinsame Leiste nav.js/nav.css) und die Heatmap unter /heatmap/
   try { fs.cpSync(path.join(ROOT, 'site', 'www'), WWW, { recursive: true }); } catch (e) { log('Website-Seiten nicht kopiert:', e.message); }
   try { fs.cpSync(path.join(ROOT, 'site', 'heatmap'), path.join(WWW, 'heatmap'), { recursive: true }); } catch (e) { log('Heatmap nicht kopiert:', e.message); }
+  // V30: die gemeinsame Level-Rechnung (shared.mjs) auch für die Heatmap-Seite
+  fs.writeFileSync(path.join(WWW, 'heatmap', 'kern.js'), '// automatisch aus collector/shared.mjs – nicht hier ändern\nconst HM_LEVS = ' + JSON.stringify(HM_LEVS) + ';\n' + [levelList, hmPick, hmAll, lvCutN, sigStats].map(f => f.toString()).join('\n'));
+  CANDLES.copy(path.join(FGW, 'data', 'candles'));   // V28: gespeicherte Kerzen für das Backtest-Labor
   // V21b: lange Historie für die Heatmap-Seite (bis 1 Jahr Stundenwerte: Binance-Kerzen mit Volumen/Käufer-Volumen + Open Interest von Bybit in Dollar)
   try { const L = longHistData();
     if (L.kl.length && L.oi.length) { const oiM = new Map(L.oi);
@@ -462,7 +469,7 @@ function buildSite() {
 // Nach jedem Lauf wird der Ordner www als einzelner Commit auf den Zweig gh-pages geschoben (ohne Verlauf,
 // das Repository wächst also nicht). GitHub Pages zeigt diesen Zweig unter https://<name>.github.io/<repo>/.
 const PUB = path.join(DATA, 'publish');
-let lastPublish = null, publishError = null;
+let lastPublish = null, publishError = null, pubRuns = 0;
 const git = (args, cwd) => new Promise((res, rej) => execFile('git', args, { cwd, timeout: 180000, windowsHide: true },
   (e, so, se) => e ? rej(new Error(String(se || e.message).trim().split('\n').pop())) : res(so)));
 async function publish() {
@@ -470,16 +477,19 @@ async function publish() {
   if (c.publish === false || process.env.FG_NOPUBLISH) return;
   const repo = c.publishRepo || 'https://github.com/VrilyaSSLuxion/fear-greed.git';
   try {
-    fs.rmSync(PUB, { recursive: true, force: true });
+    // V28: Git-Ordner behalten – GitHub kennt den letzten Stand schon, es gehen nur geänderte Dateien über die Leitung
+    const keep = pubRuns > 0 && pubRuns % 40 !== 0 && fs.existsSync(path.join(PUB, '.git')); pubRuns++;
+    if (keep) { for (const e of fs.readdirSync(PUB)) if (e !== '.git') fs.rmSync(path.join(PUB, e), { recursive: true, force: true }); } else fs.rmSync(PUB, { recursive: true, force: true });
     fs.cpSync(WWW, PUB, { recursive: true });
     fs.writeFileSync(path.join(PUB, '.nojekyll'), '');
-    await git(['init', '-q', '-b', 'gh-pages'], PUB);
+    if (!keep) await git(['init', '-q', '-b', 'gh-pages'], PUB);
+    const has = keep && await git(['rev-parse', '-q', '--verify', 'HEAD'], PUB).then(() => true, () => false);
     await git(['add', '-A'], PUB);
-    await git(['-c', 'user.name=VrilyaSSLuxion', '-c', 'user.email=VrilyaSSLuxion@users.noreply.github.com', 'commit', '-q', '-m', 'Daten ' + new Date().toISOString()], PUB);
-    await git(['push', '-q', '-f', repo, 'gh-pages'], PUB);
+    await git(['-c', 'user.name=VrilyaSSLuxion', '-c', 'user.email=VrilyaSSLuxion@users.noreply.github.com', 'commit', '-q', ...(has ? ['--amend'] : []), '-m', 'Daten ' + new Date().toISOString()], PUB);
+    await git(['-c', 'http.postBuffer=157286400', '-c', 'http.version=HTTP/1.1', 'push', '-q', '-f', repo, 'gh-pages'], PUB);
     lastPublish = Date.now(); publishError = null;
     log('Online veröffentlicht');
-  } catch (e) { publishError = e.message; log('Veröffentlichen fehlgeschlagen:', e.message); }
+  } catch (e) { publishError = e.message; pubRuns = 0; log('Veröffentlichen fehlgeschlagen:', e.message); }
 }
 
 /* ---------- Selbstprüfung (05.12.2026): vergleicht jede Minute die Daten mit der Uhrzeit, repariert sich selbst
@@ -562,16 +572,37 @@ setTimeout(realizedFetch, 5e3); setInterval(realizedFetch, 3 * 3600e3);
 
 /* ---------- V27: Level-Abfrage der Liquidation Heatmap (jede Minute) ----------
    /api/levels und www/fear-greed/data/levels.json: nächste Level über/unter dem Kurs, Mitte, Signal. Preis-Alarme der Heatmap laufen hier weiter, auch wenn die Seite zu ist. */
-const HMSIG_PATH = path.join(DATA, 'hmsig.json'); let LVOUT = null;
-const HL = new HmLevels({ engineFile: path.join(ROOT, 'site', 'heatmap', 'engine.js'), cacheFile: path.join(DATA, 'hm1m.json'), long: longHistData, log, onEvents: levelEvents }); HL.opt = () => cfg().lvSig;
+const HMSIG_PATH = path.join(DATA, 'hmsig.json'); let LVOUT = null; const saveSig = () => { try { fs.writeFileSync(HMSIG_PATH, JSON.stringify(HL.st)); } catch { } };
+const HL = new HmLevels({ engineFile: path.join(ROOT, 'site', 'heatmap', 'engine.js'), cacheFile: path.join(DATA, 'hm1m.json'), long: longHistData, log, onEvents: levelEvents }); HL.opt = () => cfg().lvSig; HL.onReplay = () => saveSig();
 const TVB = new TvBridge({ log });
+// V29: Brücke für den Indikator V3 – liest dessen Einstellungen (Hebel, Börsen, Zeitraum) und liefert genau diese Level
+let LHM = null, LHMT = 0; const latestHm = () => { const f = path.join(FGW, 'data', 'latest.json'), t = fs.statSync(f).mtimeMs; if (t !== LHMT) { LHM = JSON.parse(fs.readFileSync(f, 'utf8')).heatmap; LHMT = t; } return LHM; };
+let HMB = null, HMBT = 0; const hmBins = () => { if (HL.out && HMBT !== HL.out.t) { HMB = HL.bins(); HMBT = HL.out.t; } return HMB; };
+function tvLevels(q) { const o = HL.out; if (!o) return null; const c = cfg();
+  if (q.src === 'T') { let hm = null; try { hm = latestHm(); } catch { } if (!hm) return null; const r = tkPick(hm, q.ex.length ? q.ex : ['binance'], q.per, o.price, clOptS(c.heat)); return { ...r, price: o.price, t: hm.updated || o.t, signal: null }; }
+  const all = q.levs.length === 5 && !q.since; return { ...(all ? { above: o.above, below: o.below } : hmPick(hmBins(), o.price, q.levs, q.since)), price: o.price, t: o.t, signal: all ? HL.st.sig || null : null }; }
+const TVB3 = new TvBridge3({ log, levels: tvLevels });
+// V30: Ticker-Level genau wie im breiten Ticker der Seite (S1/S2/SF, L1/L2/LF) – Börsen und Zeitraum aus dem Menü „Heatmap ▾“ oder frei gewählt
+function tkLevels(parts, per, px) { let hm = null; try { hm = latestHm(); } catch { } if (!hm) return null; const h = cfg().heat, r = tkPick(hm, parts, per, px, { nearest: h.nearest, extra: 0, far: { pct: h.farPct, range: h.farRange } }), T = a => a.map((z, i) => ({ ...z, nr: i + 1, top: /1$/.test(z.id) })), a = T(r.above), b = T(r.below), g = (L, id) => L.find(z => z.id === id), t1 = g(a, 'S1'), t2 = g(b, 'L1');
+  return { t: hm.updated || null, n: parts.length, per, above: a, below: b, mid: t1 && t2 ? Math.round((t1.p + t2.p) / 2) : null }; }
+// Level für den Indikator V4: q.src H = Heatmap (Hebel zusammen oder einzeln), T = Ticker; das Signal ist immer das der Heatmap mit allen Hebeln (wie auf der Seite)
+function tvLevels4(q) { const o = HL.out; if (!o) return null; const c = cfg(), sg = { signal: HL.st.sig || null, hist: HL.st.hist || [], price: o.price };
+  if (q.src === 'T') { const r = tkLevels(q.site ? hmParts(c.heat.src || 'binance') : q.ex.length ? q.ex : ['binance'], q.site ? c.heat.per || 'all' : q.per, o.price); return r && { ...sg, ...r, t: r.t || o.t }; }
+  return { ...sg, ...hmAll(hmBins(), { levs: q.levs, since: q.since, mode: q.each ? 'each' : 'sum', each: q.n || 2 }, o.price), t: o.t }; }
+const TVB4 = new TvBridge4({ log, levels: tvLevels4 }); 
+// V30: MetaTrader V2 – Level-Verlauf je Stunde und „Freie Mischung“ (Open Interest frei gewählter Börsen). Ticker: Verlauf der Heatmap mit allen Hebeln, wie das Signal der Seite
+const MISCH = new Map(); function mischM(q) { const S = oiSeries(); if (!S || !HL.E) return null; const k = q.ex.join(), c = MISCH.get(k); if (c && c.t === S.t) return c; const x = mischModell(HL.E, S, longHistData().kl, q.ex.length ? q.ex : ['binance']); if (!x) return null; if (MISCH.size > 20) MISCH.clear(); const r = { ...x, t: S.t, now: new Map() }; MISCH.set(k, r); return r; }
+async function mischLevels(q) { const o = HL.out, x = mischM(q); if (!o || !x) return null; let z = x.now.get(q.key); if (!z) { z = (await verlauf(x.m, q, x.m.t.last * 60 - 2 * 3600, true)).at(-1); x.now.set(q.key, z); }
+  const g = (a, up) => { const L = a.filter(y => up ? y.p > o.price : y.p < o.price), m = k => Math.max(...L.filter(y => y.lev === k).map(y => y.u)); return L.map(y => ({ p: y.p, usd: y.u * 1e4, lev: y.lev, top: y.u === m(y.lev) })); };
+  return { signal: HL.st.sig || null, hist: HL.st.hist || [], price: o.price, t: o.t, n: x.n, per: q.per, above: g(z[5], true), below: g(z[6], false) }; }
+const MT5 = new Mt5Bridge({ log, levels: tvLevels4, misch: mischLevels, bild: (q, min) => heatBild(q.src === 'F' ? mischM(q)?.m : HL.m, q.src === 'T' ? {} : q, min), verlauf: async (q, ab) => { if (!HL.out || !HL.m) return null; if (q.src === 'F') { const x = mischM(q); return x && (await verlauf(x.m, q, ab)).filter(r => (r[0] + 3600) * 1000 <= x.t); } return verlauf(HL.m, q.src === 'T' ? { levs: [] } : q, ab); } });
 const tgOn = c => c.telegram.enabled && c.telegram.token && c.telegram.chatId;
 function levelOut() { const o = HL.out; if (!o) return null; const w = HL.st.w, r = cfg().lvSig, s = HL.st.sig || null; const x = { updated: o.t, coin: 'BTC', price: o.price, next: o.next, mid: o.next.mid, strong: o.strong, above: o.above, below: o.below,
     watch: w ? { side: w.up ? 'below' : 'above', p: w.lv.p, t: w.t, ext: w.ext, trigger: Math.round(w.ext * (w.up ? 1 + r.react / 100 : 1 - r.react / 100)), broken: Math.round(w.lv.p * (w.up ? 1 - r.brk / 100 : 1 + r.brk / 100)) } : null,
-    signal: s, last: (HL.st.hist || []).slice(-10).reverse(), rule: { on: r.on, react: r.react, brk: r.brk, buf: r.buf }, bt: BT, info: 'Geschätzte Liquidations-Level (eigenes Modell aus Binance-Daten, keine Börsenangabe). Keine Anlageberatung.' }; x.tv = tvText({ t: o.t, price: o.price, above: o.above, below: o.below, signal: s }); return x; }
+    signal: s, last: (HL.st.hist || []).slice(-30).reverse(), stats: sigStats(HL.st.hist || []), bf: HL.st.bf || null, tk: tkLevels(hmParts(cfg().heat.src || 'binance'), cfg().heat.per || 'all', o.price), rule: { on: r.on, react: r.react, brk: r.brk, buf: r.buf }, bt: BT, info: 'Geschätzte Liquidations-Level (eigenes Modell aus Binance-Daten, keine Börsenangabe). Keine Anlageberatung.' }; x.tv = tvText({ t: o.t, price: o.price, above: o.above, below: o.below, signal: s }); return x; }
 async function levelEvents(ev, out) {
-  LVOUT = levelOut(); try { fs.writeFileSync(path.join(FGW, 'data', 'levels.json'), JSON.stringify(LVOUT)); } catch { }
-  if (ev.length) { try { fs.writeFileSync(HMSIG_PATH, JSON.stringify(HL.st)); } catch { } log('Heatmap-Level:', ev.map(e => sigText(e).title).join(' | ')); }
+  LVOUT = levelOut(); try { fs.writeFileSync(path.join(FGW, 'data', 'levels.json'), JSON.stringify(LVOUT)); fs.writeFileSync(path.join(FGW, 'data', 'hmbins.json'), JSON.stringify(hmBins())); } catch { }
+  if (ev.length || Date.now() - (levelEvents.s || 0) > 5 * 60e3) { saveSig(); levelEvents.s = Date.now(); } if (ev.length) { log('Heatmap-Level:', ev.map(e => sigText(e).title).join(' | ')); }
   if (LVOUT && cfg().tvBridge !== false) TVB.push(LVOUT.tv).catch(() => { });
   const c = cfg(), say = async a => { try { await telegram(`<b>${a.title}</b>\n${a.body}`); } catch (e) { log('Telegram-Fehler:', e.message); } };
   if (tgOn(c) && c.lvSig.tg) for (const e of ev) if (c.lvSig.touch || !['touch', 'break'].includes(e.kind)) await say(sigText(e));
@@ -609,6 +640,7 @@ const server = http.createServer(async (req, res) => {
   }
   if (p === '/api/health') return send(res, 200, HEALTH);
   // V27: Level-Abfrage – /api/levels (JSON), /api/levels?f=tv (Kurzform für TradingView)
+  if (p === '/api/tv4') { res.setHeader('Access-Control-Allow-Origin', '*'); let q = null; try { q = sel4(JSON.parse(u.searchParams.get('v') || '{}')); } catch { } const o = q && tvLevels4(q); return send(res, 200, { key: q?.key || null, txt: o ? text4(q, o) : null }); }
   if (p === '/api/levels') { res.setHeader('Access-Control-Allow-Origin', '*'); if (!LVOUT) return send(res, 503, { error: HL.err || 'Level werden noch berechnet' }); if (u.searchParams.get('f') === 'tv') { res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end(LVOUT.tv); } return send(res, 200, LVOUT); }
   if (p === '/api/hmalerts') { const c = cfg(); if (req.method === 'POST') { const b = await body(req), a = hmAlClean(b.set); if (a) c.hmAl = [...c.hmAl.filter(x => x.id !== a.id), a].slice(-100); if (typeof b.del === 'string') c.hmAl = c.hmAl.filter(x => x.id !== b.del); saveCfg(c); } return send(res, 200, { alerts: c.hmAl, telegram: !!tgOn(c), lvSig: c.lvSig, tv: { on: c.tvBridge !== false, ...TVB.state } }); }
   if (p === '/api/status') {
@@ -669,7 +701,7 @@ const server = http.createServer(async (req, res) => {
     if (b.rep && typeof b.rep === 'object') { c.rep = {}; for (const [k, v] of Object.entries(b.rep)) c.rep[k] = { iv: Math.min(1440, Math.max(0, +v.iv || 0)), max: Math.min(20, Math.max(1, +v.max || 1)) }; }
     saveCfg(c); send(res, 200, { ok: true }); if (b.recollect) run(); return;
   }
-  if (p === '/api/telegram/test' && req.method === 'POST') { try { await telegram('✅ Testnachricht vom Fear & Greed V27 – Alarme kommen hier an.'); return send(res, 200, { ok: true }); } catch (e) { return send(res, 400, { error: e.message }); } }
+  if (p === '/api/telegram/test' && req.method === 'POST') { try { await telegram('✅ Testnachricht vom Fear & Greed V30 – Alarme kommen hier an.'); return send(res, 200, { ok: true }); } catch (e) { return send(res, 400, { error: e.message }); } }
   if (p === '/api/telegram/chatid' && req.method === 'POST') {
     // Chat-ID automatisch finden: Nutzer schreibt dem Bot vorher eine Nachricht
     try {
@@ -691,11 +723,15 @@ const server = http.createServer(async (req, res) => {
 });
 server.on('error', e => { if (e.code === 'EADDRINUSE') { log(`Port ${PORT} belegt – das Programm läuft schon (http://localhost:${PORT}).`); process.exit(0); } throw e; });
 server.listen(PORT, '127.0.0.1', () => {
-  log(`Fear & Greed V27 läuft: http://localhost:${PORT}/fear-greed/`);
+  log(`Fear & Greed V30 läuft: http://localhost:${PORT}/fear-greed/`);
   buildSite();
   const loop = async () => { if (HT === 'hang' && !globalThis.__hung) { globalThis.__hung = 1; running = true; runStart = Date.now(); return; } await run(); lastLoopEnd = Date.now(); setTimeout(loop, iv().data * 60e3); };
   loop();
   setInterval(saveState, 60e3);
+  CANDLES.start();   // V28
+  if (cfg().tvBridge3 !== false) TVB3.start();   // V29
+  if (cfg().tvBridge4 !== false) TVB4.start();   // V30
+  if (cfg().mt5Bridge !== false) MT5.start();   // V30: MetaTrader 5
   setTimeout(() => { let st = {}; try { st = JSON.parse(fs.readFileSync(HMSIG_PATH, 'utf8')); } catch { } HL.start(st); }, 20e3);   // erst nach dem Start der Hauptdaten
   setInterval(() => { try { healthCheck(); } catch (e) { log('Selbstprüfung:', e.message); } }, 60e3 * HS); setTimeout(onlineCheck, 4 * 60e3 * HS); setInterval(onlineCheck, 10 * 60e3);
 });

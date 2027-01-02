@@ -1,0 +1,45 @@
+[b]What it does[/b]
+This indicator estimates where leveraged Bitcoin positions could be liquidated and draws those prices as boxes to the right of the current candle. Orange boxes are above price (short liquidations), purple boxes are below price (long liquidations). Levels are numbered from price outwards (▲1, ▲2 above, ▼1, ▼2 below) and the strongest one on each side has a star. When price touches a level, its box disappears.
+
+[b]How it works[/b]
+1. The script reads the open interest of up to 12 Bitcoin perpetual contracts: Binance USDT and Coin-M, Bybit USDT and inverse, OKX USDT and inverse, Bitget, HTX, Kraken, Deribit, Hyperliquid and Coinbase. Values in dollars or in contracts are converted to BTC and added up.
+2. When the summed open interest rises during a candle, the script assumes that new longs and shorts were opened in equal parts at the average price (HLC3) of that candle. It projects their liquidation prices for the selected leverage steps.
+3. When open interest falls, all stored amounts shrink by the same percentage. Stored amounts also fade with a half-life of 14 days.
+4. The amounts are collected in price steps of 0.25 %. Local peaks with at least 20 % of the strongest amount become levels, and they are at least 0.8 % apart.
+
+[b]Choosing the levels[/b]
+- Liquidation Heatmap (default): Binance BTCUSDT only, leverage 5x to 100x and period can be chosen. Weights 30/30/20/12/8 %, maintenance margin 0.5 %.
+- Ticker (Fear & Greed): several exchanges, all leverage steps. S1/L1 = strongest, S2/L2 = nearest, SF/LF = farthest. Weights 10/30/30/20/10 %, maintenance margin 0.4 %.
+- Freie Mischung (free mix): leverage, exchanges and period together.
+- Several leverages: "Zusammen" adds them into one list. "Einzeln" keeps separate levels for every leverage, so the 100x levels do not move when you also switch on 50x. The tag then shows the leverage.
+
+[b]Why this is a separate script and not an update of V2[/b]
+My script "VrilyaSS Liquidation Levels V2" uses one open interest source, always all leverage steps and no filters. Charts and alerts of its users depend on that simple calculation, so I keep it unchanged. V4 calculates differently: it can add up several exchanges, filter by leverage, exchange and period, keep each leverage separate, and it stores its past signals with their result and counts them. If one simple source is enough for you, use V2.
+
+[b]Signal, position box and statistics[/b]
+1. Price takes the nearest level.
+2. Price then moves back by a set percentage (default 1 %) and the candle closes. If price closes 1 % beyond the level or 24 hours pass, there is no signal.
+3. The script shows an entry, a stop behind the next level on the same side, and up to four targets (TP1 to TP4) at the levels on the other side.
+Only the current position is drawn as a box. Past signals stay on the chart as small marks: tick = at least TP1 was reached, X = stop without a target, dash = replaced by a newer signal. You can also show them as boxes or hide them. The table counts these results.
+Alerts: create an alert and choose "Any alert() function call".
+
+[b]How to use it[/b]
+Open a Bitcoin perpetual chart, for example BINANCE:BTCUSDT.P, on a standard candle chart. Choose the mode under "Level von", then leverage, exchanges and period. The text field "Level-Text" is optional and can stay empty. It accepts your own levels in a fixed text format; without it the script calculates everything itself.
+
+[b]Limits[/b]
+- These are estimates from open interest, not exchange data. Real entry prices, leverage and margin are not public. The leverage weights are assumptions.
+- The result depends on the timeframe and on how many candles are loaded, so levels differ between timeframes. On 4 hours and above the calculation is coarse. A period shorter than one candle shows little or nothing.
+- Exchanges marked with * have no open interest in the built-in calculation. They only have an effect together with your own Level-Text.
+- Past signals are recalculated when the chart reloads, so older marks and the count can change. If a candle touches stop and target, the stop counts. Costs are not included in the count, and a tick only means that TP1 was reached, not that the whole trade was a profit.
+- It is made for Bitcoin. On other coins the open interest sources do not fit.
+- In my own offline test of this signal rule with heatmap levels (August 2020 to December 2026, hourly candles, Bybit open interest, 0.1 % costs, 2,351 trades) there was no edge: about -0.05 R per trade, the same as with random levels. Use it to see possible liquidity areas, not as a trading system. This is not financial advice.
+
+[b]English translation of the German texts[/b]
+Which levels: Level von = levels from, Zeitraum = period in which positions were opened (Stunde = hour, Tag = day, Woche = week, Monat = month, Alle = all), Mehrere Hebel = several leverages (Zusammen = together, Einzeln = separate), Einzeln: Level je Hebel = separate: levels per leverage, Ticker-Auswahl = ticker selection (Wie auf der Webseite = all exchanges and 1 month, Eigene Auswahl = own choice below), Börsen = exchanges, invers = inverse contract
+Source: Quelle = source (Automatisch = automatic, Nur Programm = only the text field, Nur eigene Rechnung = only the built-in calculation), Programm-Level gelten höchstens = text is valid for at most (hours), Eigene Rechnung: Kerzen zurück = built-in calculation: candles back, Zeitzone = time zone
+Signal: Frühere Signale = past signals (Haken / X = tick / X, Boxen = boxes, Aus = off), Wie viele frühere Signale = how many, Box für die aktuelle Position = box for the current position, Reaktion ab = reaction from, Durchbruch ab = breakout from, Stop-Puffer = stop buffer, Reaktion innerhalb von = reaction within
+Display: Level je Seite = levels per side, Länge nach rechts = length to the right, Boxen endlos = extend boxes, Durchlaufene Level ausblenden = hide touched levels, Nur Level bis % Abstand = only levels up to % distance, Dicke = thickness, Menge = amount, Tabelle zeigen = show table, Statistik = statistics, Platz der Tabelle = table position
+Table: Gerechnet von = calculated by (eigene Rechnung = built-in calculation, Programm = text field), Level geholt = levels updated, laufend, N Börsen = live, N exchanges, Nächstes oben / unten = nearest above / below, Mitte = middle, Einstieg = entry, Nächstes Ziel = next target, Bisherige Signale = signals so far, seit = since, Gewinne (ab TP1) = reached at least TP1, Stop ohne Ziel = stop without target, ersetzt = replaced, Test über 6 Jahre: kein Vorteil = 6-year test: no edge, keins = none, Mio. / Mrd. = million / billion
+
+[b]Deutsch[/b]
+Der Indikator schätzt aus dem Open Interest, bei welchen Preisen gehebelte Bitcoin-Positionen liquidiert würden, und zeichnet diese Preise als Boxen rechts von der aktuellen Kerze. Neu gegenüber V2: Hebel, Börsen und Zeitraum wählbar, jeder Hebel auf Wunsch einzeln, frühere Signale bleiben mit Ergebnis stehen, Box nur für die aktuelle Position, Statistik in der Tabelle. Die Werte sind Schätzungen, keine Börsendaten. Im eigenen Test (08.2020 bis 12.2026) hatte das Signal keinen Vorteil. Keine Anlageberatung.
