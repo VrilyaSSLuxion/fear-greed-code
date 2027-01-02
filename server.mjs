@@ -9,7 +9,7 @@ import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { TvBridge } from './collector/tvbridge.mjs';
 import { TvBridge3 } from './collector/tvbridge3.mjs';
-import { TvBridge4, sel4, text4 } from './collector/tvbridge4.mjs'; import { Mt5Bridge } from './collector/mt5.mjs'; import { verlauf, mischModell } from './collector/mt5hist.mjs';
+import { TvBridge4, sel4, text4 } from './collector/tvbridge4.mjs'; import { Mt5Bridge } from './collector/mt5.mjs'; import { verlauf, mischModell } from './collector/mt5hist.mjs'; import { heatBild } from './collector/mt5bild.mjs';
 import { HmLevels, SIG_DEF, BT, tvText, sigText } from './collector/hmlevels.mjs';
 import { CandleStore } from './collector/candles.mjs';
 import { collect, vkey, BASE_VARIANTS, SRCS, WINS, longHistData, longHistLoad, oiSeries } from './collector/engine.mjs';
@@ -595,7 +595,7 @@ const MISCH = new Map(); function mischM(q) { const S = oiSeries(); if (!S || !H
 async function mischLevels(q) { const o = HL.out, x = mischM(q); if (!o || !x) return null; let z = x.now.get(q.key); if (!z) { z = (await verlauf(x.m, q, x.m.t.last * 60 - 2 * 3600, true)).at(-1); x.now.set(q.key, z); }
   const g = (a, up) => { const L = a.filter(y => up ? y.p > o.price : y.p < o.price), m = k => Math.max(...L.filter(y => y.lev === k).map(y => y.u)); return L.map(y => ({ p: y.p, usd: y.u * 1e4, lev: y.lev, top: y.u === m(y.lev) })); };
   return { signal: HL.st.sig || null, hist: HL.st.hist || [], price: o.price, t: o.t, n: x.n, per: q.per, above: g(z[5], true), below: g(z[6], false) }; }
-const MT5 = new Mt5Bridge({ log, levels: tvLevels4, misch: mischLevels, verlauf: async (q, ab) => { if (!HL.out || !HL.m) return null; if (q.src === 'F') { const x = mischM(q); return x && (await verlauf(x.m, q, ab)).filter(r => (r[0] + 3600) * 1000 <= x.t); } return verlauf(HL.m, q.src === 'T' ? { levs: [] } : q, ab); } });
+const MT5 = new Mt5Bridge({ log, levels: tvLevels4, misch: mischLevels, bild: (q, min) => heatBild(q.src === 'F' ? mischM(q)?.m : HL.m, q.src === 'T' ? {} : q, min), verlauf: async (q, ab) => { if (!HL.out || !HL.m) return null; if (q.src === 'F') { const x = mischM(q); return x && (await verlauf(x.m, q, ab)).filter(r => (r[0] + 3600) * 1000 <= x.t); } return verlauf(HL.m, q.src === 'T' ? { levs: [] } : q, ab); } });
 const tgOn = c => c.telegram.enabled && c.telegram.token && c.telegram.chatId;
 function levelOut() { const o = HL.out; if (!o) return null; const w = HL.st.w, r = cfg().lvSig, s = HL.st.sig || null; const x = { updated: o.t, coin: 'BTC', price: o.price, next: o.next, mid: o.next.mid, strong: o.strong, above: o.above, below: o.below,
     watch: w ? { side: w.up ? 'below' : 'above', p: w.lv.p, t: w.t, ext: w.ext, trigger: Math.round(w.ext * (w.up ? 1 + r.react / 100 : 1 - r.react / 100)), broken: Math.round(w.lv.p * (w.up ? 1 - r.brk / 100 : 1 + r.brk / 100)) } : null,

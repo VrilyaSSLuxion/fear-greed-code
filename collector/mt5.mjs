@@ -5,13 +5,14 @@
 import fs from 'fs'; import path from 'path'; import { sel4, text4 } from './tvbridge4.mjs'; import { zeile } from './mt5hist.mjs';
 const H = 3600e3, API = 'https://fapi.binance.com', J = async u => { const r = await fetch(u, { signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error('Binance ' + r.status); return r.json(); };
 export class Mt5Bridge {
-  constructor({ log, levels, misch, verlauf, dir = path.join(process.env.APPDATA || '', 'MetaQuotes', 'Terminal', 'Common', 'Files') }) { Object.assign(this, { log, levels, misch, verlauf, dir }); this.state = { n: 0, t: 0, err: null }; this.old = new Map(); this.hist = new Map(); this.csvT = 0; }
+  constructor({ log, levels, misch, verlauf, bild, dir = path.join(process.env.APPDATA || '', 'MetaQuotes', 'Terminal', 'Common', 'Files') }) { Object.assign(this, { log, levels, misch, verlauf, bild, dir }); this.bildT = new Map(); this.state = { n: 0, t: 0, err: null }; this.old = new Map(); this.hist = new Map(); this.csvT = 0; }
   start() { if (!process.env.APPDATA || !fs.existsSync(this.dir)) return; const run = async () => { try { await this.tick(); } catch (e) { this.state.err = e.message; } if (Date.now() - this.csvT > 3e5) { this.csvT = Date.now(); await this.daten().catch(e => { this.state.err = e.message; }); } setTimeout(run, 3000); }; run(); }
   async tick() {
     const now = Date.now(); let n = 0;
     for (const f of fs.readdirSync(this.dir)) { const m = /^VLL-W-([0-9A-F]{8})\.json$/.exec(f); if (!m) continue; const p = path.join(this.dir, f), A = path.join(this.dir, `VLL-A-${m[1]}.txt`), Hf = path.join(this.dir, `VLL-H-${m[1]}.txt`), age = now - fs.statSync(p).mtimeMs;
-      if (age > 7 * 864e5) { fs.rmSync(p, { force: true }); fs.rmSync(A, { force: true }); fs.rmSync(Hf, { force: true }); this.hist.delete(m[1]); continue; } if (age > 3e5) continue;   // Indikator ist zu
-      let v; try { v = JSON.parse(fs.readFileSync(p, 'utf8')); } catch { continue; } const q = this.wahl(v), o = q && (q.src === 'F' ? await this.misch?.(q) : this.levels(q)); if (!o) continue; n++; const x = text4(q.src === 'F' ? { ...q, src: 'T' } : q, o);
+      if (age > 7 * 864e5) { fs.rmSync(p, { force: true }); fs.rmSync(A, { force: true }); fs.rmSync(Hf, { force: true }); fs.rmSync(path.join(this.dir, `VLL-B-${m[1]}.bin`), { force: true }); this.hist.delete(m[1]); continue; } if (age > 3e5) continue;   // Indikator ist zu
+      let v; try { v = JSON.parse(fs.readFileSync(p, 'utf8')); } catch { continue; } const q = this.wahl(v); if (+v.Bild > 0) { const z = path.join(this.dir, `VLL-B-${m[1]}.bin`); if (q && this.bild && (now - (this.bildT.get(m[1]) || 0) > 60e3 || !fs.existsSync(z))) { const b = this.bild(q, Math.min(5256000, +v.Bild)); if (b && this.ab(z, b)) this.bildT.set(m[1], now); } n++; continue; }   // heatBild: Vorschaubild für V8
+      const o = q && (q.src === 'F' ? await this.misch?.(q) : this.levels(q)); if (!o) continue; n++; const x = text4(q.src === 'F' ? { ...q, src: 'T' } : q, o);
       if (v.Historie && this.verlauf) await this.verlaufSchreiben(m[1], q, Math.max(200, Math.min(6000, +v.Stunden || 3000)), Hf);
       if (this.old.get(m[1]) === x && fs.existsSync(A)) continue; if (this.ab(A, x)) this.old.set(m[1], x); }
     if (n !== this.state.n) this.log(`MetaTrader 5: ${n} Auswahl(en) verbunden`); this.state = { ...this.state, n, t: now };
