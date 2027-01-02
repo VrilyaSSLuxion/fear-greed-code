@@ -535,13 +535,13 @@ function liqMap(active, kl) {
   const price = +kl.at(-1)[4], bin = Math.max(50, Math.round(price * 0.0025 / 50) * 50);
   const bins = new Map();
   for (const a of active) {
-    if (a.usd < 1 || Math.abs(a.p / price - 1) > 0.3) continue;
+    if (a.usd < 1 || Math.abs(a.p / price - 1) > 0.75) continue;   // V32: bis 75 %
     const b = Math.round(a.p / bin) * bin, x = bins.get(b) || [b, 0, 0];
     a.side === 'L' ? x[1] += a.usd : x[2] += a.usd; bins.set(b, x);
   }
   const rows = [...bins.values()].sort((a, b) => a[0] - b[0]).map(r => [r[0], Math.round(r[1]), Math.round(r[2])]);
   // Cluster: nächstes deutliches Level unter (Longs) und über (Shorts) dem Kurs, plus das jeweils stärkste
-  const below = rows.filter(r => r[0] < price && r[1] > 0), above = rows.filter(r => r[0] > price && r[2] > 0);
+  const nah = r => Math.abs(r[0] / price - 1) <= 0.3, below = rows.filter(r => r[0] < price && r[1] > 0 && nah(r)), above = rows.filter(r => r[0] > price && r[2] > 0 && nah(r));
   const maxL = Math.max(0, ...below.map(r => r[1])), maxS = Math.max(0, ...above.map(r => r[2]));
   const nearL = [...below].reverse().find(r => r[1] >= maxL * 0.5), nearS = above.find(r => r[2] >= maxS * 0.5);
   const topL = below.find(r => r[1] === maxL), topS = above.find(r => r[2] === maxS);
@@ -553,13 +553,13 @@ function liqMap(active, kl) {
     return { p: peak[0], usd: peak[i], lo: list[a][0] - bin / 2, hi: list[b][0] + bin / 2, zoneUsd: list.slice(a, b + 1).reduce((s, r) => s + r[i], 0) };
   };
   // weitere starke Cluster je Seite (lokale Spitzen, stärkste zuerst, ohne Überschneidung)
-  const peaks = (list, i) => {
+  const peaks = (list, i, ab = 0.15, n = 8) => {
     const mx = Math.max(0, ...list.map(r => r[i])), out = [];
-    const cand = list.filter((r, k) => r[i] >= mx * 0.15 && (k === 0 || r[i] >= list[k - 1][i]) && (k === list.length - 1 || r[i] >= list[k + 1][i])).sort((x, y) => y[i] - x[i]);
-    for (const r of cand) { const z = zone(list, i, r); if (out.some(o => z.p >= o.lo && z.p <= o.hi)) continue; out.push(z); if (out.length >= 8) break; }
+    const cand = list.filter((r, k) => r[i] >= mx * ab && (k === 0 || r[i] >= list[k - 1][i]) && (k === list.length - 1 || r[i] >= list[k + 1][i])).sort((x, y) => y[i] - x[i]);
+    for (const r of cand) { const z = zone(list, i, r); if (out.some(o => z.p >= o.lo && z.p <= o.hi)) continue; out.push(z); if (out.length >= n) break; }
     return out;
   };
-  return { price, bin, rows, longNear: zone(below, 1, nearL), shortNear: zone(above, 2, nearS), longTop: zone(below, 1, topL), shortTop: zone(above, 2, topS), longs: peaks(below, 1), shorts: peaks(above, 2), hours: kl.length, updated: Date.now() };
+  return { price, bin, rows, longNear: zone(below, 1, nearL), shortNear: zone(above, 2, nearS), longTop: zone(below, 1, topL), shortTop: zone(above, 2, topS), longs: peaks(below, 1), shorts: peaks(above, 2), farL: peaks(rows.filter(r => r[0] < price && r[1] > 0), 1, 0.05, 24), farS: peaks(rows.filter(r => r[0] > price && r[2] > 0), 2, 0.05, 24), hours: kl.length, updated: Date.now() };
 }
 
 /* ================= Liquidationen ================= */

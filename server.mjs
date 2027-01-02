@@ -1,4 +1,4 @@
-// Fear & Greed V30 – Hintergrund-Programm
+// Fear & Greed V32 – Hintergrund-Programm
 // V21: eine zentrale Website – www/ = Startseite, www/fear-greed/ = Fear & Greed (mit data/), www/heatmap/, www/tools/ … (Quelle: site/ und site/www/)
 // Läuft unsichtbar, sammelt jede Minute (einstellbar) alle Daten (inkl. dauerhaftem Liquidations-Mitschnitt),
 // speichert den Verlauf, liefert die Seite unter http://localhost:8797 aus und verschickt Telegram-Alarme.
@@ -583,12 +583,12 @@ function tvLevels(q) { const o = HL.out; if (!o) return null; const c = cfg();
   const all = q.levs.length === 5 && !q.since; return { ...(all ? { above: o.above, below: o.below } : hmPick(hmBins(), o.price, q.levs, q.since)), price: o.price, t: o.t, signal: all ? HL.st.sig || null : null }; }
 const TVB3 = new TvBridge3({ log, levels: tvLevels });
 // V30: Ticker-Level genau wie im breiten Ticker der Seite (S1/S2/SF, L1/L2/LF) – Börsen und Zeitraum aus dem Menü „Heatmap ▾“ oder frei gewählt
-function tkLevels(parts, per, px) { let hm = null; try { hm = latestHm(); } catch { } if (!hm) return null; const h = cfg().heat, r = tkPick(hm, parts, per, px, { nearest: h.nearest, extra: 0, far: { pct: h.farPct, range: h.farRange } }), T = a => a.map((z, i) => ({ ...z, nr: i + 1, top: /1$/.test(z.id) })), a = T(r.above), b = T(r.below), g = (L, id) => L.find(z => z.id === id), t1 = g(a, 'S1'), t2 = g(b, 'L1');
+function tkLevels(parts, per, px, q = {}) { let hm = null; try { hm = latestHm(); } catch { } if (!hm) return null; const h = cfg().heat, r = tkPick(hm, parts, per, px, { nearest: h.nearest, extra: 0, far: { pct: q.farS || h.farPct, range: q.farP || h.farRange } }), T = a => a.map((z, i) => ({ ...z, nr: i + 1, top: /1$/.test(z.id) })), a = T(r.above), b = T(r.below), g = (L, id) => L.find(z => z.id === id), t1 = g(a, 'S1'), t2 = g(b, 'L1');
   return { t: hm.updated || null, n: parts.length, per, above: a, below: b, mid: t1 && t2 ? Math.round((t1.p + t2.p) / 2) : null }; }
 // Level für den Indikator V4: q.src H = Heatmap (Hebel zusammen oder einzeln), T = Ticker; das Signal ist immer das der Heatmap mit allen Hebeln (wie auf der Seite)
 function tvLevels4(q) { const o = HL.out; if (!o) return null; const c = cfg(), sg = { signal: HL.st.sig || null, hist: HL.st.hist || [], price: o.price };
-  if (q.src === 'T') { const r = tkLevels(q.site ? hmParts(c.heat.src || 'binance') : q.ex.length ? q.ex : ['binance'], q.site ? c.heat.per || 'all' : q.per, o.price); return r && { ...sg, ...r, t: r.t || o.t }; }
-  return { ...sg, ...hmAll(hmBins(), { levs: q.levs, since: q.since, mode: q.each ? 'each' : 'sum', each: q.n || 2 }, o.price), t: o.t }; }
+  if (q.src === 'T') { const r = tkLevels(q.site ? hmParts(c.heat.src || 'binance') : q.ex.length ? q.ex : ['binance'], q.site ? c.heat.per || 'all' : q.per, o.price, q); return r && { ...sg, ...r, t: r.t || o.t }; }
+  return { ...sg, ...hmAll(hmBins(), { levs: q.levs, since: q.since, mode: q.each ? 'each' : 'sum', each: q.n || 2, ...(q.farP > 35 ? { max: q.farP / 100 } : {}) }, o.price), t: o.t }; }
 const TVB4 = new TvBridge4({ log, levels: tvLevels4 }); 
 // V30: MetaTrader V2 – Level-Verlauf je Stunde und „Freie Mischung“ (Open Interest frei gewählter Börsen). Ticker: Verlauf der Heatmap mit allen Hebeln, wie das Signal der Seite
 const MISCH = new Map(); function mischM(q) { const S = oiSeries(); if (!S || !HL.E) return null; const k = q.ex.join(), c = MISCH.get(k); if (c && c.t === S.t) return c; const x = mischModell(HL.E, S, longHistData().kl, q.ex.length ? q.ex : ['binance']); if (!x) return null; if (MISCH.size > 20) MISCH.clear(); const r = { ...x, t: S.t, now: new Map() }; MISCH.set(k, r); return r; }
@@ -701,7 +701,7 @@ const server = http.createServer(async (req, res) => {
     if (b.rep && typeof b.rep === 'object') { c.rep = {}; for (const [k, v] of Object.entries(b.rep)) c.rep[k] = { iv: Math.min(1440, Math.max(0, +v.iv || 0)), max: Math.min(20, Math.max(1, +v.max || 1)) }; }
     saveCfg(c); send(res, 200, { ok: true }); if (b.recollect) run(); return;
   }
-  if (p === '/api/telegram/test' && req.method === 'POST') { try { await telegram('✅ Testnachricht vom Fear & Greed V30 – Alarme kommen hier an.'); return send(res, 200, { ok: true }); } catch (e) { return send(res, 400, { error: e.message }); } }
+  if (p === '/api/telegram/test' && req.method === 'POST') { try { await telegram('✅ Testnachricht vom Fear & Greed V32 – Alarme kommen hier an.'); return send(res, 200, { ok: true }); } catch (e) { return send(res, 400, { error: e.message }); } }
   if (p === '/api/telegram/chatid' && req.method === 'POST') {
     // Chat-ID automatisch finden: Nutzer schreibt dem Bot vorher eine Nachricht
     try {
@@ -723,7 +723,7 @@ const server = http.createServer(async (req, res) => {
 });
 server.on('error', e => { if (e.code === 'EADDRINUSE') { log(`Port ${PORT} belegt – das Programm läuft schon (http://localhost:${PORT}).`); process.exit(0); } throw e; });
 server.listen(PORT, '127.0.0.1', () => {
-  log(`Fear & Greed V30 läuft: http://localhost:${PORT}/fear-greed/`);
+  log(`Fear & Greed V32 läuft: http://localhost:${PORT}/fear-greed/`);
   buildSite();
   const loop = async () => { if (HT === 'hang' && !globalThis.__hung) { globalThis.__hung = 1; running = true; runStart = Date.now(); return; } await run(); lastLoopEnd = Date.now(); setTimeout(loop, iv().data * 60e3); };
   loop();

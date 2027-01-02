@@ -522,7 +522,7 @@ export function evalSignals(sig, H, turns, win = 14, from = null) {
 export const HM_EX = ['binance', 'bybit', 'okx', 'gate', 'htx', 'kraken', 'bitget', 'deribit', 'hyperliquid', 'binancecm', 'bybitinv', 'okxinv', 'bitfinex', 'kucoin', 'bingx', 'aster', 'phemex'];
 export const hmParts = k => !k || k === 'binance' ? ['binance'] : k === 'all' ? ['binance', 'bybit', 'okx'] : String(k).split('+').filter(x => HM_EX.includes(x));
 export function liqFromRows(rows, price, bin, hours) {
-  const below = rows.filter(r => r[0] < price && r[1] > 0), above = rows.filter(r => r[0] > price && r[2] > 0);
+  const nah = r => Math.abs(r[0] / price - 1) <= 0.3, below = rows.filter(r => r[0] < price && r[1] > 0 && nah(r)), above = rows.filter(r => r[0] > price && r[2] > 0 && nah(r));
   const maxL = Math.max(0, ...below.map(r => r[1])), maxS = Math.max(0, ...above.map(r => r[2]));
   const nearL = [...below].reverse().find(r => r[1] >= maxL * 0.5), nearS = above.find(r => r[2] >= maxS * 0.5);
   const topL = below.find(r => r[1] === maxL), topS = above.find(r => r[2] === maxS);
@@ -530,10 +530,10 @@ export function liqFromRows(rows, price, bin, hours) {
     while (a > 0 && list[a - 1][i] >= th && list[a][0] - list[a - 1][0] <= bin * 2) a--;
     while (b < list.length - 1 && list[b + 1][i] >= th && list[b + 1][0] - list[b][0] <= bin * 2) b++;
     return { p: peak[0], usd: peak[i], lo: list[a][0] - bin / 2, hi: list[b][0] + bin / 2, zoneUsd: list.slice(a, b + 1).reduce((x, r) => x + r[i], 0) }; };
-  const peaks = (list, i) => { const mx = Math.max(0, ...list.map(r => r[i])), out = [];
-    const cand = list.filter((r, k) => r[i] >= mx * 0.15 && (k === 0 || r[i] >= list[k - 1][i]) && (k === list.length - 1 || r[i] >= list[k + 1][i])).sort((x, y) => y[i] - x[i]);
-    for (const r of cand) { const z = zone(list, i, r); if (out.some(o => z.p >= o.lo && z.p <= o.hi)) continue; out.push(z); if (out.length >= 8) break; } return out; };
-  return { price, bin, rows, longNear: zone(below, 1, nearL), shortNear: zone(above, 2, nearS), longTop: zone(below, 1, topL), shortTop: zone(above, 2, topS), longs: peaks(below, 1), shorts: peaks(above, 2), hours, updated: Date.now() };
+  const peaks = (list, i, ab = 0.15, n = 8) => { const mx = Math.max(0, ...list.map(r => r[i])), out = [];
+    const cand = list.filter((r, k) => r[i] >= mx * ab && (k === 0 || r[i] >= list[k - 1][i]) && (k === list.length - 1 || r[i] >= list[k + 1][i])).sort((x, y) => y[i] - x[i]);
+    for (const r of cand) { const z = zone(list, i, r); if (out.some(o => z.p >= o.lo && z.p <= o.hi)) continue; out.push(z); if (out.length >= n) break; } return out; };
+  return { price, bin, rows, longNear: zone(below, 1, nearL), shortNear: zone(above, 2, nearS), longTop: zone(below, 1, topL), shortTop: zone(above, 2, topS), longs: peaks(below, 1), shorts: peaks(above, 2), farL: peaks(rows.filter(r => r[0] < price && r[1] > 0), 1, 0.05, 24), farS: peaks(rows.filter(r => r[0] > price && r[2] > 0), 2, 0.05, 24), hours, updated: Date.now() };
 }
 // V20: Heatmap-Zeitraum – nur Positionen, die in den letzten 12 Std. / 1 Tag / … eröffnet wurden (hm.exP[per][ex]); 'all' = alles (≈ 3 Wochen)
 export const HM_PER = { '1h': 1, '4h': 4, '12h': 12, '1d': 24, '3d': 72, '1w': 168, '2w': 336, '1mo': 720, '3mo': 2184, '6mo': 4380, '1y': 8760 };
@@ -635,17 +635,17 @@ export function levelList(lv, price, side, o = {}) {
 }
 export const HM_LEVS = [5, 10, 25, 50, 100], HM_SINCE = [0, 60, 240, 720, 1440, 4320, 10080, 20160, 43200, 131040, 262080, 525600];
 // B = data/hmbins.json: B.s[Minuten][Hebel-Index] = [oben, unten], jede Seite [Preis, Menge in 10.000 $, Preis, Menge, …]
-export function hmPick(B, price, levs, since = 0) {
+export function hmPick(B, price, levs, since = 0, max) {
   const S = B?.s?.[since] || B?.s?.[0]; if (!S || !(price > 0)) return { above: [], below: [] }; const E = [];
   HM_LEVS.forEach((l, k) => { if (levs?.length && !levs.includes(l)) return; (S[k] || []).forEach((a, j) => { for (let i = 0; i < a.length; i += 2) E.push([a[i], a[i + 1] * 1e4, j ? 1 : -1]); }); });
-  return { above: levelList(E, price, -1), below: levelList(E, price, 1) };
+  const o = max ? { max } : {}; return { above: levelList(E, price, -1, o), below: levelList(E, price, 1, o) };
 }
 // V30: DIE Level-Liste für alle Stellen (Heatmap-Chart, Tabelle, Ticker, Ticker-Fenster, TradingView). B = data/hmbins.json, px = jetziger Kurs (durchlaufene Level fallen weg)
-// o: levs = Hebel, since = Minuten (0 = alle), mode 'sum' = Hebel zusammengezählt, 'each' = jeder Hebel behält seine eigenen Level, each = Level je Hebel und Seite
+// o: levs = Hebel, since = Minuten (0 = alle), mode 'sum' = Hebel zusammengezählt, 'each' = jeder Hebel behält seine eigenen Level, each = Level je Hebel und Seite, max = Reichweite (0.35 = 35 %)
 // Ergebnis je Level: nr = Nummer ab dem Kurs (▲1, ▼1 …), top = stärkstes (bei 'each' stärkstes dieses Hebels), lev = Hebel (nur bei 'each')
 export function hmAll(B, o, px) {
   o = o || {}; const p0 = B && B.price, p = px > 0 ? px : p0; if (!(p0 > 0)) return { above: [], below: [], mid: null };
-  const levs = o.levs && o.levs.length ? o.levs : HM_LEVS, each = o.mode === 'each', P = (each ? levs : [0]).map(l => [l, hmPick(B, p0, l ? [l] : levs, o.since || 0)]);
+  const levs = o.levs && o.levs.length ? o.levs : HM_LEVS, each = o.mode === 'each', P = (each ? levs : [0]).map(l => [l, hmPick(B, p0, l ? [l] : levs, o.since || 0, o.max)]);
   const side = up => { const k = up ? 'above' : 'below', out = []; for (const [l, q] of P) { let a = q[k].filter(z => up ? z.p > p : z.p < p).sort((x, y) => y.usd - x.usd); if (each) a = a.slice(0, o.each || 2); a.forEach((z, i) => out.push({ ...z, pct: +((z.p / p - 1) * 100).toFixed(2), top: i === 0, ...(each ? { lev: l } : {}) })); }
     return out.sort((x, y) => up ? x.p - y.p : y.p - x.p).map((z, i) => ({ ...z, nr: i + 1 })); };
   const above = side(true), below = side(false); return { above, below, mid: above.length && below.length ? (v => p >= 1000 ? Math.round(v) : +v.toPrecision(5))((above[0].p + below[0].p) / 2) : null };
@@ -672,7 +672,7 @@ export function clusterSet(hm, o = {}) {
     if (o.nearest !== false && near && !inside(near)) { out.push({ id: side + '2', side, kind: 'near', z: near }); taken.push(near); }
     // LF/SF = weit entferntester starker Cluster: mind. far.pct % des Volumens des stärksten, höchstens far.range % vom Kurs entfernt
     if (o.far && top && hm.price) {
-      const pr = hm.price, cand = (list || []).filter(z => z.usd >= top.usd * o.far.pct / 100 && Math.abs(z.p / pr - 1) * 100 <= o.far.range && !inside(z));
+      const pr = hm.price, cand = ((o.far.range > 20 || o.far.pct < 50) && hm['far' + side] || list || []).filter(z => z.usd >= top.usd * o.far.pct / 100 && Math.abs(z.p / pr - 1) * 100 <= o.far.range && !inside(z));
       const f = cand.sort((a, b) => Math.abs(b.p - pr) - Math.abs(a.p - pr))[0];
       if (f && Math.abs(f.p - pr) > Math.abs(top.p - pr)) { out.push({ id: side + 'F', side, kind: 'far', z: f }); taken.push(f); }
     }
