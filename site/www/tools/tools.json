@@ -31,16 +31,25 @@
     "test-ea",
     "ticker",
     "gewinn-chance",
-    "statistik"
+    "statistik",
+    "tradingview",
+    "mitte",
+    "struktur",
+    "zickzack"
    ],
    "description": [
     "Der Indikator schätzt aus dem Open Interest von Binance, bei welchen Kursen gehebelte Bitcoin-Positionen liquidiert würden. Die Level stehen als Boxen rechts von der aktuellen Kerze, orange über dem Kurs und lila darunter.",
     "Regel „Level zu Level“: Der Kurs läuft ein Level an, danach schließt eine Kerze wieder vor der Box. Dann zeigt der Indikator ein Signal mit Stop vor dem nächsten Level dahinter und bis zu vier Zielen an den Leveln gegenüber. Er handelt nicht.",
+    "Neu in V9 sind drei weitere Einstiege (sofort am Level, Rücklauf zur Mitte, Ausbruch über die Mitte), dazu Stops und Ziele nach Struktur, Zickzack, Mitte oder Chance zu Risiko.",
     "Läuft das Fear-&-Greed-Programm ab Version 30 auf demselben PC, zeigt er dessen Level und auf Wunsch ein Vorschaubild der Heatmap. Sonst rechnet er mit Binance-Daten selbst, dafür gibt es einen kleinen Dienst.",
-    "Ein Vorteil ist nicht nachgewiesen. In der Rückrechnung von August 2020 bis Dezember 2026 brachte die Vorgabe nach Kosten im Schnitt −0,06 R je Trade, die Kaskade mit Tageskerze etwa 0 R. Zufällige Level waren ähnlich. Mit Trend-Filter waren es +0,09 R und beim Trend-Paket +0,12 R vor Haltekosten, gesichert ist das nicht.",
+    "Ein Vorteil ist nicht nachgewiesen. In der Rückrechnung von August 2020 bis Dezember 2026 brachte die Vorgabe nach Kosten im Schnitt −0,06 R je Trade. Von 1.496 getesteten Kombinationen machten die meisten Verlust. Das Preset „Trend 1 : 2“ kam auf +0,35 R, aber nur in 109 Trades. Ein zufälliger Einstieg im Trend mit gleichem Stop brachte schon +0,23 R. Der Gewinn kommt also vor allem vom Trend, nicht von den Leveln.",
     "Dazu gibt es einen Test-EA nur für den Strategietester. Er prüft die Presets mit Spread und Swap des eigenen Brokers und startet nicht im normalen Chart."
    ],
    "features": [
+    "Vier Einstiege: nach Bestätigung, sofort am Level, Rücklauf zur Mitte, Ausbruch über die Mitte",
+    "Level-Zähler „6 von 21 Long-Leveln geholt“ mit „Dreht der Kurs schon?“, erklärt im Chart",
+    "Mitte-Linien zwischen stärksten, nächsten und fernsten Leveln",
+    "Fernster Cluster bis 75 % vom Kurs einstellbar",
     "Namen wie im Ticker: S1 und L1 stärkster, S2 und L2 nächster, SF und LF fernster, mit Erklärung bei Maus darauf",
     "Zeitraum, Börsen und gezeigte Level per Klick, auch „nur stärkste Zonen“",
     "Vorschaubild der Liquidation Heatmap im Chart (nur mit dem Programm)",
@@ -48,15 +57,15 @@
     "Letzte 10 Trades, laufende Serie und längste Gewinn- und Verlust-Serien",
     "Tabellen verschiebbar, Abschnitte zuklappbar, Regeln als Listen zum Anklicken",
     "Trend-Filter per Klick: LONG nur über dem EMA 200 der Stunden-Kurse, SHORT nur darunter",
-    "Presets per Klick: Kaskade + Trend, Trend-Paket und bis zu 12 eigene mit Namen",
+    "Sechs fertige Presets mit Testergebnis und bis zu 12 eigene mit Namen",
     "Angelaufene Box wird in der Farbe ihrer Seite aufgefressen und bleibt noch 10 Kerzen sichtbar (einstellbar)",
     "Knopf „Pfeile“ für die Pfeile vergangener Trades",
     "Knöpfe im Chart: Hebel 5x bis 100x, Position, frühere Signale, geholte Level, Achse, Tabelle klein",
-    "Bestätigung durch eine Kerze von 5 Minuten bis 1 Tag",
+    "Bestätigung durch eine Kerze von 1 Minute bis 1 Woche",
     "Zuschaltbare Kaskade: Tag, dann 4 Stunden, dann Bestätigung",
-    "Stop knapp vor dem nächsten Level (rückt nach), vor der Box, an Box-Kante oder Docht, nach ATR oder in %, per Klick umschaltbar",
+    "Stop vor oder hinter dem nächsten Level, an Box-Kante oder Docht, an letzten Kerzen, Struktur, Zickzack oder Mitte, nach ATR oder in %",
     "Level-Serien: wie viele Level bis zur Wende",
-    "Ziele TP1 bis TP4 mit einstellbaren Anteilen für die Statistik, oder ein einzelnes Level",
+    "Ziele TP1 bis TP4 mit Anteilen für die Statistik, ein einzelnes Level, Chance zu Risiko, ATR, Struktur, Zickzack oder Mitte",
     "Geholte Level mit Richtung: von oben (Longs) oder von unten (Shorts)",
     "Frühere Signale als Kreise, ein Klick klappt die Position auf",
     "Preise wie auf der Webseite (Binance) oder an den Broker angepasst",
@@ -65,12 +74,28 @@
    ],
    "images": [
     {
-     "src": "img/mt5/liquidation-levels-v8-tabelle.jpg",
-     "caption": "Tabelle, Level-Serien mit Gewinn-Chance und Vorschaubild der Heatmap"
+     "src": "img/mt5/liquidation-levels-v9-tabelle.jpg",
+     "caption": "Tabelle, Level-Zähler, Gewinn-Chance und Mitte-Linien"
     },
     {
-     "src": "img/mt5/liquidation-levels-v8-staerkste-zonen.jpg",
-     "caption": "Zeigen: nur die stärksten Zonen, mit Namen wie im Ticker"
+     "src": "img/mt5/liquidation-levels-v9-presets.jpg",
+     "caption": "Sechs fertige Presets mit ihrem Testergebnis"
+    },
+    {
+     "src": "img/mt5/liquidation-levels-v9-stop.jpg",
+     "caption": "Stop-Regeln per Klick, auch Struktur, Zickzack und Mitte"
+    },
+    {
+     "src": "img/mt5/liquidation-levels-v9-ziel.jpg",
+     "caption": "Ziel-Regeln per Klick, auch Chance zu Risiko"
+    },
+    {
+     "src": "img/mt5/liquidation-levels-v9-erklaerung.jpg",
+     "caption": "Erklärung zum Level-Zähler im Chart"
+    },
+    {
+     "src": "img/mt5/liquidation-levels-v9-fernster.jpg",
+     "caption": "Fernster Cluster bis 75 % vom Kurs einstellbar"
     },
     {
      "src": "img/mt5/liquidation-levels-v8-geholte-farben.jpg",
@@ -81,32 +106,24 @@
      "caption": "Vorschaubild der Liquidation Heatmap mit den Leveln aus dem Chart"
     },
     {
-     "src": "img/mt5/liquidation-levels-v8-gewinn-chance.jpg",
-     "caption": "Gewinn-Chance aus gezählten Trades"
-    },
-    {
-     "src": "img/mt5/liquidation-levels-v6-presets.jpg",
-     "caption": "Presets laden, speichern und löschen (Bild aus V6)"
-    },
-    {
      "src": "img/mt5/liquidation-levels-v6-serien.jpg",
      "caption": "Klick auf einen Kreis klappt die frühere Position auf (Bild aus V4)"
     }
    ],
    "downloads": [
     {
-     "label": "Liquidation Levels V8 (EX5)",
-     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v8/VrilyaSS-Liquidation-Levels-MT5-V8.ex5",
-     "size": "361 KB"
+     "label": "Liquidation Levels V9 (EX5)",
+     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v9/VrilyaSS-Liquidation-Levels-MT5-V9.ex5",
+     "size": "424 KB"
     },
     {
      "label": "Dienst für die Daten (EX5)",
-     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v8/VrilyaSS-Liq-Dienst.ex5",
+     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v9/VrilyaSS-Liq-Dienst.ex5",
      "size": "15 KB"
     },
     {
      "label": "Startdatei mit 190 Tagen Verlauf (CSV)",
-     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v8/VLL-BTC-H1.csv",
+     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v9/VLL-BTC-H1.csv",
      "size": "201 KB"
     },
     {
@@ -116,12 +133,12 @@
     },
     {
      "label": "Quellcode Indikator (MQ5)",
-     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v8/VrilyaSS-Liquidation-Levels-MT5-V8.mq5",
-     "size": "185 KB"
+     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v9/VrilyaSS-Liquidation-Levels-MT5-V9.mq5",
+     "size": "221 KB"
     },
     {
      "label": "Quellcode Dienst (MQ5)",
-     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v8/VrilyaSS-Liq-Dienst.mq5",
+     "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v9/VrilyaSS-Liq-Dienst.mq5",
      "size": "5 KB"
     }
    ],
@@ -137,9 +154,9 @@
      "note": "Code + Anleitung"
     },
     {
-     "label": "V5 auf TradingView",
+     "label": "V9 auf TradingView",
      "url": "https://www.tradingview.com/script/7CIHjJG0/",
-     "note": "dieselbe Regel für TradingView (Seite heißt dort noch V4)"
+     "note": "dieselben Funktionen für TradingView (Seite heißt dort noch V4)"
     }
    ],
    "hints": [
@@ -149,6 +166,27 @@
     "Lizenz: Mozilla Public License 2.0. Die Level sind Schätzungen. Keine Anlageberatung."
    ],
    "versions": [
+    {
+     "v": "9",
+     "date": "2027-01-02",
+     "notes": [
+      "Vier Einstiege, neue Stop- und Ziel-Regeln, vier neue Presets",
+      "Mitte-Linien und Level-Zähler mit Erklärung im Chart",
+      "Fernster Cluster bis 75 % einstellbar, Bestätigung auch mit 1 Min., 30 Min. und 1 Woche"
+     ],
+     "downloads": [
+      {
+       "label": "EX5",
+       "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v9/VrilyaSS-Liquidation-Levels-MT5-V9.ex5",
+       "size": "424 KB"
+      },
+      {
+       "label": "MQ5",
+       "url": "https://github.com/VrilyaSSLuxion/VrilyaSS-Liquidation-Levels-MT5/releases/download/v9/VrilyaSS-Liquidation-Levels-MT5-V9.mq5",
+       "size": "221 KB"
+      }
+     ]
+    },
     {
      "v": "8",
      "date": "2027-01-02",

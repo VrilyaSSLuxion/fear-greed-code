@@ -1,0 +1,42 @@
+[b]V9: four entries, new stop and target rules, middle lines, level counter, farthest cluster adjustable[/b]
+The level calculation from open interest is unchanged, and the default signal rule is the same as in V5. The number jumps from V5 to V9 so that it matches my MetaTrader indicator, which has the same functions.
+
+[b]New entries[/b]
+- Confirmation (default): a level is taken, then a candle closes back in front of the box. The confirmation candle can now also be 1 week.
+- At once: entry directly at the level price, against the move.
+- Back to the middle: a level is taken, price runs back to the middle, and the entry goes from there towards the side of the taken level again.
+- Break of the middle: a candle closes on the other side of the middle, the target is the level on that side.
+The middle is half the distance between the nearest level above and the nearest level below.
+
+[b]New stops and targets[/b]
+Stops: high/low of the last candles, structure (last swing high/low), zigzag (last turning point), nearest middle, strongest middle, behind the box of the next level.
+Targets: risk/reward 1 to X, ATR, structure, zigzag, middle. Optional: only signals with a minimum risk/reward.
+If the chosen point does not exist at that moment, the stop falls back to box edge or wick, and the target to the first level on the other side.
+
+[b]Presets[/b]
+Four new ones: Trend 1:2, Level to structure, Back to the middle, Break of the middle 1:3. The tooltip shows the test result of each preset, including the ones without any edge.
+
+[b]Middle lines[/b]
+Half the distance between the strongest (L1/S1), nearest (L2/S2) and farthest (LF/SF) levels, optional steps at 38.2/61.8 % and 11.3/88.7 %.
+
+[b]Farthest cluster (LF/SF)[/b]
+Maximum distance (5 to 75 %) and minimum strength can be set. Default: at most 20 % away and at least half as strong as the strongest.
+
+[b]Level counter[/b]
+Example "6 of 21 long levels taken": 6 levels were taken since price last took a short level, and 21 is those 6 plus 15 that are still open within the chosen distance. New levels appear all the time, so the second number can change. Below it, three steps show whether price is already turning. Hover over the rows for an explanation, or switch on the info card under "Erklärung im Chart".
+
+[b]Limits[/b]
+- Levels are estimates from open interest, not exchange data.
+- Signals are calculated only from closed chart candles. For entries at the level or at the middle, the entry price lies inside that candle, so the signal and the alert appear only after the candle has closed. If the stop was reached in the same candle, it counts as a loss.
+- Signals are recalculated when the chart reloads. The result depends on the timeframe and on how many candles are loaded.
+- My own offline test (August 2020 to December 2026, hourly candles, 0.1 % costs, 1,496 combinations): most combinations lose. The best ones use a wide stop (2 x daily ATR) in trend direction, for example Trend 1:2 with +0.35 R per trade, but only 109 trades. Random entries in trend direction with the same stop reached +0.23 R. So most of the gain comes from the trend, not from the levels. Nothing is statistically secured. This is not financial advice.
+
+[b]English translation of the new German inputs[/b]
+Einstieg = entry (Bestätigung = confirmation, Sofort am Level = at once, Rücklauf zur Mitte = back to the middle, Ausbruch über die Mitte = break of the middle)
+Hinter der Box des nächsten Levels = behind the box of the next level, Hoch / Tief der letzten Kerzen = high / low of the last candles, Struktur = structure, Zickzack: Wende ab % = zigzag reversal in %, Mitte nächste / stärkste / fernste = nearest / strongest / farthest middle
+Chance zu Risiko = risk/reward, Nur Signale mit mindestens 1 zu = only signals with at least 1 to
+Fernster höchstens = farthest at most (% from price), Fernster mindestens = farthest at least (% of the strongest)
+Level-Zähler = level counter, Erklärung im Chart = info card in the chart
+
+[b]Deutsch[/b]
+V9 bringt dieselben Funktionen wie mein MetaTrader-Indikator V9: vier Einstiege, neue Stops und Ziele, Mitte-Linien, einstellbaren fernsten Cluster, Level-Zähler mit Erklärung und sechs Presets. Die Vorgabe der Signal-Regel bleibt wie in V5. Im eigenen Test kam der Gewinn der besten Presets vom Trend, nicht von den Leveln. Keine Anlageberatung.

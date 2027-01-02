@@ -1,0 +1,1279 @@
+//@version=6
+// VrilyaSS Liquidation Levels V9
+// Geschätzte Liquidations-Level für Bitcoin aus dem Open Interest. Neu in V9 (wie im MetaTrader-Indikator V9): vier Einstiege (Bestätigung, sofort am Level, Rücklauf zur Mitte,
+// Ausbruch über die Mitte), neue Stops und Ziele (letzte Kerzen, Struktur, Zickzack, Mitte, hinter dem nächsten Level, Chance zu Risiko, ATR), Mitte-Linien, fernster Cluster
+// bis 75 % einstellbar, Level-Zähler mit Erklärung, sechs Presets.
+// Geschätzt, keine Börsenangabe. In der Rückrechnung (08.2020–12.2026) kam der Gewinn der besten Presets vom Trend, nicht von den Leveln. Keine Anlageberatung.
+indicator("VrilyaSS Liquidation Levels V9", "Liq-Level V9", overlay = true, max_boxes_count = 400, max_lines_count = 200, max_labels_count = 400)
+
+string G0 = "Welche Level"
+string src  = input.string("Ticker (Fear & Greed)", "Level von", options = ["Liquidation Heatmap", "Ticker (Fear & Greed)", "Freie Mischung"], group = G0, tooltip = "Liquidation Heatmap = Level der Heatmap-Seite. Ticker = Level aus dem breiten Ticker der Fear-&-Greed-Seite (S1/L1 stärkster, S2/L2 nächster, SF/LF fernster). Freie Mischung = Hebel, Börsen und Zeitraum frei, immer in TradingView gerechnet.")
+string per  = input.string("Alle", "Zeitraum", options = ["1 Stunde", "4 Stunden", "12 Stunden", "1 Tag", "3 Tage", "1 Woche", "2 Wochen", "Alle", "1 Monat", "3 Monate", "6 Monate", "12 Monate"], group = G0, tooltip = "Nur Positionen zählen, die in diesem Zeitraum eröffnet wurden. Alle = beim Ticker rund 3 Wochen, bei der Heatmap alles. 1 Monat und länger ist beim Ticker grob (nur Binance und Bybit bzw. nur Bybit).")
+string GL = "Hebel (Heatmap und Freie Mischung)"
+bool l5   = input.bool(true, "5x", inline = "L", group = GL)
+bool l10  = input.bool(true, "10x", inline = "L", group = GL)
+bool l25  = input.bool(true, "25x", inline = "L", group = GL)
+bool l50  = input.bool(true, "50x", inline = "L", group = GL)
+bool l100 = input.bool(true, "100x", inline = "L", group = GL)
+string lmode = input.string("Zusammen (eine Liste)", "Mehrere Hebel", options = ["Zusammen (eine Liste)", "Einzeln (jeder Hebel für sich)"], group = GL, tooltip = "Zusammen: alle gewählten Hebel werden addiert. Einzeln: jeder Hebel behält seine eigenen Level, das Schild zeigt den Hebel (z. B. 100x).")
+int    lN    = input.int(2, "Einzeln: Level je Hebel", minval = 1, maxval = 4, group = GL)
+string GE = "Börsen (Ticker und Freie Mischung)"
+string tsel = input.string("Alle Börsen", "Ticker-Auswahl", options = ["Alle Börsen", "Nur Binance", "Wie auf der Webseite", "Eigene Auswahl (unten)"], group = GE, tooltip = "Wie auf der Webseite: Börsen und Zeitraum, die du dort im Menü „Heatmap ▾“ gewählt hast. Eigene Auswahl: die Haken unten und der Zeitraum oben.")
+bool e0 = input.bool(true, "Binance", inline = "E0", group = GE)
+bool e1 = input.bool(true, "Binance Coin-M", inline = "E0", group = GE)
+bool e2 = input.bool(true, "Bybit", inline = "E0", group = GE)
+bool e3 = input.bool(true, "Bybit invers", inline = "E1", group = GE)
+bool e4 = input.bool(true, "OKX", inline = "E1", group = GE)
+bool e5 = input.bool(true, "OKX invers", inline = "E1", group = GE)
+bool e6 = input.bool(true, "Bitget", inline = "E2", group = GE)
+bool e7 = input.bool(true, "HTX", inline = "E2", group = GE)
+bool e8 = input.bool(true, "Kraken", inline = "E2", group = GE)
+bool e9 = input.bool(true, "Deribit", inline = "E3", group = GE)
+bool e10 = input.bool(true, "Hyperliquid", inline = "E3", group = GE)
+bool e11 = input.bool(true, "Coinbase", inline = "E3", group = GE)
+bool e12 = input.bool(true, "Gate.io*", inline = "E4", group = GE, tooltip = "* nur mit dem Fear-&-Greed-Programm, TradingView hat dafür kein Open Interest. Coinbase gibt es nur in der eigenen Rechnung.")
+bool e13 = input.bool(true, "Bitfinex*", inline = "E4", group = GE)
+bool e14 = input.bool(true, "KuCoin*", inline = "E4", group = GE)
+bool e15 = input.bool(true, "BingX*", inline = "E5", group = GE)
+bool e16 = input.bool(true, "Aster*", inline = "E5", group = GE)
+bool e17 = input.bool(true, "Phemex*", inline = "E5", group = GE)
+string G1 = "Quelle"
+string txt   = input.text_area("", "Level-Text", group = G1, tooltip = "Füllt das Fear-&-Greed-Programm automatisch. Leer lassen, wenn du das Programm nicht nutzt – dann rechnet der Indikator selbst.")
+string mode  = input.string("Automatisch", "Quelle", options = ["Automatisch", "Nur Programm", "Nur eigene Rechnung"], group = G1, tooltip = "Automatisch: genau die Level der Webseite, solange das Programm läuft, sonst rechnet der Indikator selbst. Welche Quelle gerade gilt, steht in der Tabelle.")
+int    maxH  = input.int(6, "Programm-Level gelten höchstens (Stunden)", minval = 1, group = G1)
+int    back  = input.int(3000, "Eigene Rechnung: Kerzen zurück", minval = 200, maxval = 10000, group = G1)
+string tz    = input.string("Europe/Berlin", "Zeitzone", options = ["Europe/Berlin", "UTC", "Europe/London", "Europe/Istanbul", "Asia/Dubai", "America/New_York"], group = G1)
+string G2 = "Signal"
+string oldM  = input.string("Haken / X", "Frühere Signale", options = ["Haken / X", "Boxen", "Aus"], group = G2, tooltip = "Haken = mindestens TP1 erreicht, X = Stop ohne Ziel, Strich = durch ein neues Signal ersetzt. Maus darauf: alle Werte.")
+int    oldN  = input.int(30, "Wie viele frühere Signale", minval = 1, maxval = 100, group = G2)
+bool   posS  = input.bool(true, "Box für die aktuelle Position", group = G2)
+string GR = "Signal-Regel"
+string regel = input.string("Level zu Level", "Regel", options = ["Level zu Level", "Bisherige Regel (wie auf der Webseite)"], group = GR, tooltip = "Level zu Level: Level geholt, Bestätigungs-Kerze schließt zurück vor der Box, Stop am nächsten Level, Ziele auf der anderen Seite. Diese Signale rechnet der Indikator immer selbst.")
+string pres  = input.string("Eigene Werte", "Preset", options = ["Eigene Werte", "Kaskade + Trend", "Trend-Paket", "Trend 1:2", "Level zu Struktur", "Mitte-Rücklauf", "Mitte-Ausbruch 1:3"], group = GR, tooltip = "Ein Preset geht vor den Werten darunter. In Klammern der Test über 6 Jahre mit 0,1 % Kosten.\n\nKaskade + Trend: 4 Std., dann 1 Std., Stop 1 $ vor dem Level-Preis, TP1 bis TP4 (+0,09 R)\nTrend-Paket: Stop 2 x ATR vom Tag, TP1 bis TP4 (+0,12 R)\nTrend 1:2: derselbe Stop, ein Ziel bei doppeltem Risiko (+0,35 R, 109 Trades)\nLevel zu Struktur: Stop hinter dem nächsten Level, Ziel letztes Hoch oder Tief (-0,01 R)\nMitte-Rücklauf: Einstieg an der Mitte, Stop hinter dem nächsten Level (0 R)\nMitte-Ausbruch 1:3: Stop 2 x ATR vom Tag, dreifaches Ziel, ohne Trend-Filter (+0,41 R, 132 Trades)\n\nKeiner dieser Werte ist statistisch gesichert. Ein Zufalls-Einstieg im Trend mit demselben Stop kam auf +0,23 R.")
+string iEin = input.string("Bestätigung: Kerze schließt zurück vor der Box", "Einstieg", options = ["Bestätigung: Kerze schließt zurück vor der Box", "Sofort am Level", "Rücklauf zur Mitte", "Ausbruch über die Mitte"], group = GR, tooltip = "Bestätigung: Level geholt, dann schließt eine Kerze wieder vor der Box.\nSofort: direkt am Level-Preis gegen die Laufrichtung.\nRücklauf: Level geholt, der Kurs läuft zurück zur Mitte, von dort wieder Richtung des geholten Levels.\nAusbruch: Eine Kerze schließt auf der anderen Seite der Mitte, Ziel ist das Level auf dieser Seite.\n\nMitte = halbe Strecke zwischen dem nächsten Level oben und unten. Alarme kommen immer erst, wenn die Chart-Kerze zu ist.")
+string iTrig = input.string("1 Stunde", "Bestätigung: Kerze schließt zurück vor der Box", options = ["1 Minute", "5 Minuten", "15 Minuten", "30 Minuten", "1 Stunde", "4 Stunden", "1 Tag", "1 Woche"], group = GR, tooltip = "Der Chart muss gleich groß oder kleiner sein. Ist er größer, gilt die Chart-Kerze. Im Test über ein Jahr machte es keinen messbaren Unterschied, ob 1, 5, 15, 30 oder 60 Minuten.")
+string iKas  = input.string("Aus", "Kaskade", options = ["Aus", "4 Stunden, dann Bestätigung", "Tag, 4 Stunden, dann Bestätigung"], group = GR)
+bool   iTr   = input.bool(false, "Trend-Filter: nur Signale in Trendrichtung", group = GR)
+int    iEma  = input.int(200, "Trend-Filter: EMA über so viele Stunden", minval = 5, maxval = 1000, group = GR)
+bool   iGeg  = input.bool(true, "Gegensignal beendet die laufende Position", group = GR)
+float  waitH = input.float(24, "Reaktion innerhalb von (Stunden)", minval = 1, group = GR)
+string GS = "Stop (Level zu Level)"
+string iStop = input.string("Vor dem Preis des nächsten Levels", "Stop", options = ["Box-Kante oder Docht", "Box-Kante", "Äußerster Docht", "Vor dem Preis des nächsten Levels", "Vor der Box des nächsten Levels", "Vorderkante des nächsten Levels", "Hinter der Box des nächsten Levels", "Hoch / Tief der letzten Kerzen", "Struktur: letztes Hoch / Tief", "Zickzack: letzter Wendepunkt", "Mitte nächste (L2 / S2)", "Mitte stärkste (L1 / S1)", "ATR", "Fester Abstand in %"], group = GS, tooltip = "Hinter der Box des nächsten Levels: Auch wenn das nächste Level noch geholt wird, bleibt die Position offen.\nStruktur: letztes Tief (Long) oder Hoch (Short), das links und rechts so viele höhere oder niedrigere Kerzen hat.\nZickzack: letzter Punkt, an dem der Kurs um so viel Prozent gedreht hat.\nMitte: nur sinnvoll, wenn der Einstieg nicht selbst an der Mitte liegt.\nGibt es den gewählten Punkt gerade nicht, gilt Box-Kante oder Docht.")
+float  iVorD = input.float(1.0, "Vor dem Preis: Abstand in $", minval = 0, group = GS)
+float  iVor  = input.float(0.1, "Vor / hinter der Box: Abstand in %", minval = 0, step = 0.05, group = GS)
+bool   iNach = input.bool(true, "Stop rückt nach, wenn das nächste Level näher kommt", group = GS)
+float  iBuf  = input.float(0.0, "Box-Kante, Docht, Kerzen, Struktur, Zickzack: Puffer in %", minval = 0, step = 0.05, group = GS)
+string iATf  = input.string("15 Minuten", "ATR: Zeiteinheit", options = ["5 Minuten", "15 Minuten", "30 Minuten", "1 Stunde", "4 Stunden", "1 Tag"], group = GS)
+int    iAN   = input.int(14, "ATR: Periode", minval = 1, maxval = 200, group = GS)
+float  iAF   = input.float(1.0, "ATR: Faktor", minval = 0.1, step = 0.1, group = GS)
+float  iPct  = input.float(0.5, "Fester Abstand in %", minval = 0.05, step = 0.05, group = GS)
+string iAb   = input.string("Einstieg", "ATR und %: gemessen ab", options = ["Einstieg", "Äußerster Docht"], group = GS)
+int    iKn   = input.int(5, "Letzte Kerzen: wie viele", minval = 1, maxval = 200, group = GS)
+int    iPk   = input.int(3, "Struktur: Kerzen links und rechts", minval = 1, maxval = 20, group = GS)
+float  iZz   = input.float(1.5, "Zickzack: Wende ab %", minval = 0.1, step = 0.1, group = GS)
+string GZ = "Ziel (Level zu Level)"
+string iZiel = input.string("Alle nacheinander (TP1 bis TP4)", "Ziel", options = ["Erstes Level gegenüber", "Zweites Level", "Drittes Level", "Fernstes gezeigtes Level", "Stärkstes Level", "Alle nacheinander (TP1 bis TP4)", "Chance zu Risiko (1 zu X)", "ATR", "Struktur: letztes Hoch / Tief", "Zickzack: letzter Wendepunkt", "Mitte nächste (L2 / S2)"], group = GZ, tooltip = "Struktur: letztes Hoch (Long) oder Tief (Short) vor dem Einstieg.\nChance zu Risiko: Ziel so viel Mal so weit weg wie der Stop.\nGibt es den gewählten Punkt gerade nicht, gilt das erste Level gegenüber.")
+float  iT1   = input.float(25, "Anteil TP1 %", minval = 0, inline = "T1", group = GZ)
+float  iT2   = input.float(25, "TP2 %", minval = 0, inline = "T1", group = GZ)
+float  iT3   = input.float(25, "Anteil TP3 %", minval = 0, inline = "T2", group = GZ)
+float  iT4   = input.float(25, "TP4 %", minval = 0, inline = "T2", group = GZ)
+bool   iFol  = input.bool(true, "Erstes Level: Ziel wandert mit", group = GZ)
+float  iRR   = input.float(2.0, "Chance zu Risiko: 1 zu", minval = 0.1, step = 0.5, group = GZ)
+string iZTf  = input.string("1 Stunde", "Ziel ATR: Zeiteinheit", options = ["5 Minuten", "15 Minuten", "30 Minuten", "1 Stunde", "4 Stunden", "1 Tag"], group = GZ)
+float  iZF   = input.float(2.0, "Ziel ATR: Faktor", minval = 0.1, step = 0.1, group = GZ)
+float  iMinR = input.float(0.0, "Nur Signale mit mindestens 1 zu (0 = alle)", minval = 0, step = 0.5, group = GZ)
+string GA = "Nur bisherige Regel"
+float react = input.float(1.0, "Reaktion ab %", minval = 0.1, step = 0.1, group = GA) / 100
+float brk   = input.float(1.0, "Durchbruch ab %", minval = 0.1, step = 0.1, group = GA) / 100
+float buf   = input.float(0.2, "Stop-Puffer hinter dem Level %", minval = 0, step = 0.1, group = GA) / 100
+string G3 = "Anzeige"
+int  nShow = input.int(5, "Level je Seite", minval = 1, maxval = 24, group = G3)
+string zeig = input.string("Nächste Level und das stärkste", "Zeigen", options = ["Nächste Level und das stärkste", "Nur die stärksten Zonen (2 je Seite)", "Nur stärkster, nächster und fernster"], group = G3, tooltip = "„Nur die stärksten Zonen“ passt zu „Stärkste Zonen jetzt“ auf der Heatmap-Seite.")
+int  len   = input.int(40, "Länge nach rechts (Kerzen)", minval = 5, maxval = 300, group = G3, tooltip = "Die Boxen beginnen an der aktuellen Kerze und laufen so viele Kerzen in die Zukunft.")
+bool endl  = input.bool(false, "Boxen endlos nach rechts", group = G3)
+bool onlyO = input.bool(true, "Durchlaufene Level ausblenden", group = G3, tooltip = "Sobald der Kurs ein Level berührt hat, verschwindet seine Box.")
+float maxD = input.float(40, "Nur Level bis % Abstand", minval = 1, step = 1, group = G3) / 100
+float thick = input.float(0.26, "Dicke der Boxen %", minval = 0.02, step = 0.02, group = G3) / 200
+bool showU = input.bool(true, "Menge in Mio. $ zeigen", group = G3)
+bool showT = input.bool(true, "Tabelle zeigen", group = G3)
+bool showD = input.bool(true, "Statistik in der Tabelle", group = G3)
+string gehM = input.string("Nur das Level der aktuellen Position", "Geholte Level", options = ["Nur das Level der aktuellen Position", "Die letzten geholten Level", "Aus"], group = G3)
+int    gehN = input.int(10, "Wie viele geholte Level", minval = 1, maxval = 50, group = G3)
+bool   show2 = input.bool(true, "Zweite Tabelle: Level-Zähler, Level-Serien und Gewinn-Chance", group = G3)
+int    nz = input.int(10, "Gewinn-Chance: ein Gewinn innerhalb von so vielen Trades", minval = 1, maxval = 50, group = G3)
+string tpos = input.string("unten links", "Platz der Tabelle", options = ["oben rechts", "oben links", "unten rechts", "unten links"], group = G3)
+string tpo2 = input.string("neben der ersten", "Platz der zweiten Tabelle", options = ["neben der ersten", "oben rechts", "oben links", "unten rechts", "unten links"], group = G3)
+string erk = input.string("Aus", "Erklärung im Chart", options = ["Aus", "Level-Zähler und Mitte", "Einstieg, Stop und Ziel", "Level-Namen"], group = G3, tooltip = "Zeigt rechts eine Info-Karte. Kurze Erklärungen kommen auch, wenn du die Maus auf eine Zeile der zweiten Tabelle hältst.")
+string GM = "Mitte-Linien"
+bool mi1 = input.bool(true, "Mitte stärkste (L1 / S1)", group = GM, tooltip = "Halbe Strecke zwischen dem stärksten Level oben und dem stärksten unten.")
+bool mi2 = input.bool(true, "Mitte nächste (L2 / S2)", group = GM)
+bool miF = input.bool(false, "Mitte fernste (LF / SF)", group = GM)
+bool miZ = input.bool(false, "Stufen 38,2 % und 61,8 %", group = GM, tooltip = "Gehört zur ersten eingeschalteten Mitte, von unten gerechnet.")
+bool miX = input.bool(false, "Stufen 11,3 % und 88,7 %", group = GM)
+string GF = "Fernster Cluster (LF / SF)"
+int fP = input.int(20, "Fernster höchstens", minval = 5, maxval = 75, step = 5, group = GF, tooltip = "Prozent vom Kurs. Vorgabe 20, möglich bis 75. Nur 1,5 % aller gezählten Level lagen weiter als 35 % weg. Im Test über 6 Jahre war keine Einstellung nachweisbar besser als die Vorgabe.")
+int fS = input.int(50, "Fernster mindestens", minval = 5, maxval = 100, step = 5, group = GF, tooltip = "Prozent vom stärksten Level derselben Seite. Vorgabe 50: mindestens halb so stark wie der stärkste.")
+color cUp = input.color(#ffb74d, "Level oben (Shorts)", group = G3)
+color cDn = input.color(#9b7bff, "Level unten (Longs)", group = G3)
+
+// ---------- Auswahl ----------
+bool isT = src == "Ticker (Fear & Greed)"
+bool isF = src == "Freie Mischung"
+bool web = isT and str.startswith(tsel, "Wie")
+bool xA = isT and tsel == "Alle Börsen"
+bool xB = isT and tsel == "Nur Binance"
+bool each = not isT and str.startswith(lmode, "Einzeln")
+f_b(bool b) => b ? "1" : "0"
+bool x0 = xA or (xB or e0)
+bool x1 = xA or (not xB and e1)
+bool x2 = xA or (not xB and e2)
+bool x3 = xA or (not xB and e3)
+bool x4 = xA or (not xB and e4)
+bool x5 = xA or (not xB and e5)
+bool x6 = xA or (not xB and e6)
+bool x7 = xA or (not xB and e7)
+bool x8 = xA or (not xB and e8)
+bool x9 = xA or (not xB and e9)
+bool x10 = xA or (not xB and e10)
+bool x11 = xA or (not xB and e11)
+bool x12 = xA or (not xB and e12)
+bool x13 = xA or (not xB and e13)
+bool x14 = xA or (not xB and e14)
+bool x15 = xA or (not xB and e15)
+bool x16 = xA or (not xB and e16)
+bool x17 = xA or (not xB and e17)
+bool fern = fP != 20 or fS != 50
+string zusR = fern and (isT ? not web : fP > 35) ? "|R" + str.tostring(fP) + "-" + str.tostring(fS) : ""
+string KEY = web ? "T|WEB" : isT ? "T|" + f_b(x0) + f_b(x1) + f_b(x2) + f_b(x3) + f_b(x4) + f_b(x5) + f_b(x6) + f_b(x7) + f_b(x8) + f_b(x9) + f_b(x10) + f_b(x11) + f_b(x12) + f_b(x13) + f_b(x14) + f_b(x15) + f_b(x16) + f_b(x17) + "|" + per + zusR : "H|" + f_b(l5) + f_b(l10) + f_b(l25) + f_b(l50) + f_b(l100) + "|" + per + (each ? "|E" + str.tostring(lN) : "") + zusR
+float perMs = 60000.0 * (web ? 43200 : per == "1 Stunde" ? 60 : per == "4 Stunden" ? 240 : per == "12 Stunden" ? 720 : per == "1 Tag" ? 1440 : per == "3 Tage" ? 4320 : per == "1 Woche" ? 10080 : per == "2 Wochen" ? 20160 : per == "1 Monat" ? 43200 : per == "3 Monate" ? 131040 : per == "6 Monate" ? 262080 : per == "12 Monate" ? 525600 : isT ? 30000 : 5256000)
+// Gewichte je Hebel wie auf der Heatmap-Seite bzw. wie im Ticker
+float w5   = isT ? 0.10 : l5 ? 0.30 : 0.0
+float w10  = isT ? 0.30 : l10 ? 0.30 : 0.0
+float w25  = isT ? 0.30 : l25 ? 0.20 : 0.0
+float w50  = isT ? 0.20 : l50 ? 0.12 : 0.0
+float w100 = isT ? 0.10 : l100 ? 0.08 : 0.0
+float mm = isT ? 0.004 : 0.005
+
+// ---------- Geltende Werte der Regel (Preset geht vor) ----------
+bool LZL = regel == "Level zu Level"
+bool pK = pres == "Kaskade + Trend"
+bool pT = pres == "Trend-Paket"
+bool pR2 = pres == "Trend 1:2"
+bool pS = pres == "Level zu Struktur"
+bool pM = pres == "Mitte-Rücklauf"
+bool pB2 = pres == "Mitte-Ausbruch 1:3"
+bool pP = pres != "Eigene Werte"
+f_tf(string x) => x == "1 Minute" ? 60 : x == "5 Minuten" ? 300 : x == "15 Minuten" ? 900 : x == "30 Minuten" ? 1800 : x == "4 Stunden" ? 14400 : x == "1 Tag" ? 86400 : x == "1 Woche" ? 604800 : 3600
+int cs = timeframe.in_seconds()
+int trg = math.max(cs, pP ? 3600 : f_tf(iTrig))
+int kas = pK ? 1 : pP ? 0 : iKas == "Aus" ? 0 : str.startswith(iKas, "4") ? 1 : 2
+bool rTr = pP ? not pB2 : iTr
+string rEin = pP ? (pM ? "Rücklauf" : pB2 ? "Ausbruch" : "Bestätigung") : iEin
+bool eB = str.startswith(rEin, "Best")
+bool eS = str.startswith(rEin, "Sofort")
+bool eR = str.startswith(rEin, "Rück")
+bool eA = str.startswith(rEin, "Ausbruch")
+bool pA2 = pT or pR2 or pB2
+int  rKn = pP ? 5 : iKn
+int  rPk = pP ? 3 : iPk
+float rZz = (pP ? 1.5 : iZz) / 100
+float rRR = pR2 ? 2.0 : pB2 ? 3.0 : iRR
+float rMinR = pP ? 0.0 : iMinR
+float rVor = pP ? 0.1 : iVor
+int  rEma = pP ? 200 : iEma
+bool rGeg = pP ? false : iGeg
+float rWait = pP ? 24 : waitH
+string rStop = pK ? "Vor dem Preis des nächsten Levels" : pA2 ? "ATR" : pP ? "Hinter der Box des nächsten Levels" : iStop
+float rVorD = pP ? 1.0 : iVorD
+bool rNach = pP or iNach
+float rBuf = pP ? 0.0 : iBuf / 100
+string rATf = pA2 ? "1 Tag" : iATf
+int   rAN = pP ? 14 : iAN
+float rAF = pA2 ? 2.0 : iAF
+bool  rDo = not pP and iAb != "Einstieg"
+string rZiel = pK or pT ? "Alle nacheinander (TP1 bis TP4)" : pR2 or pB2 ? "Chance zu Risiko (1 zu X)" : pS ? "Struktur: letztes Hoch / Tief" : pM ? "Erstes Level gegenüber" : iZiel
+bool rAlle = str.startswith(rZiel, "Alle")
+bool stP = str.startswith(rStop, "Vor dem Preis")
+bool stB = str.startswith(rStop, "Vor der Box")
+bool stV = stP or stB
+var array<float> ANT = pP ? array.from(25.0, 25.0, 25.0, 25.0) : array.from(iT1, iT2, iT3, iT4)
+float HB = 0.0013
+float ema = request.security(syminfo.tickerid, "60", ta.ema(close, rEma))
+string atfS = str.tostring(f_tf(rATf) / 60)
+[at0, at1] = request.security(syminfo.tickerid, rATf == "1 Tag" ? "1D" : atfS, [ta.sma(ta.tr(true), rAN), ta.sma(ta.tr(true), rAN)[1]])
+float atrV = time_close % (f_tf(rATf) * 1000) == 0 ? at0 : at1
+
+[zt0, zt1] = request.security(syminfo.tickerid, iZTf == "1 Tag" ? "1D" : str.tostring(f_tf(iZTf) / 60), [ta.sma(ta.tr(true), rAN), ta.sma(ta.tr(true), rAN)[1]])
+float atrZ = time_close % (f_tf(iZTf) * 1000) == 0 ? zt0 : zt1
+
+// ---------- Open Interest je Börse. Rückgabe: Änderung und voriger Stand in BTC (Dollar-Werte werden umgerechnet; Binance Coin-M zählt Kontrakte zu 100 $) ----------
+f_oi(bool on, string sym, float mult) =>
+    float d = na
+    float p = na
+    if on
+        [v, v1, cur] = request.security(sym, timeframe.period, [close, close[1], syminfo.currency], ignore_invalid_symbol = true)
+        if not na(v) and not na(v1)
+            float k = cur == "BTC" ? 1.0 : mult / close
+            d := (v - v1) * k
+            p := v1 * k
+    [d, p]
+bool useEx = isT or isF
+[d0, p0] = f_oi(not useEx or (web or x0), "BINANCE:BTCUSDT.P_OI", 1)
+[d1, p1] = f_oi(useEx and (web or x1), "BINANCE:BTCUSD.P_OI", 100)
+[d2, p2] = f_oi(useEx and (web or x2), "BYBIT:BTCUSDT.P_OI", 1)
+[d3, p3] = f_oi(useEx and (web or x3), "BYBIT:BTCUSD.P_OI", 1)
+[d4, p4] = f_oi(useEx and (web or x4), "OKX:BTCUSDT.P_OI", 1)
+[d5, p5] = f_oi(useEx and (web or x5), "OKX:BTCUSD.P_OI", 1)
+[d6, p6] = f_oi(useEx and (web or x6), "BITGET:BTCUSDT.P_OI", 1)
+[d7, p7] = f_oi(useEx and (web or x7), "HTX:BTCUSDT.P_OI", 1)
+[d8, p8] = f_oi(useEx and (web or x8), "KRAKEN:BTCUSD.PM_OI", 1)
+[d9, p9] = f_oi(useEx and (web or x9), "DERIBIT:BTCUSD.P_OI", 1)
+[d10, p10] = f_oi(useEx and (web or x10), "HYPERLIQUID:BTCUSDC.P_OI", 1)
+[d11, p11] = f_oi(useEx and (web or x11), "COINBASE:BTCUSDC.P_OI", 1)
+float oiD = nz(d0) + nz(d1) + nz(d2) + nz(d3) + nz(d4) + nz(d5) + nz(d6) + nz(d7) + nz(d8) + nz(d9) + nz(d10) + nz(d11)
+float oiP = nz(p0) + nz(p1) + nz(p2) + nz(p3) + nz(p4) + nz(p5) + nz(p6) + nz(p7) + nz(p8) + nz(p9) + nz(p10) + nz(p11)
+int   oiN = (na(p0) ? 0 : 1) + (na(p1) ? 0 : 1) + (na(p2) ? 0 : 1) + (na(p3) ? 0 : 1) + (na(p4) ? 0 : 1) + (na(p5) ? 0 : 1) + (na(p6) ? 0 : 1) + (na(p7) ? 0 : 1) + (na(p8) ? 0 : 1) + (na(p9) ? 0 : 1) + (na(p10) ? 0 : 1) + (na(p11) ? 0 : 1)
+
+// ---------- Eigene Rechnung: Preisfächer von 0,25 %, Menge als Anteil an einem gemeinsamen Faktor (sc), damit Abbau schnell geht ----------
+type Fach
+    map<int, float> L
+    map<int, float> S
+float LG = math.log(1.0025)
+f_bin(float p) => int(math.floor(math.log(p) / LG))
+f_px(int b) => math.exp((b + 0.5) * LG)
+var array<Fach> MM = array.new<Fach>()      // 0 = alle gewählten Hebel zusammen, 1–5 = je Hebel (nur bei „Einzeln“)
+if barstate.isfirst
+    for i = 0 to 5
+        MM.push(Fach.new(map.new<int, float>(), map.new<int, float>()))
+var float sc = 1.0
+bool isBtc = syminfo.basecurrency == "BTC" or syminfo.basecurrency == "XBT"
+bool calc = mode != "Nur Programm" and bar_index > last_bar_index - back
+f_add(map<int, float> m, float p, float v) =>
+    int b = f_bin(p)
+    m.put(b, (m.contains(b) ? m.get(b) : 0.0) + v)
+f_pos(int k, float e, float u, int hb) =>
+    for j = 0 to each ? 1 : 0
+        Fach F0 = MM.get(j == 0 ? 0 : k)
+        f_add(F0.L, e * (1 - 1.0 / hb + mm), u)
+        f_add(F0.S, e * (1 + 1.0 / hb - mm), u)
+if calc
+    int bl = f_bin(low)
+    int bh = f_bin(high)
+    int top = f_bin(math.max(high, nz(high[1], high)))
+    int bot = f_bin(math.min(low, nz(low[1], low)))
+    for j = 0 to each ? 5 : 0
+        Fach F1 = MM.get(j)
+        for i = bl to math.max(bl, top)
+            if F1.L.contains(i)
+                F1.L.remove(i)
+        for i = math.min(bot, bh) to bh
+            if F1.S.contains(i)
+                F1.S.remove(i)
+    sc *= math.pow(0.5, timeframe.in_seconds() / 86400.0 / 14.0)
+    if oiP > 0
+        if oiD < 0
+            sc *= math.max(0.01, 1 + oiD / oiP)
+        else if oiD > 0 and time_close > timenow - perMs
+            float u = oiD * close / 2 / sc
+            float e = hlc3
+            if w5 > 0
+                f_pos(1, e, u * w5, 5)
+            if w10 > 0
+                f_pos(2, e, u * w10, 10)
+            if w25 > 0
+                f_pos(3, e, u * w25, 25)
+            if w50 > 0
+                f_pos(4, e, u * w50, 50)
+            if w100 > 0
+                f_pos(5, e, u * w100, 100)
+
+// örtliche Spitzen ab 20 % der stärksten, mindestens 0,8 % auseinander, nach Abstand vom Kurs sortiert
+f_levels(map<int, float> m, bool up, float s, int w = 35) =>
+    array<float> cp = array.new<float>()
+    array<float> cu = array.new<float>()
+    array<float> op = array.new<float>()
+    array<float> ou = array.new<float>()
+    int b0 = f_bin(close)
+    int i0 = up ? b0 + 1 : b0 - (w > 35 ? int(math.ceil(-math.log(1 - w / 100.0) / LG)) : 172)
+    int i1 = up ? b0 + (w > 35 ? int(math.ceil(math.log(1 + w / 100.0) / LG)) : 120) : b0 - 1
+    float mx = 0.0
+    for i = i0 to i1
+        if m.contains(i)
+            mx := math.max(mx, m.get(i))
+    if mx > 0
+        for i = i0 to i1
+            if m.contains(i)
+                float v = m.get(i)
+                if v >= mx * 0.2 and v >= (m.contains(i - 1) ? m.get(i - 1) : 0.0) and v >= (m.contains(i + 1) ? m.get(i + 1) : 0.0)
+                    cp.push(f_px(i)), cu.push(v * s)
+        array<int> ix = cu.sort_indices(order.descending)
+        array<float> tp = array.new<float>()
+        array<float> tu = array.new<float>()
+        for k in ix
+            float p = cp.get(k)
+            bool ok = true
+            for q in tp
+                if math.abs(q / p - 1) < 0.008
+                    ok := false
+            if ok
+                tp.push(p), tu.push(cu.get(k))
+            if tp.size() >= 24
+                break
+        array<int> iy = tp.sort_indices(up ? order.ascending : order.descending)
+        for k in iy
+            op.push(tp.get(k)), ou.push(tu.get(k))
+    [op, ou]
+
+// ---------- Level aus dem Programm: FG4;Zeit;Kurs;Auswahl;oben(Preis:Mio:Name:Stern,…);unten(…);Signal;frühere Signale;Zusatz;Statistik ----------
+f_num(string s) => nz(str.tonumber(s))
+f_parse(string s) =>
+    array<float> p = array.new<float>()
+    array<float> u = array.new<float>()
+    array<string> nm = array.new<string>()
+    array<bool> st = array.new<bool>()
+    if str.length(s) > 0
+        for x in str.split(s, ",")
+            array<string> a = str.split(x, ":")
+            float v = str.tonumber(a.get(0))
+            if not na(v)
+                p.push(v), u.push(a.size() > 1 ? f_num(a.get(1)) * 1000000 : 0.0), nm.push(a.size() > 2 ? a.get(2) : ""), st.push(a.size() > 3 and a.get(3) == "1")
+    [p, u, nm, st]
+var array<string> F = str.split(str.trim(txt), ";")
+bool txtOk = F.size() >= 8 and F.get(0) == "FG4" and isBtc and not isF and mode != "Nur eigene Rechnung"
+float txtT = txtOk ? str.tonumber(F.get(1)) : na
+float ageH = txtOk ? (timenow / 1000.0 - txtT) / 3600.0 : na
+bool fresh = txtOk and (mode == "Nur Programm" or ageH <= maxH)
+bool prog = fresh and (txtOk ? F.get(3) == KEY : false)
+
+// Hoch/Tief seit dem Zeitpunkt des Textes: damit fallen inzwischen durchlaufene Programm-Level weg
+varip float hiS = na
+varip float loS = na
+if txtOk and time_close > txtT * 1000
+    hiS := math.max(nz(hiS, close), time >= txtT * 1000 ? high : close)
+    loS := math.min(nz(loS, close), time >= txtT * 1000 ? low : close)
+f_open(array<float> p, array<float> u, array<string> nm, array<bool> st, bool up) =>
+    array<float> a = array.new<float>()
+    array<float> b = array.new<float>()
+    array<string> c = array.new<string>()
+    array<bool> d = array.new<bool>()
+    if p.size() > 0
+        for i = 0 to p.size() - 1
+            float q = p.get(i)
+            bool gone = up ? q <= math.max(close, nz(hiS, close)) : q >= math.min(close, nz(loS, close))
+            if (not onlyO or not gone) and math.abs(q / close - 1) <= math.max(maxD, fP / 100.0)
+                a.push(q), b.push(u.get(i)), c.push(nm.get(i)), d.push(st.get(i))
+    [a, b, c, d]
+// eigene Rechnung: Namen und Stern wie auf der Webseite (Ticker: S1 stärkster, S2 nächster, SF fernster; Einzeln: je Hebel die stärksten)
+f_own(bool up) =>
+    array<float> p = array.new<float>()
+    array<float> u = array.new<float>()
+    array<string> nm = array.new<string>()
+    array<bool> st = array.new<bool>()
+    if each
+        array<float> ap = array.new<float>()
+        array<float> au = array.new<float>()
+        array<string> an = array.new<string>()
+        array<bool> at = array.new<bool>()
+        for k = 1 to 5
+            Fach F2 = MM.get(k)
+            [q, v] = f_levels(up ? F2.S : F2.L, up, sc, fP)
+            array<int> ix = v.sort_indices(order.descending)
+            int n = 0
+            for i in ix
+                if n < lN
+                    ap.push(q.get(i)), au.push(v.get(i)), an.push(k == 1 ? "5x" : k == 2 ? "10x" : k == 3 ? "25x" : k == 4 ? "50x" : "100x"), at.push(n == 0)
+                n += 1
+        for i in ap.sort_indices(up ? order.ascending : order.descending)
+            p.push(ap.get(i)), u.push(au.get(i)), nm.push(an.get(i)), st.push(at.get(i))
+    else
+        Fach F3 = MM.get(0)
+        [q, v] = f_levels(up ? F3.S : F3.L, up, sc, isT ? 35 : fP)
+        if q.size() > 0
+            int im = v.indexof(v.max())
+            // Ticker: der fernste darf weiter weg sein als die übrigen Level, so wie auf der Webseite
+            array<float> fq = q
+            array<float> fv = v
+            if isT and (fP > 35 or fS < 20)
+                [q2, v2] = f_levels(up ? F3.S : F3.L, up, sc, fP)
+                if q2.size() > q.size()
+                    fq := q2, fv := v2
+            float vm = v.max()
+            int ff = -1
+            for i = 0 to fq.size() - 1
+                if fv.get(i) >= vm * fS / 100.0 and math.abs(fq.get(i) / close - 1) <= fP / 100.0
+                    ff := i
+            float pf = ff >= 0 ? fq.get(ff) : na
+            bool gf = false
+            for i = 0 to q.size() - 1
+                string sd = up ? "S" : "L"
+                string tn = i == im ? sd + "1" : i == 0 ? sd + "2" : q.get(i) == pf and math.abs(pf / close - 1) > math.abs(q.get(im) / close - 1) ? sd + "F" : ""
+                gf := gf or tn == sd + "F"
+                if not isT or tn != ""
+                    p.push(q.get(i)), u.push(v.get(i)), nm.push(isT ? tn : ""), st.push(i == im)
+            if isT and not gf and ff >= 0 and math.abs(pf / close - 1) > math.abs(q.last() / close - 1)
+                p.push(pf), u.push(fv.get(ff)), nm.push(up ? "SF" : "LF"), st.push(false)
+    [p, u, nm, st]
+// Namen wie im Ticker der Webseite: S = Shorts (oben), L = Longs (unten), 1 stärkster, 2 nächster, F fernster (Vorgabe: mindestens halb so groß, höchstens 20 % weg), 3, 4 … weitere
+f_namen(array<float> p, array<float> u, array<string> nm, array<bool> st, bool up) =>
+    array<string> ro = array.new<string>()
+    int n = p.size()
+    if n > 0
+        string sd = up ? "S" : "L"
+        string e = up ? " Short" : " Long"
+        if each
+            for i = 0 to n - 1
+                ro.push(st.get(i) ? "stärkster bei " + nm.get(i) : "")
+        else if nm.get(0) != "" and isT
+            for i = 0 to n - 1
+                string z = str.substring(nm.get(i), 1)
+                st.set(i, z == "1")
+                ro.push(z == "1" ? (i == 0 ? "stärkster + nächster" : "stärkster") + e : i == 0 ? "nächster" + e : z == "F" ? "fernster" + e : "")
+        else
+            int t = u.indexof(u.max())
+            int f = -1
+            for i = 0 to n - 1
+                if i > t and u.get(i) >= u.get(t) * fS / 100.0 and math.abs(p.get(i) / close - 1) <= fP / 100.0
+                    f := i
+            int k = 3
+            for i = 0 to n - 1
+                st.set(i, i == t)
+                if i == t
+                    nm.set(i, sd + "1"), ro.push((i == 0 ? "stärkster + nächster" : "stärkster") + e)
+                else if i == 0
+                    nm.set(i, sd + "2"), ro.push("nächster" + e)
+                else if i == f
+                    nm.set(i, sd + "F"), ro.push("fernster" + e)
+                else
+                    nm.set(i, sd + str.tostring(k)), ro.push("")
+                    k += 1
+    ro
+Fach F00 = MM.get(0)
+[oA, oAu] = f_levels(F00.S, true, sc)
+[oB, oBu] = f_levels(F00.L, false, sc)
+
+// ---------- Signale ----------
+type Sig
+    int dir
+    int t
+    float e
+    float sl
+    array<float> tp
+    int hit
+    string fin
+    int tE
+    bool own
+    float sl0 = na
+    float lv = na
+    int tL = 0
+    float ext = na
+    float rand = na
+    float R = na
+var array<Sig> OH = array.new<Sig>()   // frühere Signale der eigenen Rechnung
+var Sig S = na
+var int   wDir = 0          // 1 = unteres Level geholt (Long-Chance), -1 = oberes geholt (Short-Chance)
+var float wLv = na
+var float wExt = na
+var int   wT = na
+var float pA = na           // nächstes Level der Vorkerze
+var float pB = na
+// Ergebnis in R (Gewinn geteilt durch Risiko) mit 0,1 % Kosten und Teilverkauf nach den Anteilen
+f_R(Sig s, float x) =>
+    int n = s.tp.size()
+    float sw = 0.0
+    for i = 0 to n - 1
+        sw += ANT.get(math.min(i, 3))
+    float g = 0.0
+    for i = 0 to n - 1
+        g += s.dir * ((i < s.hit ? s.tp.get(i) : x) / s.e - 1) * (sw > 0 ? ANT.get(math.min(i, 3)) / sw : 1.0 / n)
+    (g - 0.001) / (math.abs(s.e - (na(s.sl0) ? s.sl : s.sl0)) / s.e)
+f_end(Sig s, string fin, float x = na) =>
+    s.R := f_R(s, fin == "sl" ? s.sl : fin == "tp" ? s.tp.last() : nz(x, close))
+    s.fin := fin
+    s.tE := time
+    OH.push(s)
+    if OH.size() > 2000
+        OH.shift()
+string msg = ""
+if not LZL and barstate.isconfirmed and calc
+    if not na(S)
+        if S.dir > 0 ? low <= S.sl : high >= S.sl
+            msg := "Stop erreicht: " + str.tostring(S.sl, format.mintick)
+            f_end(S, "sl")
+            S := na
+        else
+            while S.hit < S.tp.size() and (S.dir > 0 ? high >= S.tp.get(math.min(S.hit, S.tp.size() - 1)) : low <= S.tp.get(math.min(S.hit, S.tp.size() - 1)))
+                S.hit += 1
+                msg := "TP" + str.tostring(S.hit) + " erreicht"
+            if S.hit >= S.tp.size()
+                f_end(S, "tp")
+                S := na
+            else if time - S.t > 2592000000
+                f_end(S, "zeit")
+                S := na
+    if wDir == 0
+        bool tU = not na(pA) and high >= pA
+        bool tD = not na(pB) and low <= pB
+        if tU and not tD
+            wDir := -1, wLv := pA, wExt := high, wT := time
+        else if tD and not tU
+            wDir := 1, wLv := pB, wExt := low, wT := time
+    if wDir != 0
+        wExt := wDir > 0 ? math.min(wExt, low) : math.max(wExt, high)
+        if (wDir > 0 ? close <= wLv * (1 - brk) : close >= wLv * (1 + brk)) or time - wT > waitH * 3600000
+            wDir := 0
+        else if wDir > 0 ? close >= wExt * (1 + react) : close <= wExt * (1 - react)
+            array<float> own = wDir > 0 ? oB : oA
+            array<float> opp = wDir > 0 ? oA : oB
+            float nx = na
+            for q in own
+                if na(nx) and (wDir > 0 ? q < wExt * 0.999 : q > wExt * 1.001)
+                    nx := q
+            if opp.size() > 0
+                if not na(S)
+                    f_end(S, "neu")
+                S := Sig.new(wDir, time, close, na(nx) ? close * (wDir > 0 ? 0.97 : 1.03) : nx * (wDir > 0 ? 1 - buf : 1 + buf), opp.slice(0, math.min(4, opp.size())).copy(), 0, "", 0, true)
+                msg := (wDir > 0 ? "LONG" : "SHORT") + "-Signal: Level " + str.tostring(wLv, format.mintick) + " geholt, Reaktion. Einstieg " + str.tostring(S.e, format.mintick) + ", SL " + str.tostring(S.sl, format.mintick) + ", TP1 " + str.tostring(S.tp.get(0), format.mintick)
+            wDir := 0
+    pA := oA.size() > 0 ? oA.first() : na
+    pB := oB.size() > 0 ? oB.first() : na
+
+// ---------- Regel „Level zu Level“ (wie im MetaTrader-Indikator): geholtes Level, Bestätigungs-Kerze zurück vor der Box, Stop am nächsten Level, Ziele gegenüber ----------
+f_st(int tf) => tf * 1000
+f_anf(int t, int ms) => (t - (ms == 604800000 ? 345600000 : 0)) % ms == 0   // Kerzen-Anfang, Wochen beginnen am Montag
+var array<int> ST = array.new<int>()
+var array<float> OP = array.new<float>()
+if barstate.isfirst
+    if kas > 1 and 86400 > trg
+        ST.push(f_st(86400)), OP.push(na)
+    if kas > 0 and 14400 > trg
+        ST.push(f_st(14400)), OP.push(na)
+    ST.push(f_st(trg)), OP.push(na)
+for i = 0 to ST.size() - 1
+    if f_anf(time, ST.get(i))
+        OP.set(i, open)
+// gezeigte Level für die Regel: [Preise, Mengen] von nah nach fern
+f_zeig(bool up) =>
+    array<float> p = array.new<float>()
+    array<float> u = array.new<float>()
+    if each
+        array<float> ap = array.new<float>()
+        array<float> au = array.new<float>()
+        for k = 1 to 5
+            Fach F4 = MM.get(k)
+            [q, v] = f_levels(up ? F4.S : F4.L, up, sc)
+            int n = 0
+            for i in v.sort_indices(order.descending)
+                if n < lN
+                    ap.push(q.get(i)), au.push(v.get(i))
+                n += 1
+        for i in ap.sort_indices(up ? order.ascending : order.descending)
+            p.push(ap.get(i)), u.push(au.get(i))
+    else
+        array<float> q = up ? oA : oB
+        array<float> v = up ? oAu : oBu
+        int n = q.size()
+        if n > 0
+            int im = v.indexof(v.max())
+            for i = 0 to n - 1
+                if not isT or i == im or i == 0 or i == n - 1
+                    p.push(q.get(i)), u.push(v.get(i))
+    [p, u]
+var array<float> qU = array.new<float>()    // Level der Vorkerze: oben, unten
+var array<float> qD = array.new<float>()
+var array<float> qUu = array.new<float>()
+var array<float> qDu = array.new<float>()
+var float emaV = na
+type Warte
+    bool up
+    float p
+    float ext
+    int t
+    int tL
+    int k
+type Hol
+    int t
+    float p
+    int dir
+type Serie
+    int d
+    int n
+    int t
+    bool erst
+    float p = na
+    int tp = 0
+    int tr = 0
+var Warte W = na
+var array<Hol> HO = array.new<Hol>()
+var array<Serie> SE = array.new<Serie>()
+var bool seNeu = true
+f_hol(int t, float p, int d) =>
+    bool da = false
+    if HO.size() > 0
+        for i = HO.size() - 1 to math.max(0, HO.size() - 7)
+            Hol x = HO.get(i)
+            if t - x.t < 86400000 and x.dir == d and math.abs(x.p / p - 1) < 0.004
+                da := true
+    if not da
+        HO.push(Hol.new(t, p, d))
+    if HO.size() > 200
+        HO.shift()
+// Stop vor dem nächsten noch nicht geholten Level
+f_davor(array<float> L, bool up, float ext, float rand) =>
+    float r = na
+    for x in L
+        float z = stP ? x + (up ? rVorD : -rVorD) : x * (up ? 1 + HB : 1 - HB) * (up ? 1 + rVor / 100 : 1 - rVor / 100)
+        if na(r) and (up ? x < ext and z < rand : x > ext and z > rand)
+            r := z
+    r
+f_ziele(array<float> L, array<float> U, bool up, float c) =>
+    array<float> q = array.new<float>()
+    array<float> v = array.new<float>()
+    if L.size() > 0
+        for i = 0 to L.size() - 1
+            float x = L.get(i)
+            if up ? x * (1 - HB) > c : x * (1 + HB) < c
+                q.push(x * (up ? 1 - HB : 1 + HB)), v.push(U.get(i))
+    array<float> z = array.new<float>()
+    int n = q.size()
+    if n > 0
+        if rAlle
+            for i = 0 to math.min(3, n - 1)
+                z.push(q.get(i))
+        else
+            int k = str.startswith(rZiel, "Zweites") ? math.min(1, n - 1) : str.startswith(rZiel, "Drittes") ? math.min(2, n - 1) : str.startswith(rZiel, "Fernstes") ? math.min(nShow, n) - 1 : str.startswith(rZiel, "Stärkstes") ? v.indexof(v.max()) : 0
+            z.push(q.get(k))
+    z
+// Kerzen der Bestätigung (Hoch, Tief), Struktur, letzte Kerzen, Zickzack
+var array<float> KH = array.new<float>()
+var array<float> KL = array.new<float>()
+type Zick
+    int d = 0
+    float hi = 0.0
+    float lo = 1e18
+var Zick ZK = Zick.new()
+var array<float> ZH = array.new<float>()
+var array<float> ZT = array.new<float>()
+var float kH = 0.0
+var float kL = 1e18
+var float vC = na           // Schluss der Vorkerze
+var float vT = na           // Schluss der letzten Bestätigungs-Kerze
+f_zplus(float h, float l) =>
+    if ZK.d == 0
+        ZK.hi := math.max(ZK.hi, h)
+        ZK.lo := math.min(ZK.lo, l)
+        if l < ZK.hi * (1 - rZz)
+            ZH.push(ZK.hi), ZK.d := -1, ZK.lo := l
+        else if h > ZK.lo * (1 + rZz)
+            ZT.push(ZK.lo), ZK.d := 1, ZK.hi := h
+    else if ZK.d > 0
+        if h > ZK.hi
+            ZK.hi := h
+        else if l < ZK.hi * (1 - rZz)
+            ZH.push(ZK.hi), ZK.d := -1, ZK.lo := l
+    else
+        if l < ZK.lo
+            ZK.lo := l
+        else if h > ZK.lo * (1 + rZz)
+            ZT.push(ZK.lo), ZK.d := 1, ZK.hi := h
+    if ZH.size() > 60
+        ZH.shift()
+    if ZT.size() > 60
+        ZT.shift()
+f_zpunkt(bool hoch, float e) =>
+    array<float> a = hoch ? ZH : ZT
+    float r = na
+    int n = a.size()
+    if n > 0
+        for i = n - 1 to math.max(0, n - 49)
+            if hoch ? a.get(i) > e : a.get(i) < e
+                r := a.get(i)
+                break
+    r
+f_kerz(int n, bool up, float e) =>
+    float v = e
+    int m = KH.size()
+    if m > 0
+        for i = math.max(0, m - n) to m - 1
+            v := up ? math.min(v, KL.get(i)) : math.max(v, KH.get(i))
+    v * (1 + (up ? -1 : 1) * rBuf)
+f_strukt(bool hoch, float e, int k) =>
+    float r = na
+    int n = KH.size()
+    if n - 1 - k >= k
+        for i = n - 1 - k to math.max(k, n - 299)
+            float v = hoch ? KH.get(i) : KL.get(i)
+            if hoch ? v > e : v < e
+                bool ok = true
+                for j = i - k to i + k
+                    if j != i and (hoch ? KH.get(j) > v : KL.get(j) < v)
+                        ok := false
+                        break
+                if ok
+                    r := v
+                    break
+    r
+f_mitte(array<float> U, array<float> uu, array<float> D, array<float> du, bool stark) =>
+    U.size() > 0 and D.size() > 0 ? (stark ? (U.get(uu.indexof(uu.max())) + D.get(du.indexof(du.max()))) / 2 : (U.first() + D.first()) / 2) : na
+// Signal prüfen: gibt das neue Signal zurück oder na. W = geholtes Level (na = Einstieg ohne Level), M = nur zur Anzeige, em = Trend-Linie, reif = genug Kerzen davor
+f_auf(bool up, float e, array<float> lU, array<float> uU, array<float> lD, array<float> uD, Warte W1, Warte M, float em, bool reif, Sig P) =>
+    Sig neu = na
+    array<float> tp = f_ziele(up ? lU : lD, up ? uU : uD, up, e)
+    bool frei = na(P) ? true : P.dir != (up ? 1 : -1) and rGeg
+    if tp.size() > 0 and frei
+        int g = up ? -1 : 1
+        bool da = not na(W1)
+        float ext = da ? W1.ext : e
+        float k5 = f_kerz(5, up, e)
+        float kante = da ? W1.p * (1 + g * HB) * (1 + g * rBuf) : k5
+        float docht = da ? ext * (1 + g * rBuf) : k5
+        float ab = rDo ? ext : e
+        float sl = up ? math.min(kante, docht) : math.max(kante, docht)
+        if rStop == "Box-Kante"
+            sl := kante
+        else if rStop == "Äußerster Docht"
+            sl := docht
+        else if str.startswith(rStop, "Fester")
+            sl := ab * (1 + g * iPct / 100)
+        else if rStop == "ATR"
+            sl := atrV > 0 ? ab + g * rAF * atrV : sl
+        else if str.startswith(rStop, "Vorderkante") or str.startswith(rStop, "Hinter")
+            float z = na
+            for x in (up ? lD : lU)
+                if na(z) and (up ? x * (1 + HB) < ext : x * (1 - HB) > ext)
+                    z := x
+            sl := na(z) ? sl : str.startswith(rStop, "Hinter") ? z * (1 + g * HB) * (1 + g * rVor / 100) : z * (1 - g * HB)
+        else if stV
+            sl := nz(f_davor(up ? lD : lU, up, ext, e), sl)
+        else if str.startswith(rStop, "Hoch")
+            sl := f_kerz(rKn, up, e)
+        else if str.startswith(rStop, "Struktur")
+            float z = f_strukt(not up, e, rPk)
+            sl := na(z) ? sl : z * (1 + g * rBuf)
+        else if str.startswith(rStop, "Zickzack")
+            float z = f_zpunkt(not up, e)
+            sl := na(z) ? sl : z * (1 + g * rBuf)
+        else if str.startswith(rStop, "Mitte")
+            float z = f_mitte(lU, uU, lD, uD, str.startswith(rStop, "Mitte st"))
+            sl := not na(z) and (up ? z < e : z > e) ? z : sl
+        float r = math.abs(e - sl)
+        float zi = na
+        if str.startswith(rZiel, "Chance")
+            zi := e - g * rRR * r
+        else if rZiel == "ATR"
+            zi := atrZ > 0 ? e - g * iZF * atrZ : na
+        else if str.startswith(rZiel, "Mitte") or str.startswith(rZiel, "Struktur") or str.startswith(rZiel, "Zickzack")
+            float z = str.startswith(rZiel, "Mitte") ? f_mitte(lU, uU, lD, uD, false) : str.startswith(rZiel, "Struktur") ? f_strukt(up, e, rPk) : f_zpunkt(up, e)
+            zi := not na(z) and (up ? z > e : z < e) ? z : na
+        if not na(zi)
+            tp := array.from(zi)
+        bool ok = (up ? sl < e : sl > e) and (rMinR <= 0 or math.abs(tp.first() - e) >= rMinR * r) and (not rTr or (reif and up == (e > em)))
+        if ok
+            Warte Q = da ? W1 : M
+            neu := Sig.new(up ? 1 : -1, time, e, sl, tp, 0, "", 0, true, sl, na(Q) ? na : Q.p, na(Q) ? 0 : Q.tL, ext, e)
+    neu
+f_text(Sig s, string wie) => (s.dir > 0 ? "LONG" : "SHORT") + "-Signal: " + (na(s.lv) ? "" : "Level " + str.tostring(s.lv, format.mintick) + " geholt, ") + wie + ". Einstieg " + str.tostring(s.e, format.mintick) + ", SL " + str.tostring(s.sl, format.mintick) + ", TP1 " + str.tostring(s.tp.get(0), format.mintick)
+var Warte wJ = na
+if LZL and barstate.isconfirmed and calc
+    int T = time_close
+    [nU, nUu] = f_zeig(true)
+    [nD, nDu] = f_zeig(false)
+    // laufende Position
+    if not na(S)
+        bool up = S.dir > 0
+        S.rand := up ? math.min(S.rand, low) : math.max(S.rand, high)
+        if iFol and str.startswith(rZiel, "Erstes")
+            float z = na
+            for x in (up ? qU : qD)
+                if na(z) and (up ? x > S.e * 1.002 : x < S.e * 0.998)
+                    z := x
+            if not na(z)
+                S.tp.set(0, z * (up ? 1 - HB : 1 + HB))
+        if up ? low <= S.sl : high >= S.sl
+            msg := "Stop erreicht: " + str.tostring(S.sl, format.mintick)
+            f_end(S, "sl")
+            S := na
+        else
+            while S.hit < S.tp.size() and (up ? high >= S.tp.get(math.min(S.hit, S.tp.size() - 1)) : low <= S.tp.get(math.min(S.hit, S.tp.size() - 1)))
+                S.hit += 1
+                msg := (rAlle ? "TP" + str.tostring(S.hit) : "Ziel") + " erreicht"
+            if S.hit >= S.tp.size()
+                f_end(S, "tp")
+                S := na
+            else if time - S.t > 2592000000
+                f_end(S, "zeit")
+                S := na
+    // geholte Level
+    int nd = 0
+    int nu = 0
+    float pd = na
+    float pu = na
+    float dE = na
+    float uE = na
+    for x in qD
+        if low <= x
+            nd += 1, pd := x, dE := nz(dE, x)
+            f_hol(time, x, 1)
+    for x in qU
+        if high >= x
+            nu += 1, pu := x, uE := nz(uE, x)
+            f_hol(time, x, -1)
+    // Level-Serien: bei Leveln auf beiden Seiten zählt eine steigende Kerze zuerst unten
+    for j = 0 to 1
+        int d = (close < open ? 1 : -1) * (j == 0 ? 1 : -1)
+        int m = d > 0 ? nu : nd
+        if m > 0
+            Serie l = SE.size() > 0 and not seNeu ? SE.last() : na
+            if not na(l) ? l.d == d : false
+                l.n += m
+            else
+                SE.push(Serie.new(d, m, time, seNeu))
+                seNeu := false
+            Serie lz = SE.last()
+            lz.p := d > 0 ? pu : pd
+            lz.tp := time
+            lz.tr := 0
+    if SE.size() > 0
+        Serie l = SE.last()
+        if l.tr == 0 and (l.d < 0 ? close > l.p * (1 + HB) : close < l.p * (1 - HB))
+            l.tr := time
+    // Einstieg mitten in der Kerze: sofort am Level oder an der Mitte (Level der Vorkerze). Stop in derselben Kerze zählt, Ziel nicht
+    bool reif0 = bar_index - 1 > last_bar_index - back + rEma * 3600 / cs
+    bool reif1 = bar_index > last_bar_index - back + rEma * 3600 / cs
+    Sig neu = na
+    string wie = ""
+    if eS and nd + nu > 0 and not (nd > 0 and nu > 0)
+        bool up = nd > 0
+        float x = up ? dE : uE
+        float e = up ? math.min(open, x) : math.max(open, x)
+        neu := f_auf(up, e, qU, qUu, qD, qDu, Warte.new(up, x, e, time, time, 0), na, emaV, reif0, S)
+        wie := "Einstieg direkt am Level"
+    if eR and not na(W) and not na(vC) and nd + nu == 0
+        float m = f_mitte(qU, qUu, qD, qDu, false)
+        bool up = not W.up
+        if not na(m) and (up ? vC > m and low <= m : vC < m and high >= m)
+            neu := f_auf(up, up ? math.min(open, m) : math.max(open, m), qU, qUu, qD, qDu, na, W, emaV, reif0, S)
+            wie := "zurück an der Mitte"
+            W := na
+    if not na(neu)
+        if not na(S)
+            f_end(S, "neu", neu.e)
+        S := neu
+        msg := f_text(neu, wie)
+        if neu.dir > 0 ? low <= neu.sl : high >= neu.sl
+            msg += " · Stop in derselben Kerze erreicht"
+            f_end(neu, "sl")
+            S := na
+    // Kerze der Bestätigung fertig: Hoch, Tief und Zickzack fortschreiben
+    if f_anf(time, trg * 1000)
+        kH := 0.0, kL := 1e18
+    kH := math.max(kH, high), kL := math.min(kL, low)
+    bool voll = f_anf(T, trg * 1000)
+    float vt0 = vT
+    if voll
+        KH.push(kH), KL.push(kL)
+        f_zplus(kH, kL)
+        if KH.size() > 400
+            KH.shift(), KL.shift()
+        vT := close
+    vC := close
+    if nd > 0 and nu == 0
+        float e0x = not na(W) ? (W.up ? W.ext : 1e18) : 1e18
+        W := Warte.new(true, pd, math.min(low, e0x), time, time, 0)
+    else if nu > 0 and nd == 0
+        float e0x = not na(W) ? (not W.up ? W.ext : 0.0) : 0.0
+        W := Warte.new(false, pu, math.max(high, e0x), time, time, 0)
+    if eA and voll and not na(vt0)
+        float m = f_mitte(nU, nUu, nD, nDu, false)
+        if not na(m) and (vt0 < m) != (close < m) and close != m
+            Sig b = f_auf(close > m, close, nU, nUu, nD, nDu, na, na, ema, reif1, S)
+            if not na(b)
+                if not na(S)
+                    f_end(S, "neu")
+                S := b
+                msg := f_text(b, "Kerze schließt " + (b.dir > 0 ? "über" : "unter") + " der Mitte")
+    if not na(W)
+        bool up = W.up
+        W.ext := up ? math.min(W.ext, low) : math.max(W.ext, high)
+        int tf = ST.get(W.k)
+        float o0 = OP.get(W.k)
+        if time - W.t > math.max(rWait * 3600000, 3 * tf)
+            W := na
+        else if eB and f_anf(T, tf) and not na(o0) and (W.k == 0 or T - tf >= W.t) and (up ? close > W.p * (1 + HB) and close > o0 : close < W.p * (1 - HB) and close < o0)
+            if W.k + 1 < ST.size()
+                W.k += 1
+                W.t := T
+            else
+                Warte w = W
+                W := na
+                Sig b = f_auf(up, close, nU, nUu, nD, nDu, w, na, ema, reif1, S)
+                if not na(b)
+                    if not na(S)
+                        f_end(S, "neu")
+                    S := b
+                    msg := f_text(b, "Kerze schließt zurück")
+    // Stop rückt nach, wenn das nächste Level näher kommt (nur enger, nie weiter)
+    if not na(S) and stV and rNach
+        bool up = S.dir > 0
+        float z = f_davor(up ? nD : nU, up, up ? math.min(S.ext, S.rand) : math.max(S.ext, S.rand), S.rand)
+        if not na(z) and (up ? z > S.sl : z < S.sl)
+            S.sl := z
+    qU := nU, qD := nD, qUu := nUu, qDu := nDu, emaV := ema
+// Alarm in TradingView: „Beliebiger alert()-Funktionsaufruf“ wählen. TradingView friert dabei die Einstellungen ein –
+// darum laufen TradingView-Alarme immer mit der eigenen Rechnung; Alarme mit den Programm-Leveln kommen vom Programm (Telegram).
+if msg != ""
+    alert(syminfo.ticker + " " + msg, alert.freq_once_per_bar_close)
+
+// ---------- Anzeige ----------
+f_mio(float u) => u >= 1e9 ? str.tostring(u / 1e9, "0.0") + " Mrd. $" : str.tostring(u / 1e6, "0") + " Mio. $"
+var array<box> BX = array.new<box>()
+var array<line> LN = array.new<line>()
+var array<label> LB = array.new<label>()
+f_clear() =>
+    for b in BX
+        b.delete()
+    for l in LN
+        l.delete()
+    for l in LB
+        l.delete()
+    BX.clear(), LN.clear(), LB.clear()
+f_p(float q) => q >= 1000 ? str.tostring(math.round(q), "#,##0") : str.tostring(q, format.mintick)
+f_da(array<float> u, array<string> ro, int i) =>
+    bool r = true
+    if not each
+        if str.startswith(zeig, "Nur stärkster")
+            r := ro.get(i) != ""
+        else if str.startswith(zeig, "Nur die")
+            int g = 0
+            for x in u
+                g += x > u.get(i) ? 1 : 0
+            r := g < 2
+        else
+            r := isT or i < nShow or ro.get(i) != ""
+    r
+// Mitte-Linien: halbe Strecke zwischen Short- und Long-Level
+f_rolle(array<string> ro, array<bool> st, int art) =>
+    int r = -1
+    if ro.size() > 0
+        if art == 1
+            r := 0
+        else if not each
+            for i = 0 to ro.size() - 1
+                if r < 0 and (art == 0 ? st.get(i) : str.startswith(ro.get(i), "fernster"))
+                    r := i
+    r
+f_mlin(float p, string t, color k, string tip, bool stufe) =>
+    LN.push(line.new(bar_index, p, bar_index + len, p, color = k, style = stufe ? line.style_dotted : line.style_dashed, width = 1))
+    LB.push(label.new(bar_index + int(len * 0.25), p, t + " · " + str.tostring(math.round(p), "#,##0"), style = label.style_label_center, color = color.new(#131722, 15), textcolor = k, size = size.small, tooltip = tip))
+f_mitten(array<float> A, array<string> rA, array<bool> sA, array<float> B, array<string> rB, array<bool> sB) =>
+    array<float> P = array.new<float>()
+    array<string> X = array.new<string>()
+    array<string> Y = array.new<string>()
+    array<color> K = array.new<color>()
+    int ba = -1
+    int bb = -1
+    for i = 0 to 2
+        int a = f_rolle(rA, sA, i)
+        int b = f_rolle(rB, sB, i)
+        if (i == 0 ? mi1 : i == 1 ? mi2 : miF) and a >= 0 and b >= 0
+            float p = (A.get(a) + B.get(b)) / 2
+            string n = i == 0 ? "stärkste" : i == 1 ? "nächste" : "fernste"
+            if ba < 0
+                ba := a, bb := b
+            int da = P.indexof(p)
+            if da >= 0
+                X.set(da, X.get(da) + " + " + n)
+            else
+                P.push(p), X.push("Mitte " + n), K.push(i == 0 ? #ffd166 : i == 1 ? #78e6ff : #ff8fd0)
+                Y.push("Halbe Strecke zwischen " + str.tostring(math.round(A.get(a)), "#,##0") + " und " + str.tostring(math.round(B.get(b)), "#,##0"))
+    if P.size() > 0
+        for i = 0 to P.size() - 1
+            f_mlin(P.get(i), X.get(i), K.get(i), Y.get(i), false)
+        float o = A.get(ba)
+        float u = B.get(bb)
+        if miZ
+            f_mlin(u + (o - u) * 0.382, "38,2 %", #bfa45a, "Zwischenstufe, von unten gerechnet", true)
+            f_mlin(u + (o - u) * 0.618, "61,8 %", #bfa45a, "Zwischenstufe, von unten gerechnet", true)
+        if miX
+            f_mlin(u + (o - u) * 0.113, "11,3 %", #bfa45a, "Zwischenstufe, von unten gerechnet", true)
+            f_mlin(u + (o - u) * 0.887, "88,7 %", #bfa45a, "Zwischenstufe, von unten gerechnet", true)
+f_draw(array<float> p, array<float> u, array<string> nm, array<bool> st, bool up, color c) =>
+    array<string> ro = f_namen(p, u, nm, st, up)
+    float mx = u.size() > 0 ? u.max() : 0.0
+    if p.size() > 0
+        for i = 0 to p.size() - 1
+            if f_da(u, ro, i)
+                float q = p.get(i)
+                float a = mx > 0 ? u.get(i) / mx : 0.5
+                string n = nm.get(i) != "" ? nm.get(i) : (up ? "▲" : "▼") + str.tostring(i + 1)
+                color k = nm.get(i) == "5x" ? #ff5fd2 : nm.get(i) == "10x" ? #ffb74d : nm.get(i) == "25x" ? #ffe45c : nm.get(i) == "50x" ? #4fd8ff : nm.get(i) == "100x" ? #2ee6a6 : c
+                BX.push(box.new(bar_index, q * (1 + thick), bar_index + len, q * (1 - thick), border_color = color.new(k, 60), bgcolor = color.new(k, int(88 - 45 * a)), extend = endl ? extend.right : extend.none))
+                LB.push(label.new(bar_index + len, q, (st.get(i) ? "★" : "") + n + " · " + f_p(q) + (showU and u.get(i) > 0 ? " · " + f_mio(u.get(i)) : "") + (not each and ro.get(i) != "" ? " · " + ro.get(i) : ""), style = label.style_label_left, color = color.new(k, 100), textcolor = k, size = size.small, tooltip = n + (ro.get(i) != "" ? " = " + ro.get(i) : "") + "\n" + f_p(q) + " · " + f_mio(u.get(i)) + " · " + str.tostring((q / close - 1) * 100, "+0.0;-0.0") + " %\nHier würden " + (up ? "Shorts" : "Longs") + " liquidiert (geschätzt)"))
+    ro
+f_sig(string s) =>
+    array<string> q = str.split(s, ":")
+    Sig r = na
+    if q.size() >= 6
+        array<float> tp = array.new<float>()
+        for x in str.split(q.get(4), "/")
+            tp.push(str.tonumber(x))
+        r := Sig.new(q.get(0) == "L" ? 1 : -1, int(f_num(q.get(1)) * 1000), f_num(q.get(2)), f_num(q.get(3)), tp, int(f_num(q.get(5))), q.size() > 6 ? q.get(6) : "", q.size() > 7 ? int(f_num(q.get(7)) * 1000) : 0, false)
+    r
+f_when(int t) => str.format_time(t, "dd.MM. HH:mm", tz)
+f_info(Sig s) =>
+    string z = ""
+    for i = 0 to s.tp.size() - 1
+        z += "\nTP" + str.tostring(i + 1) + " " + f_p(s.tp.get(i)) + (i < s.hit ? " ✔" : "")
+    (s.dir > 0 ? "LONG" : "SHORT") + " " + f_when(s.t) + "\nEinstieg " + f_p(s.e) + "\nStop " + f_p(s.sl) + z + "\n" + (s.fin == "sl" ? (s.hit > 0 ? "danach Stop" : "Stop") : s.fin == "tp" ? "alle Ziele erreicht" : s.fin == "neu" ? "durch neues Signal ersetzt" : s.fin == "zeit" ? "nach 30 Tagen beendet" : "läuft") + (s.own and not na(s.lv) ? "\nLevel " + f_p(s.lv) + (s.fin != "" ? "\nR: " + str.tostring(s.R, "+0.00;-0.00") : "") : "") + (s.own ? "\n(eigene Rechnung)" : "\n(Programm)")
+f_zone(Sig s, int r, bool cur) =>
+    float g = s.tp.get(cur ? s.tp.size() - 1 : math.max(s.hit, 1) - 1)
+    BX.push(box.new(s.t, math.max(s.e, s.sl), r, math.min(s.e, s.sl), xloc = xloc.bar_time, border_color = color.new(#ff5252, cur ? 40 : 70), bgcolor = color.new(#ff5252, cur ? 84 : 90)))
+    BX.push(box.new(s.t, math.max(s.e, g), r, math.min(s.e, g), xloc = xloc.bar_time, border_color = color.new(#1b8a6b, cur ? 40 : 70), bgcolor = color.new(#1b8a6b, cur ? 84 : 90)))
+f_old(Sig s) =>
+    bool win = s.hit > 0
+    color c = win ? #1b8a6b : s.fin == "sl" ? #c0392b : #5d606b
+    if oldM == "Boxen"
+        f_zone(s, math.max(s.tE, s.t + timeframe.in_seconds() * 1000), false)
+    LB.push(label.new(s.t, s.e, win ? "✔ TP" + str.tostring(s.hit) : s.fin == "sl" ? "✕" : "–", xloc = xloc.bar_time, style = s.dir > 0 ? label.style_label_up : label.style_label_down, color = c, textcolor = color.white, size = size.small, tooltip = f_info(s)))
+f_line(float p, string t, color c) =>
+    LN.push(line.new(bar_index, p, bar_index + len, p, color = c, style = line.style_dashed, width = 1))
+    LB.push(label.new(bar_index + int(len / 2), p, t, style = label.style_label_center, color = c, textcolor = color.white, size = size.small))
+
+var table T = table.new(tpos == "oben rechts" ? position.top_right : tpos == "oben links" ? position.top_left : tpos == "unten rechts" ? position.bottom_right : position.bottom_left, 4, 26, bgcolor = color.new(#131722, 10), border_color = #363a45, border_width = 1)
+f_row(int r, string a, string b, color c) =>
+    table.cell(T, 0, r, a, text_color = #b2b5be, text_size = size.small, text_halign = text.align_left)
+    table.cell(T, 1, r, b, text_color = c, text_size = size.small, text_halign = text.align_right)
+f_pc(int a, int n) => str.tostring(a) + (n > 0 ? "  (" + str.tostring(100.0 * a / n, "0") + " %)" : "")
+// TradingView zeigt je Ecke nur eine Tabelle: gleiche Ecke heißt darum „neben der ersten“
+bool NB = showT and (str.startswith(tpo2, "neben") or tpo2 == tpos)
+var table T2 = NB ? na : table.new(tpo2 == "oben rechts" ? position.top_right : tpo2 == "oben links" ? position.top_left : tpo2 == "unten rechts" ? position.bottom_right : position.bottom_left, 2, 26, bgcolor = color.new(#131722, 10), border_color = #363a45, border_width = 1)
+f_row2(int r, string a, string b, color c, string tip = "") =>
+    table.cell(NB ? T : T2, NB ? 2 : 0, r, a, text_color = b == "" ? c : #b2b5be, text_size = size.small, text_halign = text.align_left, tooltip = tip)
+    table.cell(NB ? T : T2, NB ? 3 : 1, r, b, text_color = c, text_size = size.small, text_halign = text.align_right, tooltip = tip)
+f_z(float x) => str.replace_all(str.tostring(x, "0.0"), ".", ",")
+f_Rz(float x, string f) => str.replace_all(str.tostring(x, x >= 0 ? "+" + f : f), ".", ",") + " R"
+f_ende(int n, string a) => str.tostring(n) + " " + a + (n == 1 ? "" : "e")
+f_prz(float p) => p > 0.9995 ? "über 99,9 %" : math.round(p * 100) == 100 ? f_z(p * 100) + " %" : str.tostring(math.round(p * 100)) + " %"
+// Ausgang: 1 = Gewinn (mindestens TP1), -1 = Stop ohne Ziel, 0 = ersetzt oder beendet
+f_aus(Sig s) => s.hit > 0 ? 1 : s.fin == "sl" ? -1 : 0
+// Zahlen aus der Nachrechnung über 6 Jahre (08.2020–12.2026, alle Hebel, 0,1 % Kosten) nur für genau diese drei Einstellungen
+bool basis = LZL and not isF and not each and per == "Alle" and trg == 3600 and (isT or (l5 and l10 and l25 and l50 and l100))
+int sechs = not basis ? -1 : pK ? 1 : pT ? 2 : pP or not eB or rMinR > 0 ? -1 : kas == 0 and rGeg and rWait == 24 and stP and rVorD == 1 and rNach and rAlle and not rTr and iT1 == iT2 and iT2 == iT3 and iT3 == iT4 ? 0 : -1
+if barstate.islast
+    [tA, tAu, tAn, tAs] = f_parse(prog ? F.get(4) : "")
+    [tB, tBu, tBn, tBs] = f_parse(prog ? F.get(5) : "")
+    [wA, wAu, wAn, wAs] = f_own(true)
+    [wB, wBu, wBn, wBs] = f_own(false)
+    bool none = mode == "Nur Programm" and not prog
+    if none
+        wA.clear(), wB.clear()
+    [A, Au, An, As] = f_open(prog ? tA : wA, prog ? tAu : wAu, prog ? tAn : wAn, prog ? tAs : wAs, true)
+    [Bp, Bu, Bn, Bs] = f_open(prog ? tB : wB, prog ? tBu : wBu, prog ? tBn : wBn, prog ? tBs : wBs, false)
+    // laufendes Signal: aus dem Programm, solange es frisch ist (auch wenn gerade andere Level gewählt sind), sonst eigene Rechnung
+    Sig P = txtOk ? f_sig(F.get(6)) : na
+    Sig C = LZL ? S : fresh ? P : mode == "Nur Programm" ? na : S
+    // frühere Signale verschwinden nie: Programm-Signale aus dem Text, davor und danach die der eigenen Rechnung
+    array<Sig> H = array.new<Sig>()
+    if txtOk and not LZL
+        if str.length(F.get(7)) > 0
+            for x in str.split(F.get(7), ",")
+                Sig s = f_sig(x)
+                if not na(s)
+                    H.push(s)
+        if not fresh and not na(P)
+            H.push(P)
+    int pn = H.size()
+    float t0 = pn > 0 ? H.first().t : na
+    array<Sig> Z = array.new<Sig>()
+    if LZL or mode != "Nur Programm"
+        for s in OH
+            if na(t0) or s.t < t0
+                Z.push(s)
+    for s in H
+        Z.push(s)
+    if mode != "Nur Programm" and pn > 0 and not fresh
+        for s in OH
+            if s.t > txtT * 1000
+                Z.push(s)
+    f_clear()
+    if oldM != "Aus" and Z.size() > 0
+        for i = math.max(0, Z.size() - oldN) to Z.size() - 1
+            f_old(Z.get(i))
+    if posS and not na(C)
+        f_zone(C, time + len * timeframe.in_seconds() * 1000, true)
+    // geholte Level in der Farbe ihrer Seite
+    if LZL and gehM != "Aus" and HO.size() > 0
+        bool nur = str.startswith(gehM, "Nur")
+        for i = nur ? 0 : math.max(0, HO.size() - gehN) to HO.size() - 1
+            Hol h = HO.get(i)
+            if not nur or (not na(C) ? h.p == C.lv and h.t == C.tL : false) or (not na(W) ? h.p == W.p and h.t == W.tL : false)
+                color k = h.dir > 0 ? cDn : cUp
+                LN.push(line.new(h.t, h.p, h.t + 12 * cs * 1000, h.p, xloc = xloc.bar_time, color = k, width = 2))
+                LB.push(label.new(h.t + 12 * cs * 1000, h.p, (h.dir > 0 ? "Long" : "Short") + "-Level geholt " + f_p(h.p), xloc = xloc.bar_time, style = label.style_label_left, color = color.new(k, 100), textcolor = k, size = size.small))
+    array<string> rA = f_draw(A, Au, An, As, true, cUp)
+    array<string> rB = f_draw(Bp, Bu, Bn, Bs, false, cDn)
+    f_mitten(A, rA, As, Bp, rB, Bs)
+    if posS and not na(C)
+        f_line(C.e, (C.dir > 0 ? "LONG " : "SHORT ") + f_p(C.e), #787b86)
+        f_line(C.sl, "Stop " + f_p(C.sl), #c0392b)
+        for i = 0 to C.tp.size() - 1
+            f_line(C.tp.get(i), (C.tp.size() > 1 or not LZL ? "TP" + str.tostring(i + 1) : "Ziel") + " " + f_p(C.tp.get(i)) + (i < C.hit ? " ✔" : ""), #1b8a6b)
+    if showT
+        float a1 = A.size() > 0 ? A.first() : na
+        float b1 = Bp.size() > 0 ? Bp.first() : na
+        string lvT = l5 and l10 and l25 and l50 and l100 ? "alle Hebel" : (l5 ? "5x " : "") + (l10 ? "10x " : "") + (l25 ? "25x " : "") + (l50 ? "50x " : "") + (l100 ? "100x" : "")
+        string perT = web ? (txtOk and F.size() > 8 and F.get(3) == KEY ? F.get(8) : "wie Webseite") : per == "Alle" ? "" : per
+        f_row(0, "Level von", (isT ? "Ticker" : (isF ? "Mischung · " : "Heatmap · ") + lvT + (each ? " einzeln" : "")) + (perT != "" ? " · " + perT : ""), color.white)
+        bool lade = fresh and not prog and ageH < 0.2
+        f_row(1, "Gerechnet von", prog ? "Programm (wie Webseite)" : none ? "warte auf das Programm" : lade ? "TradingView, Programm lädt …" : oiN == 0 ? "keine Open-Interest-Daten" : "TradingView (eigene Rechnung)", prog ? #2ee6a6 : oiN == 0 ? #ff5252 : #ffb74d)
+        f_row(2, "Level geholt", prog ? str.format_time(int(txtT * 1000), "HH:mm", tz) + " · vor " + (ageH < 1 ? str.tostring(math.max(0, ageH * 60), "0") + " Min." : str.tostring(ageH, "0.0") + " Std.") : none ? "–" : "laufend, " + str.tostring(oiN) + (oiN == 1 ? " Börse" : " Börsen"), prog and ageH > 0.5 ? #ffb74d : color.white)
+        f_row(3, "Nächstes oben", na(a1) ? "–" : f_p(a1) + "  (" + str.tostring((a1 / close - 1) * 100, "+0.0") + " %)", cUp)
+        f_row(4, "Mitte nächste", na(a1) or na(b1) ? "–" : f_p((a1 + b1) / 2), color.white)
+        f_row(5, "Nächstes unten", na(b1) ? "–" : f_p(b1) + "  (" + str.tostring((b1 / close - 1) * 100, "0.0") + " %)", cDn)
+        f_row(6, "Signal", not na(C) ? (C.dir > 0 ? "LONG" : "SHORT") + " seit " + f_when(C.t) : (LZL ? not na(W) : wDir != 0 and not fresh) ? "Level geholt, warte" : "keins", na(C) ? #b2b5be : C.dir > 0 ? #00e676 : #ff5252)
+        f_row(7, "Einstieg / Stop", na(C) ? "–" : f_p(C.e) + " / " + f_p(C.sl), color.white)
+        f_row(8, "Nächstes Ziel", na(C) ? "–" : C.hit < C.tp.size() ? "TP" + str.tostring(C.hit + 1) + "  " + f_p(C.tp.get(math.min(C.hit, C.tp.size() - 1))) : "alle erreicht", #00e676)
+        if showD and LZL
+            int n = OH.size()
+            int g1 = 0
+            int g2 = 0
+            int g3 = 0
+            int sl = 0
+            float sr = 0.0
+            int gw = 0
+            int vl = 0
+            int mg = 0
+            int mv = 0
+            string z10 = ""
+            if n > 0
+                for i = 0 to n - 1
+                    Sig s = OH.get(i)
+                    int a = f_aus(s)
+                    g1 += s.hit > 0 ? 1 : 0
+                    g2 += s.hit > 1 ? 1 : 0
+                    g3 += s.hit > 2 ? 1 : 0
+                    sl += a < 0 ? 1 : 0
+                    sr += s.R
+                    if i >= n - 100
+                        gw := a > 0 ? gw + 1 : a < 0 ? 0 : gw
+                        vl := a < 0 ? vl + 1 : a > 0 ? 0 : vl
+                        mg := math.max(mg, gw)
+                        mv := math.max(mv, vl)
+                    if i >= n - 10
+                        z10 += (a > 0 ? "✔" : a < 0 ? "✕" : "–") + " "
+            f_row(9, "Regel", "Level zu Level" + (pP ? " · " + pres : (kas > 0 and eB ? " · Kaskade" : "") + (rTr ? " · Trend" : "") + (eS ? " · sofort" : eR ? " · Rücklauf" : eA ? " · Ausbruch" : "")), #ffd166)
+            f_row(10, "Bisherige Signale", str.tostring(n) + (n > 0 ? " seit " + str.format_time(OH.first().t, "dd.MM.yy", tz) : ""), color.white)
+            f_row(11, rAlle ? "✔ Gewinne (ab TP1)" : "✔ Ziel erreicht", f_pc(g1, n), #2ee6a6)
+            f_row(12, rAlle ? "✔ TP2 / TP3" : "", rAlle ? str.tostring(g2) + " / " + str.tostring(g3) : "", #2ee6a6)
+            f_row(13, rAlle ? "✕ Stop ohne Ziel" : "✕ Stop", f_pc(sl, n), #ff5252)
+            f_row(14, "– ersetzt", f_pc(n - g1 - sl, n), #b2b5be)
+            f_row(15, "Summe mit Kosten", n > 0 ? f_Rz(sr, "0.0") + "  (" + f_Rz(sr / n, "0.00") + " je Trade)" : "–", sr > 0 ? #2ee6a6 : #ff5252)
+            f_row(16, "Letzte 10 Trades", z10, color.white)
+            f_row(17, "Serie jetzt", gw > 0 ? f_ende(gw, "Gewinn") + " in Folge" : vl > 0 ? f_ende(vl, "Verlust") + " in Folge" : "–", gw > 0 ? #2ee6a6 : #ff5252)
+            f_row(18, "Längste Serie, letzte " + str.tostring(math.min(n, 100)), f_ende(mg, "Gewinn") + " · " + f_ende(mv, "Verlust"), color.white)
+            f_row(19, "Langer Rücktest", sechs == 0 ? "-0,06 R je Trade, kein Vorteil" : sechs == 1 ? "+0,09 R je Trade, nicht gesichert" : sechs == 2 ? "+0,12 R je Trade, nicht gesichert" : basis and pR2 ? "+0,35 R (109 Trades), Zufall im Trend +0,23 R" : basis and pS ? "-0,01 R je Trade (591), kein Vorteil" : basis and pM ? "0 R je Trade (1.281), kein Vorteil" : basis and pB2 ? "+0,41 R (132 Trades), nicht gesichert" : "mit diesen Werten nicht geprüft", #787b86)
+        if showD and not LZL
+            int n = 0
+            int g1 = 0
+            int g2 = 0
+            int g3 = 0
+            int sl = 0
+            int ne = 0
+            int von = 0
+            bool ps = txtOk and F.size() > 9
+            array<string> D = str.split(ps ? F.get(9) : "", "/")
+            if ps and D.size() >= 7
+                n := int(f_num(D.get(0))), g1 := int(f_num(D.get(1))), g2 := int(f_num(D.get(2))), g3 := int(f_num(D.get(3))), sl := int(f_num(D.get(4))), ne := int(f_num(D.get(5))), von := int(f_num(D.get(6)) * 1000)
+            else
+                for s in OH
+                    n += 1
+                    g1 += s.hit > 0 ? 1 : 0
+                    g2 += s.hit > 1 ? 1 : 0
+                    g3 += s.hit > 2 ? 1 : 0
+                    sl += s.hit == 0 and s.fin == "sl" ? 1 : 0
+                    ne += s.hit == 0 and s.fin != "sl" ? 1 : 0
+                von := OH.size() > 0 ? OH.first().t : 0
+            f_row(9, "Bisherige Signale", str.tostring(n) + (von > 0 ? " seit " + str.format_time(von, "dd.MM.yy", tz) : ""), color.white)
+            f_row(10, "✔ Gewinne (ab TP1)", f_pc(g1, n), #2ee6a6)
+            f_row(11, "✔ TP2 / TP3", str.tostring(g2) + " / " + str.tostring(g3), #2ee6a6)
+            f_row(12, "✕ Stop ohne Ziel", f_pc(sl, n), #ff5252)
+            f_row(13, "– ersetzt", f_pc(ne, n), #b2b5be)
+            f_row(14, "Test über 6 Jahre", "kein Vorteil (-0,05 R)", #787b86)
+    if show2 and LZL and SE.size() > 0
+        Serie j = SE.last()
+        int N = 0
+        int su = 0
+        int nO = 0
+        int sO = 0
+        int von = 0
+        int mehr = 0
+        int ab = 0
+        if SE.size() > 1
+            for i = 0 to SE.size() - 2
+                Serie x = SE.get(i)
+                if not x.erst
+                    N += 1
+                    su += x.n
+                    ab := ab == 0 ? x.t : ab
+                    nO += x.d > 0 ? 1 : 0
+                    sO += x.d > 0 ? x.n : 0
+                    von += x.n >= j.n ? 1 : 0
+                    mehr += x.n > j.n ? 1 : 0
+        bool zab = j.d < 0
+        string zL = zab ? "Long" : "Short"
+        string zG = zab ? "Short" : "Long"
+        color zc = zab ? cDn : cUp
+        int zo = 0
+        float zn = na
+        for x in (zab ? qD : qU)
+            if math.abs(x / close - 1) <= fP / 100.0
+                zo += 1
+                zn := nz(zn, x)
+        float zg = (zab ? qU : qD).size() > 0 ? (zab ? qU : qD).first() : na
+        int zs = j.n + zo
+        int zb = math.min(20, zs)
+        int zv = math.round(j.n * 1.0 * zb / zs)
+        string zt = "So entsteht " + str.tostring(j.n) + " von " + str.tostring(zs) + ":\n" + str.tostring(j.n) + " = so viele " + zL + "-Level hat der Kurs geholt, seit er zuletzt ein " + zG + "-Level geholt hat.\n" + str.tostring(zs) + " = diese " + str.tostring(j.n) + " und " + str.tostring(zo) + ", die bis " + str.tostring(fP) + " % vom Kurs noch offen sind.\nEs entstehen laufend neue Level, darum kann sich die zweite Zahl ändern." + (isT ? "\nBeim Ticker gibt es höchstens 3 Level je Seite, dort bleibt die Zahl klein." : "")
+        f_row2(0, "LEVEL-ZÄHLER", "", #ffd166, zt)
+        f_row2(1, zL + "-Level geholt", str.tostring(j.n) + " von " + str.tostring(zs), zc, zt)
+        f_row2(2, "seit dem letzten " + zG + "-Level", f_when(j.t), color.white, zt)
+        f_row2(3, str.repeat("■", zv) + str.repeat("□", zb - zv), "", zc, zt)
+        f_row2(4, "Nächstes " + zL + "-Level", na(zn) ? "–" : f_p(zn) + "  (" + str.tostring((zn / close - 1) * 100, "+0.0;-0.0") + " %)", zc)
+        f_row2(5, "✔ Level geholt: " + f_p(j.p), f_when(j.tp), #2ee6a6, "Schritt 1: Der Kurs hat das Level berührt.")
+        f_row2(6, (j.tr > 0 ? "✔" : "–") + " Kerze schließt wieder vor der Box", j.tr > 0 ? f_when(j.tr) : "noch nicht", j.tr > 0 ? #2ee6a6 : #787b86, "Schritt 2: Eine Chart-Kerze schließt wieder auf der anderen Seite der Box. Das ist eine erste Drehung.")
+        f_row2(7, "– " + zG + "-Level geholt = gedreht", na(zg) ? "–" : "ab " + f_p(zg), #787b86, "Schritt 3: Erst ein geholtes Level auf der anderen Seite beendet die Serie.")
+        f_row2(8, j.tr > 0 ? "Erste Drehung da, noch nicht gedreht" : "Läuft weiter nach " + (zab ? "unten" : "oben"), "", j.tr > 0 ? #ffd166 : zc)
+        f_row2(10, "LEVEL-SERIEN", "", #ffd166, "Wie viele Level holt der Kurs in eine Richtung, bevor er eines auf der anderen Seite holt?")
+        f_row2(11, "Läuft gerade", str.tostring(j.n) + (j.d > 0 ? " nach oben" : " nach unten") + " seit " + f_when(j.t), j.d > 0 ? cUp : cDn)
+        f_row2(12, "Nach " + str.tostring(j.n) + (j.n == 1 ? " Level" : " Leveln"), von > 0 ? "noch eins " + str.tostring(math.round(100.0 * mehr / von)) + " % · Wende " + str.tostring(100 - math.round(100.0 * mehr / von)) + " %  (" + str.tostring(von) + (von == 1 ? " Fall)" : " Fälle)") : "zu selten", color.white)
+        f_row2(13, "Schnitt bis zur Wende", N > 0 ? f_z(su / N * 1.0 + (su % N) / (N * 1.0)) + " Level" : "–", #ffd166)
+        f_row2(14, "nach oben / nach unten", (nO > 0 ? f_z(sO * 1.0 / nO) : "–") + " / " + (N > nO ? f_z((su - sO) * 1.0 / (N - nO)) : "–"), color.white)
+        f_row2(15, "Gezählt", str.tostring(N) + " Serien" + (ab > 0 ? " seit " + str.format_time(ab, "dd.MM.yy", tz) : ""), #b2b5be)
+        // Gewinn-Chance: nur gezählte Trades
+        array<int> cN = sechs == 0 ? array.from(771, 456, 269, 155, 92, 51, 34, 23, 15, 36) : sechs == 1 ? array.from(190, 67, 19, 11, 4, 1, 0, 0, 0, 0) : sechs == 2 ? array.from(144, 26, 7, 0, 0, 0, 0, 0, 0, 0) : array.new<int>(10, 0)
+        array<int> cW = sechs == 0 ? array.from(315, 187, 114, 63, 41, 17, 11, 8, 5, 10) : sechs == 1 ? array.from(123, 48, 8, 7, 3, 1, 0, 0, 0, 0) : sechs == 2 ? array.from(118, 19, 7, 0, 0, 0, 0, 0, 0, 0) : array.new<int>(10, 0)
+        int k = 0
+        for s in OH
+            int a = f_aus(s)
+            if a != 0
+                int q = math.min(9, k)
+                if sechs < 0
+                    cN.set(q, cN.get(q) + 1)
+                    cW.set(q, cW.get(q) + (a > 0 ? 1 : 0))
+                k := a > 0 ? 0 : k + 1
+        int cn = cN.sum()
+        float p = cn > 0 ? cW.sum() * 1.0 / cn : 0.0
+        int rest = nz - k
+        int kk = math.min(9, k)
+        f_row2(16, "GEWINN-CHANCE", "", #ffd166)
+        f_row2(17, "1 Gewinn innerhalb von", str.tostring(nz) + (nz == 1 ? " Trade" : " Trades"), color.white)
+        f_row2(18, "Seit dem letzten Gewinn", f_ende(k, "Verlust") + (rest > 0 ? " · noch " + str.tostring(rest) + (rest == 1 ? " Trade" : " Trades") : " · Ziel verpasst"), k > 0 ? #ff5252 : color.white)
+        f_row2(19, rest == 1 ? "Chance im letzten Trade" : rest > 0 ? "Chance in diesen " + str.tostring(rest) : "Chance", cn > 0 and cn < 30 ? "zu wenig Trades" : cn > 0 and rest > 0 ? "mindestens 1 Gewinn: " + f_prz(1 - math.pow(1 - p, rest)) : "–", cn < 30 ? #b2b5be : #2ee6a6)
+        f_row2(20, "Nächster Trade", cn > 0 and cn < 30 ? str.tostring(cW.sum()) + " von " + str.tostring(cn) + " gewonnen, zu wenig" : cn > 0 ? f_prz(p) + "  (" + str.tostring(cn) + (sechs >= 0 ? " Trades, 6 Jahre)" : " Trades)") : "–", cn >= 30 ? #2ee6a6 : #ffb74d)
+        f_row2(21, k == 0 ? "Nach einem Gewinn bisher" : "Nach " + (kk == 9 ? "9 und mehr" : str.tostring(k)) + (k == 1 ? " Verlust bisher" : " Verlusten bisher"), cN.get(kk) > 0 ? (cn < 30 ? "" : f_prz(cW.get(kk) * 1.0 / cN.get(kk)) + "  ") + "(" + str.tostring(cW.get(kk)) + " von " + str.tostring(cN.get(kk)) + ")" : "kam noch nicht vor", color.white)
+        f_row2(22, "Verluste davor erhöhen die Chance nicht", "", #787b86)
+// ---------- Erklärung als Info-Karte ----------
+if barstate.islast and erk != "Aus"
+    string z = erk == "Level-Zähler und Mitte" ? "„6 von 21 Long-Leveln geholt“\n6 = so viele Long-Level hat der Kurs geholt,\nseit er zuletzt ein Short-Level geholt hat.\n21 = diese 6 und 15, die noch offen sind.\nOffen zählt bis " + str.tostring(fP) + " % vom Kurs. Es entstehen laufend\nneue Level: Die 21 kann sich ändern.\nLäuft der Kurs nach oben, zählt es genauso Short-Level.\n\nDreht der Kurs schon?\n1. Level geholt: Der Kurs hat es berührt.\n2. Eine Kerze schließt wieder vor der Box.\n3. Ein Level auf der anderen Seite geholt: gedreht.\n\nMitte-Linien\nHalbe Strecke zwischen einem Short- und einem Long-Level:\nstärkste = L1 und S1, nächste = L2 und S2, fernste = LF und SF" : erk == "Level-Namen" ? "S = Shorts über dem Kurs, L = Longs unter dem Kurs\n★ und 1 = stärkster, 2 = nächster, 3, 4, 5 … = weitere\nF = fernster: höchstens " + str.tostring(fP) + " % weg und mindestens\n" + str.tostring(fS) + " % so stark wie der stärkste\n\nMaus auf ein Level halten: Preis, Menge, Abstand\nAlle Level sind aus dem Open Interest geschätzt." : "Einstieg\nBestätigung: Kerze schließt nach dem Holen vor der Box.\nSofort: direkt am Level-Preis.\nRücklauf: Level geholt, zurück zur Mitte,\nvon dort wieder Richtung Level.\nAusbruch: Kerze schließt auf der anderen Seite der Mitte.\n\nStop und Ziel\nStruktur: letztes Hoch oder Tief, das höher oder tiefer ist\nals die Kerzen links und rechts davon.\nZickzack: letzter Punkt, an dem der Kurs gedreht hat.\nChance zu Risiko 1 zu 2 = Ziel doppelt so weit wie der Stop.\n\nTest über 6 Jahre: 1.496 Kombinationen, die meisten verlieren.\nAm besten war ein breiter Stop im Trend. Ein Zufalls-Einstieg\nim Trend war aber fast genauso gut: Der Gewinn kam\nvom Trend, nicht von den Leveln. Keine Anlageberatung."
+    var table T3 = table.new(position.middle_right, 1, 2, bgcolor = color.new(#131722, 5), border_color = #ffd166, border_width = 1, frame_color = #ffd166, frame_width = 1)
+    table.cell(T3, 0, 0, erk, text_color = #ffd166, text_size = size.normal, text_halign = text.align_left)
+    table.cell(T3, 0, 1, z, text_color = color.white, text_size = size.small, text_halign = text.align_left)
