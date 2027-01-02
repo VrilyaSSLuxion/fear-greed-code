@@ -1,0 +1,36 @@
+[b]V5: second signal rule "Level zu Level" (level to level), presets, trend filter, stop and target rules, statistics[/b]
+The level calculation from open interest is unchanged. The old signal rule of V4 is still included (input "Regel" = "Bisherige Regel").
+Please note: some defaults are different now. Levels come from "Ticker" with all exchanges, and the new rule is active. To get the V4 behaviour back, set "Level von" = Liquidation Heatmap and "Regel" = Bisherige Regel.
+
+[b]New rule "Level zu Level"[/b]
+1. Price takes an estimated liquidation level (a candle touches it).
+2. Within the waiting time, a confirmation candle must close back in front of the level box and in the direction of the reversal. The confirmation candle can be 1, 5, 15 or 30 minutes, 1 or 4 hours or 1 day. Optional cascade: first 4 hours (or day and 4 hours), then the smaller candle.
+3. Entry is the close of that candle. Targets are the levels on the other side: first, second, third, farthest, strongest, or TP1 to TP4 with your own position shares.
+4. Stop: in front of the price or box of the next level, at its front edge, box edge, outermost wick, ATR multiple or a fixed percentage. Optionally the stop follows when the next level moves closer. It never moves further away.
+5. Optional trend filter: only signals in the direction of an EMA on hourly candles. Optional: an opposite signal closes the position.
+
+[b]Presets[/b]
+"Kaskade + Trend" (4 hours, then 1 hour, EMA 200, stop 1 dollar in front of the next level) and "Trend-Paket" (1 hour, EMA 200, stop 2 x daily ATR). Both: TP1 to TP4, opposite signal does not close.
+
+[b]Level names and display[/b]
+S = shorts above price, L = longs below price. S1/L1 strongest (star), S2/L2 nearest, SF/LF farthest (at least half as large as the strongest, at most 20 % away), then S3, S4 and so on. Hover over a label for details. The level taken for the current position is drawn in its own colour, older ones are optional.
+
+[b]Statistics[/b]
+Wins, losses, replaced signals, sum in R including 0.1 % costs, the last 10 trades, current and longest streaks. Level streaks show how many levels price takes in one direction before it takes one on the other side. The table also shows how often a trade won after a given number of losses. This is counted, not predicted: losses in a row did not raise the chance of the next trade.
+
+[b]Limits[/b]
+- Levels are estimates from open interest, not exchange data. The leverage weights are assumptions.
+- Signals are calculated only from closed candles. They are recalculated when the chart reloads, and the result depends on the timeframe and on how many candles are loaded.
+- If a candle touches stop and target, the stop counts.
+- My own offline test (August 2020 to December 2026, hourly candles, heatmap levels from the open interest of one exchange, 0.1 % costs): default rule 1,902 trades, 40.5 % reached TP1, about -0.06 R per trade, so no edge. The two presets with trend filter were slightly positive (+0.09 and +0.12 R per trade), but with few trades and not statistically secured. They were chosen after looking at the same data. Use the script to see possible liquidity areas, not as a trading system. This is not financial advice.
+
+[b]English translation of the new German inputs[/b]
+Regel = rule, Eigene Werte = own values, Bestätigung = confirmation candle, Kaskade = cascade (Aus = off), Gegensignal beendet = opposite signal closes, Reaktion innerhalb von (Stunden) = waiting time in hours
+Stop: Box-Kante = box edge, Äußerster Docht = outermost wick, Vor dem Preis / vor der Box des nächsten Levels = in front of the price / box of the next level, Vorderkante = front edge, Fester Abstand = fixed distance, Stop rückt nach = stop follows, Puffer = buffer, Zeiteinheit = timeframe, gemessen ab Einstieg = measured from entry
+Ziel (target): Erstes / Zweites / Drittes Level gegenüber = first / second / third level on the other side, Fernstes = farthest, Stärkstes = strongest, Alle nacheinander = all one after another, Anteil = share, Ziel wandert mit = target follows
+Ticker-Auswahl: Alle Börsen = all exchanges, Nur Binance = Binance only
+Zeigen (show): Nächste Level und das stärkste = nearest levels and the strongest, Nur die stärksten Zonen = only the strongest zones, Nur stärkster, nächster und fernster = only strongest, nearest and farthest, Geholte Level = taken levels
+Tables: Serie jetzt = current streak, Längste Serie = longest streak, Langer Rücktest = long backtest, Level-Serien = level streaks, Schnitt bis zur Wende = average until the turn, Gewinn-Chance = counted win rate, zu wenig = too few, zu selten = too rare
+
+[b]Deutsch[/b]
+V5 bringt die Regel „Level zu Level“ aus meinem MetaTrader-Indikator: Level geholt, Bestätigungs-Kerze schließt zurück vor der Box, Stop am nächsten Level, Ziele auf der anderen Seite. Dazu Presets, Trend-Filter, acht Stop-Regeln, sechs Ziel-Regeln, Level-Namen wie im Ticker, Serien und gezählte Gewinn-Quote. Die bisherige Regel ist weiter wählbar. Im eigenen Test hatte die Regel mit den Standardwerten keinen Vorteil. Keine Anlageberatung.
